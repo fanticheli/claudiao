@@ -4,5 +4,5 @@ title = "claudiao"
 useDefault = true
 
 [allowlist]
-description = "Fixture vulnerável de propósito do teste de aceite do módulo security"
+description = "Intentionally vulnerable fixture of the security module acceptance test"
 paths = ['''^test/fixtures/security-vulnerable/''']

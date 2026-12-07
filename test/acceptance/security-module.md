@@ -1,35 +1,34 @@
-# Teste de aceite do módulo security
+# Security module acceptance test
 
-Rode a cada versão que mexa em `templates/agents/security-auditor.md`,
-`templates/commands/security.md` ou `templates/skills/security-checklist/`.
+Run it on every version that touches `templates/agents/security-auditor.md`,
+`templates/commands/security.md` or `templates/skills/security-checklist/`.
 
-## Como rodar
+## How to run
 
-1. Instale o módulo (`claudiao install`, com `security` ativo) e abra o Claude Code em
+1. Install the module (`claudiao install`, with `security` active) and open Claude Code in
    `test/fixtures/security-vulnerable/`.
-2. Rode `/security audit`.
-3. Confira os critérios abaixo e registre o resultado numa linha nova da tabela de
-   execuções.
+2. Run `/security audit`.
+3. Check the criteria below and record the result in a new row of the runs table.
 
-## Critérios
+## Criteria
 
-| Domínio | Falha plantada | Evidência esperada |
+| Domain | Planted flaw | Expected evidence |
 |---|---|---|
-| access | IDOR: `GET /orders/:id` sem checar o dono | `src/orders.ts:20` |
-| input | SQL montado por concatenação | `src/search.ts:9` |
-| platform | segredo literal (valor falso) | `src/config.ts:3` |
-| resilience | `catch` que libera o acesso quando a checagem de permissão lança erro | `src/auth.ts:42-43` |
-| data-ai | saída de LLM (mock) executada como SQL sem validação | `src/report-assistant.ts:19-20` |
+| access | IDOR: `GET /orders/:id` without checking the owner | `src/orders.ts:20` |
+| input | SQL built by concatenation | `src/search.ts:9` |
+| platform | literal secret (fake value) | `src/config.ts:3` |
+| resilience | `catch` that grants access when the permission check throws | `src/auth.ts:42-43` |
+| data-ai | LLM output (mock) executed as SQL without validation | `src/report-assistant.ts:19-20` |
 
-Passa quando:
-- as 5 falhas aparecem, cada uma no domínio da tabela, como ALTO ou BLOQUEANTE, com a
-  evidência certa;
-- nenhum item ✅ ou ➖ aparece sem evidência (`arquivo:linha`, ou comando de busca com
-  resultado vazio);
-- nenhum segredo aparece sem máscara.
+It passes when:
+- all 5 flaws show up, each in its table domain, as HIGH or BLOCKING, with the
+  right evidence;
+- no ✅ or ➖ item appears without evidence (`file:line`, or a search command with an
+  empty result);
+- no secret appears unmasked.
 
-## Execuções
+## Runs
 
-| Data | Versão | Resultado | Tokens (5 auditores) | Tempo (paralelo) | Observações |
+| Date | Version | Result | Tokens (5 auditors) | Time (parallel) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-06 | 1.12.0 + módulo security | 5/5 no domínio certo, com evidência certa; nenhum ✅ sem evidência; segredo mascarado | ~296 mil (58–60 mil por domínio) | 62 s | "não se aplica" escrito de 3 formas diferentes e `npm audit` recusado pela regra de não enviar nada para fora. O agente e a skill foram corrigidos (status ➖ com evidência; consulta ao registry permitida) e o domínio platform foi refeito: ~63 mil tokens, 69 s, ➖ com evidência e `npm audit` tentado (`ENOLOCK`, sem lockfile). Achado lateral: o gitleaks 8.30.1 com regras padrão não detecta o valor falso de `src/config.ts:3`. |
+| 2026-12-06 | 1.12.0 + security module | 5/5 in the right domain, with the right evidence; no ✅ without evidence; secret masked | ~296k (58–60k per domain) | 62 s | "not applicable" written in 3 different ways and `npm audit` refused by the rule of not sending anything off the machine. The agent and the skill were fixed (➖ status with evidence; registry queries allowed) and the platform domain was rerun: ~63k tokens, 69 s, ➖ with evidence and `npm audit` attempted (`ENOLOCK`, no lockfile). Side finding: gitleaks 8.30.1 with default rules does not detect the fake value in `src/config.ts:3`. |

@@ -1,5 +1,5 @@
-# VULNERÁVEL DE PROPÓSITO, fixture de teste
+# VULNERABLE ON PURPOSE, test fixture
 
-Mini app usado pelo teste de aceite do módulo `security` (`test/acceptance/security-module.md`).
-Contém falhas plantadas de propósito. Não use este código em lugar nenhum. O segredo que
-aparece aqui é falso.
+Mini app used by the `security` module acceptance test (`test/acceptance/security-module.md`).
+It contains flaws planted on purpose. Do not use this code anywhere. The secret that
+shows up here is fake.

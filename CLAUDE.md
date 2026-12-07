@@ -2,90 +2,94 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## O que é este projeto
+## What this project is
 
-CLI chamada "claudião" para gerenciar agentes, skills, slash commands, hooks e regras globais do Claude Code. Instala via symlink em `~/.claude/` (agentes/skills/commands) ou por cópia (hooks e regras).
+A CLI called "claudião" that manages Claude Code agents, skills, slash commands, hooks and global rules. It installs via symlink into `~/.claude/` (agents/skills/commands) or by copy (hooks and rules).
 
 ## Stack
 
 - Node.js 18+ / TypeScript strict (ESM)
-- Commander.js (CLI), Chalk v5 (cores), Inquirer v12 (prompts interativos), gray-matter (YAML frontmatter)
+- Commander.js (CLI), Chalk v5 (colors), Inquirer v12 (interactive prompts), gray-matter (YAML frontmatter)
 
-## Comandos de desenvolvimento
+## Development commands
 
 ```bash
-npm run build          # Compila TypeScript (tsc)
-npm run dev            # Roda direto com tsx (sem compilar)
-npm run typecheck      # Verifica tipos sem compilar
+npm run build          # Compiles TypeScript (tsc)
+npm run dev            # Runs directly with tsx (no build)
+npm run typecheck      # Checks types without compiling
 npm test               # vitest (src) + node:test (hooks) + unittest (skill)
-npm run test:hooks     # Só a suíte dos hooks bundled
-npm run test:skill     # Só o extrator da skill session-insights
-npm run dev -- init    # Testar um comando específico
+npm run test:hooks     # Only the bundled hooks suite
+npm run test:skill     # Only the session-insights skill extractor
+npm run dev -- init    # Try a specific command
 ```
 
-Três suítes, três runners:
-- `src/lib/__tests__/` e `src/commands/__tests__/` → vitest, rodando **só** `src` (`dist/` fica de fora de propósito: tinha teste compilado antigo quebrando o `npm test`).
-- `templates/hooks/tests/` → `node --test` com glob (`*.test.mjs`; passar o diretório quebra no Node 22).
+Three suites, three runners:
+- `src/lib/__tests__/` and `src/commands/__tests__/` → vitest, running **only** `src` (`dist/` is left out on purpose: it had an old compiled test breaking `npm test`).
+- `templates/hooks/tests/` → `node --test` with a glob (`*.test.mjs`; passing the directory breaks on Node 22).
 - `templates/skills/session-insights/scripts/test-extract-episodes.py` → unittest.
 
-O CI (`.github/workflows/ci.yml`) roda `npm test` no Node 18, 20 e 22.
+CI (`.github/workflows/ci.yml`) runs `npm test` on Node 18, 20 and 22.
 
-## Arquitetura: 3 camadas
+## Architecture: 3 layers
 
-1. **Entry/Routing** (`src/index.ts`) — Árvore Commander: `init`, `create agent|skill`, `list`, `remove`, `update`, `doctor`, `hooks install|uninstall|list`, `rules install|list`, `statusline install|uninstall|list`, `attribution`
-2. **Commands** (`src/commands/*`) — Lógica de negócio + prompts Inquirer
+1. **Entry/Routing** (`src/index.ts`) — Commander tree: `init`, `create agent|skill`, `list`, `remove`, `update`, `doctor`, `hooks install|uninstall|list`, `rules install|list`, `statusline install|uninstall|list`, `attribution`
+2. **Commands** (`src/commands/*`) — Business logic + Inquirer prompts
 3. **Utilities** (`src/lib/*`) — paths, symlinks, templates, frontmatter, format, hooks, rules
 
-## Decisões arquiteturais não-óbvias
+## Non-obvious architecture decisions
 
-### Symlinks para agentes/skills, cópia para hooks e regras
-Agentes, skills e commands são symlinks de `~/.claude/` apontando para os templates: editar o template atualiza na hora. Hooks e regras são **copiados**, porque o Claude Code executa o script e o usuário pode querer divergir da versão do pacote. Por isso `rules install` nunca sobrescreve regra modificada localmente sem `--force`, e `hooks install` precisa ser rodado de novo após atualizar o pacote.
+### Symlinks for agents/skills, copies for hooks and rules
+Agents, skills and commands are symlinks from `~/.claude/` to the templates: editing the template takes effect immediately. Hooks and rules are **copied**, because Claude Code runs the script and the user may want to diverge from the package version. That is why `rules install` never overwrites a locally changed rule without `--force`, and `hooks install` must be run again after updating the package.
 
-### Cascata de resolução de paths (external > bundled)
-`lib/paths.ts`: repo externo configurado em `.claudiao.json` (`repoPath`) tem prioridade sobre o `templates/` que vem no pacote npm.
+### Path resolution cascade (external > bundled)
+`lib/paths.ts`: an external repo configured in `.claudiao.json` (`repoPath`) takes priority over the `templates/` that ships in the npm package.
 
-### Hooks: uma categoria pode cobrir vários eventos e levar dependências
-`HookCategory` (`src/lib/hooks.ts`) tem `event` + `matcher` e mais dois campos:
-- `extraEvents`: o mesmo script registrado em outros eventos (o `review-gate` usa `PreToolUse`, `SubagentStop` e `UserPromptSubmit`). O `matcher` só é aplicado em eventos que o suportam (`PreToolUse`/`PostToolUse`); nos outros a entrada vai sem matcher.
-- `extraFiles`: arquivos que o script importa (`lib/shell.mjs`, `lib/portuguese.mjs`), copiados junto. `src/lib/__tests__/hook-dependencies.test.ts` falha se um `import` relativo não estiver declarado — inclusive transitivo.
+### Hooks: one category can cover several events and carry dependencies
+`HookCategory` (`src/lib/hooks.ts`) has `event` + `matcher` and two more fields:
+- `extraEvents`: the same script registered on other events (`review-gate` uses `PreToolUse`, `SubagentStop` and `UserPromptSubmit`). The `matcher` is only applied on events that support it (`PreToolUse`/`PostToolUse`); on the others the entry has no matcher.
+- `extraFiles`: files the script imports (`lib/shell.mjs`, `lib/portuguese.mjs`), copied along with it. `src/lib/__tests__/hook-dependencies.test.ts` fails if a relative `import` is not declared — including transitive ones.
 
-`isClaudiaoHook` reconhece o hook pelo prefixo `claudiao-` no nome do arquivo: **todo hook novo precisa desse prefixo**, senão install/uninstall/list não o enxergam.
+`isClaudiaoHook` recognizes a hook by the `claudiao-` prefix in its file name: **every new hook needs this prefix**, otherwise install/uninstall/list do not see it.
 
-### Hook novo precisa do guard `invokedDirectly()`
-O hook lê o payload de `fd 0`, e sem o guard qualquer `import` das suas funções trava no stdin para sempre — inclusive nos testes. Os 5 hooks de enforcement e o gate já têm; os lembretes antigos (`*-reminder.mjs`, `english-code`) ainda leem em top-level e só podem ser testados por subprocesso.
+### A new hook needs the `invokedDirectly()` guard
+The hook reads the payload from `fd 0`, and without the guard any `import` of its functions hangs on stdin forever — including in tests. The 5 enforcement hooks and the gate already have it; the old reminders (`*-reminder.mjs`, `english-code`) still read at top level and can only be tested through a subprocess.
 
-### Review gate: bloqueia o PR, não o fim do turno
-`claudiao-review-gate.mjs` nega `gh pr create` e equivalentes enquanto o diff contra a branch base passar de 60 linhas sem revisão do agente `independent-reviewer`. Pontos que não são óbvios:
-- a base é o **merge-base** com `origin/HEAD`/`main`/`master`/`develop`/`trunk`, não a árvore do início da sessão: o que importa é o que vai no PR, mesmo feito em outra sessão;
-- a base **não** muda depois de uma revisão: ela continua no merge-base, para que o PR inteiro esteja coberto;
-- depois de uma revisão, só conta o que mudou desde a árvore revisada (restrito aos arquivos do PR). Abaixo de 60 linhas o PR passa; acima, o gate pede **revisão incremental** do diff desde a revisão, não uma revisão completa. É isso que evita o ciclo revisa → corrige → revisa tudo de novo;
-- o revisor roda em Sonnet; o gate pede `model: "opus"` quando o diff passa de 400 linhas;
-- o registro da revisão e o bloqueio usam a **mesma** base; se divergirem, o PR trava sem saída;
-- o gate julga só o repo onde o PR está sendo aberto;
-- ao lançar o revisor, o retrato cobre só os repos citados no prompt (caminho absoluto ou `~/`) e o da pasta atual; sem nenhum, usa o repo do último PR bloqueado. Retratar todos os repos que a sessão tocou estourava o timeout de 5 s do hook em sessão longa, e a revisão nunca era registrada;
-- o prompt do revisor precisa citar todos os arquivos alterados;
-- o usuário libera terminando a mensagem com `sem review`.
+### Review gate: blocks the PR, not the end of the turn
+`claudiao-review-gate.mjs` denies `gh pr create` and equivalents while the diff against the base branch exceeds 60 lines without an `independent-reviewer` review. Non-obvious points:
+- the base is the **merge-base** with `origin/HEAD`/`main`/`master`/`develop`/`trunk`, not the tree at the start of the session: what matters is what goes into the PR, even if done in another session;
+- the base does **not** change after a review: it stays at the merge-base, so the whole PR is covered;
+- after a review, only what changed since the reviewed tree counts (restricted to the PR files). Below 60 lines the PR goes through; above, the gate asks for an **incremental review** of the diff since the review, not a full review. That is what avoids the review → fix → review everything again loop;
+- the reviewer runs on Sonnet; the gate asks for `model: "opus"` when the diff exceeds 400 lines;
+- recording the review and blocking use the **same** base; if they diverge, the PR gets stuck with no way out;
+- the gate only judges the repo where the PR is being opened;
+- when the reviewer is launched, the snapshot covers only the repos cited in the prompt (absolute path or `~/`) and the current folder's; with none, it uses the repo of the last blocked PR. Snapshotting every repo the session touched blew the hook's 5 s timeout in long sessions, and the review was never recorded;
+- the reviewer prompt must cite every changed file;
+- the user releases the gate by ending the message with `skip review` (`sem review` and `no-review` are also accepted).
 
-### Parsing de comando shell é compartilhado
-`templates/hooks/lib/shell.mjs` expõe `unquotedSegments` (divide em `&&`, `||`, `|`, `;` e newline respeitando aspas) e `commandSegments` (remove wrappers como `sudo`, `timeout`, `xargs`, `then`, parênteses e atribuições, e entra em `bash -c`/`eval`). Hook que decide por comando deve usar `commandSegments`, senão escapa por wrapper — foi assim que `PR_URL=$(gh pr create)` furou o gate.
+### Shell command parsing is shared
+`templates/hooks/lib/shell.mjs` exposes `unquotedSegments` (splits on `&&`, `||`, `|`, `;` and newline, respecting quotes) and `commandSegments` (strips wrappers such as `sudo`, `timeout`, `xargs`, `then`, parentheses and assignments, and enters `bash -c`/`eval`). A hook that decides by command must use `commandSegments`, otherwise it escapes through a wrapper — that is how `PR_URL=$(gh pr create)` got past the gate.
 
-### Módulos e valores locais
-`src/lib/modules.ts` mapeia cada módulo para hooks, comandos, skills, regras de deny, MCPs e binários. Item sem módulo pertence ao `core`. `src/lib/setup.ts` calcula o settings final de forma pura (testável e idempotente) e `src/commands/install.ts` faz o IO, gravando só quando o conteúdo muda. Valores de máquina/empresa nunca entram em `templates/`: vão para `~/.claudiao/local.json`, lido em tempo de execução pelos comandos e pelo `claudiao-db`.
+### Modules and local values
+`src/lib/modules.ts` maps each module to hooks, commands, skills, deny rules, MCPs and binaries. An item without a module belongs to `core`. `src/lib/setup.ts` computes the final settings purely (testable and idempotent) and `src/commands/install.ts` does the IO, writing only when the content changes. Machine/company values never go into `templates/`: they go to `~/.claudiao/local.json`, read at runtime by the commands and by `claudiao-db`.
 
-### Conteúdo publicado no npm é genérico
-`templates/` vai no pacote público: nada de nome de pessoa, host de banco, usuário de Vault, ticket real ou caminho de máquina. `files` exclui `templates/hooks/tests` e `templates/**/__pycache__`.
+### Content published to npm is generic
+`templates/` ships in the public package: no person names, database hosts, Vault users, real tickets or machine paths. `files` excludes `templates/hooks/tests` and `templates/**/__pycache__`.
 
-### settings.json: leitura leniente vs. estrita
-`readSettings()` (leniente, para `list`/`doctor`) × `readSettingsForWrite()` (estrita, obrigatória em read→modify→write, para nunca apagar config de outros plugins). `writeSettings()` é atômica (tmp + rename).
+### Portuguese detection is data, not text
+`templates/hooks/lib/portuguese.mjs` (used by `english-code` and `commit-message`) and the patterns in the `session-insights` extractor keep Portuguese words on purpose: they detect Portuguese in code and in user messages. Everything else is in English.
 
-### Gestão de plugins foi removida (v1.5.0)
-Plugins são responsabilidade do sistema nativo (`claude /plugin`). `claudiao install <tipo> <nome>` ainda mostra a mensagem de deprecação; `claudiao install` sem argumentos é o instalador por módulos (v1.12.0).
+### settings.json: lenient vs. strict reading
+`readSettings()` (lenient, for `list`/`doctor`) × `readSettingsForWrite()` (strict, required in read→modify→write, so it never erases other plugins' config). `writeSettings()` is atomic (tmp + rename).
 
-## Convenções
+### Plugin management was removed (v1.5.0)
+Plugins are the native system's responsibility (`claude /plugin`). `claudiao install <type> <name>` still shows the deprecation message; `claudiao install` without arguments is the module installer (v1.12.0).
 
-- ESM (`"type": "module"`), imports com extensão `.js` (moduleResolution nodenext)
-- Output da CLI em português brasileiro; nomes de arquivo em kebab-case
-- Sem `any` — TypeScript strict
-- Todos os paths via `lib/paths.ts` (nunca hardcode `~/.claude`)
-- Output sempre via `lib/format.ts`; frontmatter via `lib/frontmatter.ts`
-- Zero comentários no código, aqui como em qualquer repo
+## Conventions
+
+- ESM (`"type": "module"`), imports with the `.js` extension (moduleResolution nodenext)
+- Everything in English: CLI output, templates, docs and tests; file names in kebab-case
+- Templates tell Claude to respond in the language the user writes in
+- No `any` — TypeScript strict
+- All paths through `lib/paths.ts` (never hardcode `~/.claude`)
+- Output always through `lib/format.ts`; frontmatter through `lib/frontmatter.ts`
+- Zero comments in code, here as in any repo
