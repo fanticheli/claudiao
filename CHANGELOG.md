@@ -5,6 +5,13 @@ Todas as mudanças notáveis neste projeto são documentadas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.12.1] — 2026-12-07
+
+### Documentação
+
+- README reescrito como referência completa: visão geral com as quantidades, conceitos, módulos, referência de comandos, catálogo de agentes, skills, slash commands e hooks (com módulo, evento e tipo), configuração, estrutura do `~/.claude`, solução de problemas e desinstalação.
+- Corrigidas afirmações do README anterior: o `CLAUDE.md` global é um link para o template, não uma cópia, e o `init` guarda o arquivo existente como backup em vez de perguntar; a lista de dependências verificadas pelo `doctor` agora bate com o código.
+
 ## [1.12.0] — 2026-12-06
 
 ### Adicionado
