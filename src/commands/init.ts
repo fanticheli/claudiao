@@ -408,9 +408,10 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   raw('');
 
   raw(chalk.bold('  Next steps:'));
-  raw(`  ${chalk.cyan('1.')} Open a terminal and run ${chalk.yellow('claude')} in any project`);
-  raw(`  ${chalk.cyan('2.')} Agents are activated automatically based on context`);
-  raw(`  ${chalk.cyan('3.')} Use skills by typing the command (e.g. ${chalk.yellow('/security-checklist')})`);
+  raw(`  ${chalk.cyan('1.')} Run ${chalk.yellow('claudiao install')} to add the hooks, rules and permissions of the active modules`);
+  raw(`  ${chalk.cyan('2.')} Open a terminal and run ${chalk.yellow('claude')} in any project`);
+  raw(`  ${chalk.cyan('3.')} Agents are activated automatically based on context`);
+  raw(`  ${chalk.cyan('4.')} Use skills by typing the command (e.g. ${chalk.yellow('/security-checklist')})`);
   raw('');
   raw(chalk.bold('  Useful commands:'));
   raw(`  ${chalk.yellow('claudiao list agents')}     Lists all installed agents`);

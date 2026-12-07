@@ -202,9 +202,15 @@ describe('stack modules', () => {
   });
 
   it('keeps them for an install without saved modules when their agents are linked', () => {
-    const result = migrateConfig({ migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['aws-specialist']));
-    expect(result.added).toEqual(['cloud-aws']);
-    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'frontend', 'cloud-aws']);
+    const result = migrateConfig({ migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['gcp-specialist']));
+    expect(result.added).toEqual(['cloud-gcp']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'frontend', 'cloud-gcp']);
+  });
+
+  it('never turns on a module that would install an MCP server the user did not choose', () => {
+    const result = migrateConfig({ modules: ['core'], migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['aws-specialist']));
+    expect(result.added).toEqual([]);
+    expect(result.config.modules).toEqual(['core']);
   });
 
   it('does not add a module the saved config already has through its alias', () => {

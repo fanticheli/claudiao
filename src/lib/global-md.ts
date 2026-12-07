@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { ensureDir, isSymlink, nextFreeBackupPath, resolveSymlinkTarget } from './symlinks.js';
 
 export const TEMPLATE_FILE_NAME = 'global-CLAUDE.md';
@@ -65,7 +65,7 @@ export function withImport(text: string, source: string): string {
 export function inspectGlobalMd(claudeMd: string, source: string): GlobalMdState {
   if (isSymlink(claudeMd)) {
     const target = resolveSymlinkTarget(claudeMd);
-    const pointsToTemplate = target !== null && (resolve(target) === resolve(source) || basename(target) === TEMPLATE_FILE_NAME);
+    const pointsToTemplate = target !== null && (resolve(target) === resolve(source) || resolve(target).endsWith(join('templates', TEMPLATE_FILE_NAME)));
     return pointsToTemplate ? { kind: 'legacy-symlink', target } : { kind: 'foreign-symlink', target };
   }
   if (!existsSync(claudeMd)) return { kind: 'missing' };

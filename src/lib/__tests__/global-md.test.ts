@@ -91,6 +91,15 @@ describe('global CLAUDE.md as a user file', () => {
     expect(readFileSync(claudeMd, 'utf-8')).toBe(`@${source}\n\n${PERSONAL_RULES_HEADING}\n- mine\n`);
   });
 
+  it('leaves a link to a dotfile that happens to share the template name alone', async () => {
+    const dotfile = join(root, 'dotfiles', 'global-CLAUDE.md');
+    mkdirSync(join(root, 'dotfiles'));
+    writeFileSync(dotfile, 'mine\n');
+    symlinkSync(dotfile, claudeMd);
+    expect((await migrate()).action).toBe('kept-foreign-symlink');
+    expect(lstatSync(claudeMd).isSymbolicLink()).toBe(true);
+  });
+
   it('leaves a link to a file outside claudiao alone', async () => {
     const dotfile = join(root, 'dotfiles', 'CLAUDE.md');
     mkdirSync(join(root, 'dotfiles'));

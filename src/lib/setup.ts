@@ -45,6 +45,7 @@ function stackModulesInUse(config: SetupConfig, isInstalled: ItemPresence): Modu
   const kinds: DisabledKind[] = ['agents', 'commands', 'skills'];
   return STACK_MODULES.filter((id) => {
     const module = findModule(id);
+    if (module.mcpServers.length > 0) return false;
     return kinds.some((kind) => {
       const disabled = new Set(config.disabled?.[kind] ?? []);
       return module[kind].some((name) => !disabled.has(name) && isInstalled(kind, name));

@@ -39,7 +39,7 @@ Agents and skills do not self-activate from context — **it is your responsibil
 | About to review/open a PR | `/pr-template` + `pr-reviewer` |
 | Received a meeting summary | `/meet-dod` |
 | Non-obvious technical decision | `/architecture-decision` |
-| Prioritizing 2+ features | `/product-templates` (RICE) |
+| Prioritizing 2+ features | `/product-templates` (RICE, `product` module) |
 | New Python module | `/python-patterns` |
 
 Before declaring a non-trivial feature "done", run it through `/security-checklist` (backend) or `/ui-review-checklist` (frontend).
@@ -54,7 +54,7 @@ Combine agents for multi-domain problems:
 
 | Scenario | Agents |
 |---|---|
-| FastAPI + RDS + AWS infra | `python-specialist` + `aws-specialist` + `database-specialist` in parallel |
+| FastAPI + RDS + AWS infra | `python-specialist` + `aws-specialist` (`cloud-aws` module) + `database-specialist` in parallel |
 | Frontend with complex state + design system | `react-specialist` + `uxui-specialist` in parallel |
 | New end-to-end feature | `architect` → stack specialist → `test-specialist` → `security-auditor` → `pr-reviewer` |
 | Production incident | `database-specialist` (if query) or stack specialist + `security-auditor` |
