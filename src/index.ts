@@ -161,8 +161,8 @@ remove
 // ============================================================
 program
   .command('update')
-  .description('Updates agents and skills from the repository (git pull + relink)')
-  .option('--force', 'Relinks all agents and skills, not only new ones')
+  .description('Updates the CLAUDE.md import, reports outdated hook and rule copies and relinks agents, skills and commands (git pull on an external repo)')
+  .option('--force', 'Replaces outdated hook and rule copies (rules go to .bak first) and relinks everything, not only new items')
   .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (options: { force?: boolean; dryRun?: boolean }) => {
     await update(options);

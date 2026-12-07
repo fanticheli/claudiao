@@ -47,7 +47,7 @@ It works with any stack. The agents cover Node.js, Python, React, databases, AWS
 
 - Node.js 18 or later
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed (`npm install -g @anthropic-ai/claude-code`)
-- Linux, macOS or Windows. The hooks are plain Node.js (`.mjs`) and do not depend on a shell.
+- Linux, macOS or Windows. The hooks are plain Node.js (`.mjs`) and depend neither on a shell nor on Python.
 
 Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 
@@ -65,7 +65,7 @@ Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 npm install -g claudiao
 ```
 
-The change history is in [CHANGELOG.md](./CHANGELOG.md).
+The change history is in [CHANGELOG.md](./CHANGELOG.md). Coming from 1.x? Follow [Upgrading from 1.x](./CHANGELOG.md#upgrading-from-1x): 2.0 changes the default modules and turns `~/.claude/CLAUDE.md` into your own file.
 
 ## Getting started
 
@@ -129,7 +129,7 @@ Instructions in `~/.claude/CLAUDE.md` applied to every project: response languag
 
 ## Modules
 
-Since v1.12.0, hooks, permission rules, MCPs and part of the agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`.
+Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`. A new install gets `core`, `quality`, `security` and `frontend`; installs coming from 1.x keep the modules whose items they were using.
 
 | Module | Default | Contents |
 |---|---|---|
@@ -180,7 +180,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 |---|---|
 | `claudiao init` | Interactive setup: global `CLAUDE.md`, agents, skills, slash commands, statusline (optional) and disabling attribution |
 | `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
-| `claudiao update [--force]` | Runs `git pull` on the external repository (if any) and recreates the links. `--force` redoes all of them, not only the new ones |
+| `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
 
 `doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
@@ -237,6 +237,8 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 ## Catalog
 
 ### 19 agents
+
+Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` with `security`.
 
 | Area | Agent | Specialty |
 |---|---|---|
@@ -405,7 +407,7 @@ Items in the external repository take priority over the package ones when the na
 
 - **`CLAUDE.md` is your file.** It imports the package template with `@<path>`, so template changes take effect without reinstalling and your `## Personal rules` survive updates.
 - **Agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
-- **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, run `claudiao install` (or `hooks install`) again; `rules install` does not overwrite a changed rule without `--force`.
+- **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, `claudiao update` lists the copies that differ from the package and `claudiao update --force` replaces them (rules are saved to `.bak` first); `claudiao install` writes the ones that are missing.
 - **`settings.json` is changed with an atomic merge.** Hooks, permissions and settings from other sources are kept.
 - **Files you created** in `~/.claude/agents/` or `~/.claude/skills/` show up as `local` and are only touched if the name matches a template (`init` keeps a backup before creating the link) or if you run `claudiao remove`.
 
@@ -430,7 +432,7 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 |---|---|---|
 | An agent or skill does not show up in Claude Code | Broken link or disabled item | `claudiao doctor`, then `claudiao enable list` |
 | A hook behaves like an old version | Hooks are copies | `claudiao install` |
-| A local rule was not updated | Locally changed rules are kept | `claudiao rules list`, then `claudiao rules install --force` |
+| A local rule or hook was not updated | Copies are not replaced on their own | `claudiao update` lists them; `claudiao update --force` replaces them (rules go to `.bak` first) |
 | The statusline was not installed | There was already a statusline from another source | `claudiao statusline install --force` |
 
 ## Uninstalling

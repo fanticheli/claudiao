@@ -13,6 +13,7 @@ import {
   hasWarnings,
 } from '../lib/validate-frontmatter.js';
 import { runGlobalMdStep } from './global-md-step.js';
+import { reportStaleCopies } from './stale-copies-step.js';
 import { banner, success, warn, error, heading, info, dim, raw, debug } from '../lib/format.js';
 import { dryRunnable } from '../lib/dry-run.js';
 import { disabledNames, readConfig } from '../lib/disabled.js';
@@ -55,6 +56,9 @@ export async function update(options?: { force?: boolean; dryRun?: boolean }): P
 
   heading('Global CLAUDE.md');
   await runGlobalMdStep({ dryRun, createIfMissing: false, interactive: process.stdin.isTTY === true });
+
+  heading('Copied hooks and rules');
+  reportStaleCopies({ force, dryRun });
 
   // Re-link new agents
   const agentsSource = getAgentsSource();

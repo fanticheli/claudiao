@@ -20,6 +20,7 @@ vi.mock('../../lib/paths.js', () => ({
   getSkillsSource: () => TEMPLATE_SKILLS,
   getCommandsSource: () => null,
   getGlobalMdSource: () => null,
+  getTemplatesPath: () => join(tmpRoot, 'templates'),
   getExternalRepoPath: () => null,
   get CLAUDE_DIR() {
     return join(tmpRoot, 'claude');
