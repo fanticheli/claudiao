@@ -94,7 +94,7 @@ export function decide(payload, { homeDir = homedir(), tempDir = tmpdir() } = {}
   const action = existsSync(handoffPath) ? 'Reescreva' : 'Crie';
   return {
     decision: 'block',
-    reason: `${action} ${handoffPath} antes de encerrar: o que esta sessão fez, o que foi decidido e descartado, pendências com dono e o próximo passo. Substitua o conteúdo, sem acumular histórico. Se a sessão não teve entrega nem decisão, responda só "handoff sem mudança" e encerre.`,
+    reason: `${action} ${handoffPath} antes de encerrar: o que esta sessão fez, momento da implementação, pendências com dono e como medir. Substitua o conteúdo, sem acumular histórico, e garanta a linha "LEIA PRIMEIRO" no topo do MEMORY.md. Se a sessão não teve entrega nem decisão, responda só "handoff sem mudança" e encerre.`,
     systemMessage: CLEAR_REMINDER,
   };
 }

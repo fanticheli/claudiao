@@ -10,7 +10,7 @@ Você vai fechar um bug no Jira complementando o card com a resolução, seguind
 
 ## Passos
 
-1. **Carregar config**: leia `~/.claude/skills/fanti-flow-config/SKILL.md`.
+1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
 
 2. **Identificar issue key**:
    - Se $ARGUMENTS tem padrão `[A-Z]+-\d+`, use.

@@ -1,7 +1,7 @@
 ---
 description: Quebra uma feature em épico + stories no Jira com AC, prazos e dependências.
 argument-hint: <descrição da feature ou caminho de doc/PRD>
-allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion, Agent
+allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
 Você vai planejar uma feature: criar um épico no Jira e quebrar em stories bem detalhadas. Fluxo **fanti-flow**.
@@ -10,7 +10,7 @@ Você vai planejar uma feature: criar um épico no Jira e quebrar em stories bem
 
 ## Passos
 
-1. **Carregar config**: leia `~/.claude/skills/fanti-flow-config/SKILL.md`.
+1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
 
 2. **Coletar contexto da feature**:
    - Se $ARGUMENTS é um caminho de arquivo, leia o conteúdo.
@@ -23,11 +23,9 @@ Você vai planejar uma feature: criar um épico no Jira e quebrar em stories bem
 
 3. **Identificar projeto Jira** (skill define a ordem). Pra feature, geralmente é o projeto onde o épico vai morar — confirme com o usuário.
 
-4. **Delegar a quebra técnica** pro agente `implementation-planner` (via Agent tool):
-   ```
-   Agent(subagent_type=implementation-planner, prompt=<feature + contexto + restrições>)
-   ```
-   Espere retorno com lista de tasks contendo: título, contexto, solução proposta, AC, dependências, estimativa.
+4. **Fazer a quebra técnica** você mesmo, lendo o código do repo com Read/Grep antes de estimar:
+   - Para cada task: título, contexto, solução proposta, AC verificáveis, dependências e estimativa.
+   - Siga as heurísticas de quebra no fim deste comando.
 
 5. **Revisar com o usuário** — apresente a quebra proposta em árvore:
    ```

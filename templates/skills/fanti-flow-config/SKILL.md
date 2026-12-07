@@ -1,66 +1,43 @@
 ---
 name: fanti-flow-config
-description: Config central do fluxo Jira+Slack (fanti-flow). Project keys, canais, templates e padrões de comunicação. Editar com dados do seu workspace antes do primeiro uso.
+description: Config central do fluxo Jira+Slack (fanti-flow). Templates e padrões de comunicação; os valores do workspace (projetos, canais, aprovadores) ficam em ~/.claudiao/local.json.
 ---
 
 # fanti-flow-config
 
 Single source of truth pro fluxo de automação Jira+Slack via Claude Code. Os slash commands `/bug`, `/bug-close`, `/eod` e `/plan` leem essa skill antes de montar payloads.
 
-> **Antes do primeiro uso**: preencha os campos marcados com `<EDITAR>`. O agente `daily-reporter` pode descobrir muita coisa via MCP — mas você precisa pelo menos preencher o site Atlassian e os repos locais que usa.
+> **Valores do workspace ficam fora do pacote.** Leia `~/.claudiao/local.json`, seção `jiraSlack`, antes de montar qualquer payload. Se o arquivo ou a seção não existir, pare e peça ao usuário para criá-lo a partir de `local.example.json` do claudiao (ou rode a descoberta inicial abaixo e proponha os valores para ele gravar).
 
-## Identidade
+## Onde está cada valor (`~/.claudiao/local.json` → `jiraSlack`)
 
-- **Usuário**: `<EDITAR — seu nome>`
-- **Email Atlassian**: `<EDITAR — descobrir via mcp__atlassian__atlassianUserInfo>`
-- **Account ID Atlassian**: `<EDITAR — descobrir via mcp__atlassian__atlassianUserInfo>`
-- **Jira Cloud**: `<EDITAR — ex: empresa.atlassian.net>`
-- **cloudId**: `<EDITAR — descobrir via mcp__atlassian__getAccessibleAtlassianResources>`
-- **Slack**: workspace `<EDITAR>` (autenticado via MCP)
-
-## Projetos Jira
-
-Preencha após rodar `getVisibleJiraProjects` (o `daily-reporter` faz isso automaticamente na primeira execução de `/bug`):
-
-| Key | Nome | Issue types | Observação |
-|---|---|---|---|
-| `<KEY-1>` | `<nome>` | `<tipos disponíveis>` | seu time principal |
-| ... | ... | ... | ... |
-
-### Mapa repo → projeto
-
-Pra `/eod` saber casar commits com cards e `/bug` saber em qual projeto criar:
-
-| Repo local | Project key default |
+| Campo | Conteúdo |
 |---|---|
-| `<EDITAR — ex: ~/projetos/meu-app>` | `<KEY>` |
+| `user.name`, `user.atlassianEmail`, `user.atlassianAccountId` | Identidade do usuário |
+| `jira.site`, `jira.cloudId` | Site Jira Cloud e cloudId do MCP |
+| `jira.label` | Label aplicada em tudo que o fluxo cria (padrão `auto-fanti-flow`) |
+| `jira.projects[]` | `key`, `name`, `issueTypes`, `note` de cada projeto |
+| `jira.repoProjects` | Mapa repo local → project key default |
+| `jira.transitions.<KEY>[]` | `id`, `name`, `to` das transitions do projeto |
+| `slack.workspace`, `slack.channelPolicy` | Workspace e política de canal (`ask` = sempre perguntar) |
+| `slack.channels[]` | `name`, `id`, `use` dos canais conhecidos |
+| `slack.approvers[]` | `name`, `slackId`, `scope` (quais PRs), `delivery` (`dm` ou `group:<id>`) |
 
-### Workflow do projeto principal (transitions)
-
-Descobrir uma vez via `getTransitionsForJiraIssue` num issue exemplo:
-
-| Transition ID | Nome | Status destino |
-|---|---|---|
-| `<id>` | `<nome>` | `<status>` |
-
-> Outros projetos podem ter IDs diferentes — `daily-reporter` sempre chama `getTransitionsForJiraIssue` antes de transicionar.
+> Outros projetos podem ter IDs de transition diferentes: sempre chame `getTransitionsForJiraIssue` antes de transicionar.
 
 ## Identificação de projeto (ordem)
 
 Ao rodar qualquer command, o agente identifica o projeto Jira nesta ordem:
 
 1. **`--project=KEY`** explícito na invocação do command
-2. **CWD** — match `~/projetos/<repo>` com a tabela acima
+2. **CWD** — match do repo atual com `jiraSlack.jira.repoProjects`
 3. **Branch** — se branch tem prefixo `LOV-123`, etc., usar o prefixo
 4. **Último commit** — extrair issue key do `git log -1 --pretty=%s`
 5. **Perguntar** via AskUserQuestion
 
 ## Canais Slack
 
-**Política padrão**: decidir na hora cada vez. Sempre perguntar antes de postar — nunca assumir canal default. Edite essa política se preferir um canal fixo.
-
-Cachear opções descobertas via `slack_search_channels`:
-- A definir após descoberta inicial
+Siga `jiraSlack.slack.channelPolicy`. Com `ask` (padrão), sempre pergunte o canal antes de postar e nunca assuma um default. Use `jiraSlack.slack.channels` como lista de opções e `slack_search_channels` para achar canais novos.
 
 ## Template: Bug card
 
@@ -87,7 +64,7 @@ Estilo padrão: **narrativa curta + impacto** (não-técnico, pra time misto). E
 ```
 
 Campos do issue Jira:
-- **Issue Type**: `<EDITAR — Bug ou Problema, dependendo do idioma do workspace>`
+- **Issue Type**: o tipo de bug listado em `jiraSlack.jira.projects[].issueTypes` (Bug ou Problema, dependendo do idioma do workspace)
 - **Priority**: derivar da severidade (Critical/High/Medium/Low) — confirmar via `getJiraIssueTypeMetaWithFields` se o campo existe no projeto
 - **Labels**: `auto-fanti-flow`, mais qualquer que você especificar
 - **Reporter/Assignee**: você (account_id descoberto via MCP)
@@ -205,7 +182,7 @@ Transition: descobrir o ID equivalente a "Done" / "Concluído" / "Resolved" via 
 
 ## Fluxo de descoberta inicial (rodar uma vez)
 
-O agente `daily-reporter` faz isso automaticamente quando os campos da skill estão vazios:
+Rode quando `~/.claudiao/local.json` ainda não tiver a seção `jiraSlack`:
 
 1. `mcp__atlassian__getAccessibleAtlassianResources` → pegar `cloudId`
 2. `mcp__atlassian__atlassianUserInfo` → email e account_id
@@ -214,4 +191,4 @@ O agente `daily-reporter` faz isso automaticamente quando os campos da skill est
 5. `getTransitionsForJiraIssue` num issue exemplo → mapear o transition de fechamento
 6. `slack_search_channels` → cachear lista de canais relevantes
 
-Após cada descoberta, **editar essa skill** com os valores reais — eles ficam cacheados pra todas as próximas sessões.
+Após a descoberta, proponha os valores ao usuário e peça para ele gravá-los em `~/.claudiao/local.json` (o arquivo é local e não vai para o pacote).

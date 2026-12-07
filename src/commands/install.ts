@@ -1,0 +1,215 @@
+import { chmodSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import {
+  CLAUDE_AGENTS_DIR, CLAUDE_BIN_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_SKILLS_DIR, USER_BIN_DIR,
+  getAgentsSource, getCommandsSource, getSkillsSource, getTemplatesPath,
+} from '../lib/paths.js';
+import { HOOKS_DIR, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
+import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
+import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
+import { MODULES, belongsToActiveModule, isModuleId, resolveActiveModules, type ModuleId } from '../lib/modules.js';
+import { categoriesForModules, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
+import { heading, info, success, warn, dim, raw } from '../lib/format.js';
+
+export interface InstallOptions {
+  modules?: string;
+  dryRun?: boolean;
+  runner?: CommandRunner;
+}
+
+type ItemKind = 'agents' | 'commands' | 'skills';
+
+interface ItemSource {
+  kind: ItemKind;
+  source: string | null;
+  targetDir: string;
+  list: (source: string) => string[];
+  targetName: (name: string) => string;
+}
+
+export interface CommandRunner {
+  (command: string, args: string[]): { status: number | null; stdout: string };
+}
+
+const defaultRunner: CommandRunner = (command, args) => {
+  const result = spawnSync(command, args, { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return { status: result.error ? null : result.status, stdout: result.stdout ?? '' };
+};
+
+const ITEM_SOURCES: ItemSource[] = [
+  {
+    kind: 'agents',
+    source: getAgentsSource(),
+    targetDir: CLAUDE_AGENTS_DIR,
+    list: (dir) => readdirSync(dir).filter((file) => file.endsWith('.md')).map((file) => file.replace(/\.md$/, '')),
+    targetName: (name) => `${name}.md`,
+  },
+  {
+    kind: 'commands',
+    source: getCommandsSource(),
+    targetDir: CLAUDE_COMMANDS_DIR,
+    list: (dir) => readdirSync(dir).filter((file) => file.endsWith('.md')).map((file) => file.replace(/\.md$/, '')),
+    targetName: (name) => `${name}.md`,
+  },
+  {
+    kind: 'skills',
+    source: getSkillsSource(),
+    targetDir: CLAUDE_SKILLS_DIR,
+    list: (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+    targetName: (name) => name,
+  },
+];
+
+export function parseModulesFlag(raw: string): { modules: ModuleId[]; invalid: string[] } {
+  const requested = raw.split(',').map((value) => value.trim()).filter((value) => value.length > 0);
+  const invalid = requested.filter((value) => !isModuleId(value));
+  const modules = resolveActiveModules(requested.filter(isModuleId));
+  return { modules, invalid };
+}
+
+export function syncFile(source: string, destination: string, executable: boolean, dryRun: boolean): boolean {
+  const content = readFileSync(source);
+  const sameContent = existsSync(destination) && readFileSync(destination).equals(content);
+  const sameMode = !executable || (existsSync(destination) && (statSync(destination).mode & 0o111) !== 0);
+  if (sameContent && sameMode) return false;
+  if (dryRun) return true;
+  ensureDir(dirname(destination));
+  if (!sameContent) writeFileSync(destination, content);
+  if (executable) chmodSync(destination, 0o755);
+  return true;
+}
+
+function syncHookScripts(categories: HookCategory[], dryRun: boolean): string[] {
+  const source = join(getTemplatesPath(), 'hooks');
+  const changed: string[] = [];
+  for (const category of categories) {
+    const files = [category.script, ...(category.extraFiles ?? [])];
+    for (const file of files) {
+      const from = join(source, file);
+      if (!existsSync(from)) continue;
+      const executable = file === category.script;
+      if (syncFile(from, join(HOOKS_DIR, file), executable, dryRun)) changed.push(file);
+    }
+  }
+  return changed;
+}
+
+function pointsTo(target: string, source: string): boolean {
+  if (!isSymlink(target)) return false;
+  const resolved = resolveSymlinkTarget(target);
+  return resolved !== null && resolve(resolved) === resolve(source);
+}
+
+function syncItems(active: ModuleId[], dryRun: boolean): { linked: string[]; unlinked: string[]; localFiles: string[] } {
+  const linked: string[] = [];
+  const unlinked: string[] = [];
+  const localFiles: string[] = [];
+  for (const item of ITEM_SOURCES) {
+    if (!item.source || !existsSync(item.source)) continue;
+    const disabled = disabledNames(item.kind);
+    for (const name of item.list(item.source)) {
+      const source = join(item.source, item.targetName(name));
+      const target = join(item.targetDir, item.targetName(name));
+      const wanted = belongsToActiveModule(item.kind, name, active) && !disabled.has(name);
+      const label = `${item.kind}/${name}`;
+      if (wanted) {
+        if (pointsTo(target, source)) continue;
+        if (!isSymlink(target) && existsSync(target)) {
+          localFiles.push(label);
+          continue;
+        }
+        linked.push(label);
+        if (!dryRun) createSymlink(source, target);
+      } else if (!disabled.has(name) && pointsTo(target, source)) {
+        unlinked.push(label);
+        if (!dryRun) rmSync(target);
+      }
+    }
+  }
+  return { linked, unlinked, localFiles };
+}
+
+function syncBins(active: ModuleId[], dryRun: boolean): string[] {
+  const changed: string[] = [];
+  for (const module of MODULES.filter((candidate) => active.includes(candidate.id))) {
+    for (const bin of module.bins) {
+      const source = join(getTemplatesPath(), bin.template);
+      if (!existsSync(source)) continue;
+      const destination = join(CLAUDE_BIN_DIR, basename(bin.template));
+      if (syncFile(source, destination, true, dryRun)) changed.push(destination);
+      const userLink = join(USER_BIN_DIR, bin.name);
+      if (existsSync(USER_BIN_DIR) && !existsSync(userLink) && !isSymlink(userLink)) {
+        changed.push(userLink);
+        if (!dryRun) createSymlink(destination, userLink);
+      }
+    }
+  }
+  return changed;
+}
+
+export function syncMcpServers(active: ModuleId[], dryRun: boolean, run: CommandRunner = defaultRunner): { added: string[]; failed: string[] } {
+  const added: string[] = [];
+  const failed: string[] = [];
+  for (const module of MODULES.filter((candidate) => active.includes(candidate.id))) {
+    for (const server of module.mcpServers) {
+      if (run('claude', ['mcp', 'get', server.name]).status === 0) continue;
+      if (dryRun) {
+        added.push(server.name);
+        continue;
+      }
+      const result = run('claude', ['mcp', 'add', '--scope', 'user', server.name, '--', ...server.command]);
+      if (result.status === 0) added.push(server.name);
+      else failed.push(server.name);
+    }
+  }
+  return { added, failed };
+}
+
+export async function install(options: InstallOptions = {}): Promise<void> {
+  const dryRun = options.dryRun ?? false;
+  const config = readConfig() as SetupConfig;
+
+  let active = resolveActiveModules(config.modules);
+  if (options.modules !== undefined) {
+    const parsed = parseModulesFlag(options.modules);
+    if (parsed.invalid.length > 0) {
+      warn(`Módulo(s) desconhecido(s): ${parsed.invalid.join(', ')}. Válidos: ${MODULES.map((m) => m.id).join(', ')}`);
+      process.exitCode = 1;
+      return;
+    }
+    active = parsed.modules;
+  }
+
+  heading(dryRun ? 'claudiao install (dry-run)' : 'claudiao install');
+  info(`Módulos ativos: ${active.join(', ')}`);
+
+  const settings = readSettingsForWrite();
+  const plan = planSetup({ settings, config, activeModules: active, hooksDir: HOOKS_DIR });
+  const settingsChanged = !sameJson(settings, plan.settings);
+  const configChanged = !sameJson(config, plan.config);
+
+  const hookFiles = syncHookScripts(categoriesForModules(active), dryRun);
+  const items = syncItems(active, dryRun);
+  const bins = syncBins(active, dryRun);
+  const mcp = syncMcpServers(active, dryRun, options.runner);
+
+  if (settingsChanged && !dryRun) writeSettings(plan.settings);
+  if (configChanged && !dryRun) writeConfig(plan.config);
+
+  const prefix = dryRun ? 'Alteraria' : 'Alterado';
+  if (settingsChanged) success(`${prefix}: settings.json (hooks claudiao-* e deny gerenciado)`);
+  for (const file of hookFiles) success(`${prefix}: hooks/${file}`);
+  for (const label of items.linked) success(`${prefix}: link ${label}`);
+  for (const label of items.unlinked) success(`${prefix}: removido link ${label} (módulo inativo)`);
+  for (const path of bins) success(`${prefix}: ${path}`);
+  for (const name of mcp.added) success(`${prefix}: MCP ${name} (escopo user)`);
+  if (configChanged) success(`${prefix}: .claudiao.json`);
+  for (const label of items.localFiles) warn(`Mantido: ${label} é arquivo local, não link do claudiao (mova-o para usar a versão do pacote)`);
+  for (const name of mcp.failed) warn(`Falhou: claude mcp add ${name}`);
+
+  const total = hookFiles.length + items.linked.length + items.unlinked.length + bins.length + mcp.added.length
+    + (settingsChanged ? 1 : 0) + (configChanged ? 1 : 0);
+  raw('');
+  if (total === 0) dim('Nenhuma alteração: a instalação já está em dia.');
+}

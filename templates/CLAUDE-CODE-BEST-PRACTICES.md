@@ -105,7 +105,7 @@ O Claude analisa o projeto e gera um CLAUDE.md inicial. Depois você refina.
 # 6. Teste
 > Rode os testes e corrija falhas.
 
-# 7. Review de segurança (invoca security-specialist via subagent)
+# 7. Review de segurança (invoca security-auditor via /security change)
 > Use um subagent pra fazer review de segurança das mudanças.
 
 # 8. Review de código (invoca pr-reviewer via subagent)
@@ -273,7 +273,7 @@ O Claude Code aloca mais tokens de raciocínio com keywords específicas. Funcio
 
 ## 6. Agentes Deste Toolkit na Prática
 
-Os 20 agentes são invocados **automaticamente** pelo Claude Code quando detecta que a tarefa casa com a especialidade.
+Os 19 agentes são invocados **automaticamente** pelo Claude Code quando detecta que a tarefa casa com a especialidade.
 
 ### Cenários reais → agente ativado
 
@@ -292,7 +292,7 @@ Os 20 agentes são invocados **automaticamente** pelo Claude Code quando detecta
 
 # Qualidade
 > "Faz review dessa PR"                              → pr-reviewer
-> "Analisa a segurança desse módulo"                 → security-specialist
+> "Analisa a segurança desse módulo"                 → security-auditor
 > "Preciso de testes pra esse serviço"               → test-specialist
 
 # Planejamento

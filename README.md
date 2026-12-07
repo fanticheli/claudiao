@@ -2,7 +2,7 @@
 
 CLI que instala e gerencia agentes, skills, hooks e CLAUDE.md global para o [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-> Seu Claude Code no próximo nível. **20 agentes + 12 skills + 13 hooks + statusline de contexto + CLAUDE.md global + wizard de criação + doctor** — tudo em um comando.
+> Seu Claude Code no próximo nível. **19 agentes + 12 skills + 19 hooks + statusline de contexto + CLAUDE.md global + wizard de criação + doctor** — tudo em um comando.
 
 ## Pra quem é isso?
 
@@ -51,7 +51,7 @@ claudiao init
 Isso instala tudo interativamente:
 
 1. **CLAUDE.md global** — regras universais em `~/.claude/CLAUDE.md`
-2. **20 agentes** — symlinks em `~/.claude/agents/`
+2. **19 agentes** — symlinks em `~/.claude/agents/`
 3. **12 skills** — symlinks em `~/.claude/skills/`
 
 Depois, abra o Claude Code em qualquer projeto (`claude`) e os agentes já estão ativos. Não precisa fazer mais nada.
@@ -67,7 +67,7 @@ claudiao init
   ├── agents/
   │   ├── aws-specialist.md  → symlink pro template bundled
   │   ├── react-specialist.md
-  │   └── ... (20 agentes)
+  │   └── ... (19 agentes)
   └── skills/
       ├── security-checklist/ → symlink pro template bundled
       ├── pr-template/
@@ -152,9 +152,25 @@ Se você já tem um `~/.claude/CLAUDE.md` próprio, o `claudiao init` pergunta a
 
 ```bash
 claudiao init              # Setup completo interativo
+claudiao install           # Instala os módulos do .claudiao.json, idempotente (ver abaixo)
 claudiao update            # Atualiza templates e recria symlinks (ver detalhes abaixo)
 claudiao doctor            # Diagnostica problemas de instalação
 ```
+
+**`claudiao install`** (v1.12.0+) instala por módulos. Os ativos ficam em `modules` no `~/.claude/.claudiao.json`; mude com `claudiao install --modules core,quality,security,jira-slack` e confira antes com `--dry-run`.
+
+| Módulo | Padrão | O que instala |
+|---|---|---|
+| `core` | ativo | hooks de padrão de código, review gate, brevidade, handoff, limpeza de worktree; agentes e skills sem módulo próprio; MCP Context7 (escopo user, versão fixada) |
+| `quality` | ativo | `eslint --fix` no arquivo editado (PostToolUse) e `tsc --noEmit --incremental` no fim do turno (Stop); os dois saem 0 sem eslint/tsc local |
+| `security` | ativo | `permissions.deny` para `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env`/`printenv`; gitleaks antes de `git commit` (só avisa se não estiver instalado); guarda de credencial no prompt e em comando; redação de segredos no fim da sessão; agente `security-auditor`, comando `/security` e skill `security-checklist` |
+| `jira-slack` | inativo | `/bug`, `/bug-close`, `/eod`, `/plan` e a skill `fanti-flow-config`, lendo projeto, canais e aprovadores de `~/.claudiao/local.json` |
+| `db-wrapper` | inativo | `claudiao-db [banco] [ro\|edit]`: abre o Claude com credencial temporária do Vault, bancos e hosts lidos de `~/.claudiao/local.json` |
+| `aws-docs` | inativo | MCP da documentação da AWS com versão fixada |
+
+O install só mexe no que é dele: hooks `claudiao-*`, links que apontam para o pacote e as regras de `deny` que ele mesmo adicionou (registradas em `managed.deny`). Hook de outra origem, arquivo local com o mesmo nome de um comando e timeout ajustado à mão ficam como estão. Rodar duas vezes não gera diff.
+
+Valores da sua máquina ou empresa (chave de projeto Jira, canais do Slack, endereço do Vault, roles e hosts de banco, `repoRoots` para o doctor achar worktrees órfãos) ficam em `~/.claudiao/local.json`, fora do pacote. Modelo: `templates/local.example.json`.
 
 **`claudiao update`** faz duas coisas:
 1. Se você usa [repo externo](#repo-externo-avançado), roda `git pull` pra puxar as versões mais recentes dos seus agentes/skills/commands
@@ -162,7 +178,7 @@ claudiao doctor            # Diagnostica problemas de instalação
 
 Útil depois de atualizar o claudião via `npm update -g claudiao` (novos agentes/skills bundled) ou quando o time atualizou o repo compartilhado.
 
-**`claudiao doctor`** verifica: Claude Code instalado, diretório `~/.claude/` existe, CLAUDE.md global OK, integridade dos symlinks de agentes, skills e slash commands, e config do repo externo. Se algo estiver quebrado, sugere o comando pra corrigir.
+**`claudiao doctor`** verifica: Claude Code instalado, diretório `~/.claude/` existe, CLAUDE.md global OK, integridade dos symlinks de agentes, skills e slash commands, e config do repo externo. Desde a v1.12.0 também mostra os módulos ativos, as dependências (eslint, tsc, gitleaks, jq, bubblewrap, socat), a diferença entre os hooks instalados e os do pacote, os worktrees órfãos dos `repoRoots` e os tokens estimados dos CLAUDE.md carregados a partir da pasta atual. Só leitura. Se algo estiver quebrado, sugere o comando pra corrigir.
 
 ### Criar
 
@@ -203,7 +219,26 @@ O que você remove fica registrado em `~/.claude/.claudiao.json`, e `init`/`upda
 
 ### Slash commands (v1.6.0+)
 
-Slash commands são arquivos `.md` standalone em `~/.claude/commands/` — diferentes de skills (que vivem em diretório com `SKILL.md`). O claudião gerencia ambos da mesma forma: symlinks com cascata `repo externo > bundled`. O pacote traz 4 commands do fluxo Jira + Slack (`/bug`, `/bug-close`, `/eod`, `/plan`); você pode adicionar os seus no diretório `commands/` do seu [repo externo](#repo-externo-avançado). O `init`, `update`, `doctor` e `list`/`remove` cobrem commands automaticamente.
+Slash commands são arquivos `.md` standalone em `~/.claude/commands/` — diferentes de skills (que vivem em diretório com `SKILL.md`). O claudião gerencia ambos da mesma forma: symlinks com cascata `repo externo > bundled`. O pacote traz 4 commands do fluxo Jira + Slack (`/bug`, `/bug-close`, `/eod`, `/plan`) e o `/security` do módulo `security`; você pode adicionar os seus no diretório `commands/` do seu [repo externo](#repo-externo-avançado). O `init`, `update`, `doctor` e `list`/`remove` cobrem commands automaticamente.
+
+### Módulo security: auditoria com `/security`
+
+O módulo `security` (ativo por padrão) tem duas camadas:
+
+- **Determinística (hooks):** `permissions.deny` para arquivos sensíveis, gitleaks antes do commit, guarda de credencial no prompt e em comando, redação de segredos no fim da sessão.
+- **Julgamento:** a skill `security-checklist` (o conhecimento: regras, 3 modos e checklist com OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 e LGPD), o agente `security-auditor` (o executor, somente leitura) e o comando `/security` (o orquestrador).
+
+| Uso | Quando |
+|---|---|
+| `/security audit` | Antes de release ou pentest: 5 auditores em paralelo, um por domínio (`access`, `input`, `platform`, `resilience`, `data-ai`), painel de maturidade e plano em 3 ondas. Gasta cerca de 5x os tokens de uma execução única |
+| `/security domain <nome>` | Atacar um ponto fraco |
+| `/security change [base]` | PR sensível (auth, authz, queries, upload, webhook, IaC, LLM) |
+| `/security architecture <descrição>` | Seção de segurança de uma solução nova, com top 5 ameaças (STRIDE) |
+| `/security fix` | Corrigir o laudo: teste que reproduz primeiro, correção mínima, reavaliação |
+
+Nota geral de prontidão = menor maturidade entre os domínios. Os laudos ficam fora do repo, em `~/.claudiao/security/<repo>/`, porque descrevem vulnerabilidades. O `independent-reviewer` aplica o Modo 2 da skill quando o diff toca área sensível. Desligar o módulo (`claudiao install --modules core,quality`) remove hooks, regras de deny, agente, comando e skill juntos.
+
+Teste de aceite: `test/acceptance/security-module.md`, com a fixture `test/fixtures/security-vulnerable/` (uma falha plantada por domínio).
 
 ### Hooks (lembretes de skill)
 
@@ -216,7 +251,7 @@ Hooks são injetados pelo Claude Code em momentos-chave. A maioria são lembrete
 A partir da v1.2.0 os scripts são Node.js (`.mjs`) e funcionam em Linux, macOS e Windows nativo sem dependências externas.
 
 ```bash
-claudiao hooks install                         # seleção interativa dos 13 hooks bundled
+claudiao hooks install                         # seleção interativa dos 19 hooks bundled
 claudiao rules install                         # instala as regras globais em ~/.claude/rules
 claudiao rules list                            # mostra quais regras estão instaladas
 claudiao hooks install --only security,pr      # instala apenas os categorias informadas
@@ -276,7 +311,7 @@ Escreve em `~/.claude/settings.json` via merge atômico (preserva o resto da con
 
 **Por que o Stop hook existe:** a validação de 18/04/2026 mostrou que os hooks `PreToolUse` cobrem bem a fase de edição, mas o fechamento (rodar `/pr-template` e `/security-checklist` completo antes do PR) continuava sendo esquecido. O hook `pr` detecta sessões que tiveram edits (via `tool_use_count`, `has_edits` ou parsing do `transcript_path`) e injeta o lembrete; sessões só-leitura passam em silêncio.
 
-## Agentes incluídos (20)
+## Agentes incluídos (19)
 
 | Categoria | Agente | O que faz |
 |-----------|--------|-----------|
@@ -291,7 +326,7 @@ Escreve em `~/.claude/settings.json` via merge atômico (preserva o resto da con
 | **Qualidade** | `pr-reviewer` | Code review com severidade (blocker/importante/sugestão) |
 | **Qualidade** | `independent-reviewer` | Revisor cético somente leitura usado pelo hook `review-gate`: lê o diff da branch com o mesmo critério do AI Code Review da PR e aponta pedido não entregue, gambiarra, over engineering e escopo a mais. Não roda testes (ficam com a CI). Roda em Sonnet; o gate pede Opus para PR acima de 400 linhas |
 | | `test-specialist` | Estratégia de testes, TDD, cobertura, mocks |
-| | `security-specialist` | OWASP Top 10, SAST, secrets, auth, hardening |
+| | `security-auditor` | Auditor de segurança somente leitura (módulo `security`): por domínio ou por diff, com evidência `arquivo:linha` e maturidade 0–10. Disparado pelo `/security` |
 | **Planejamento** | `architect` | Trade-offs, ADRs, diagramas, design de sistemas |
 | | `implementation-planner` | Quebra features em tasks com dependências e riscos |
 | | `idea-refiner` | Brainstorming socrático, MVP, viabilidade técnica |
@@ -299,7 +334,6 @@ Escreve em `~/.claude/settings.json` via merge atômico (preserva o resto da con
 | | `product-owner` | Priorização, user stories, métricas de produto |
 | | `prompt-engineer` | Criar e otimizar prompts para LLMs |
 | | `dod-specialist` | Definition of Done mensurável e progressiva |
-| **Fluxo Jira + Slack** | `daily-reporter` | Monta card, comentário ou mensagem, mostra preview e só publica após aprovação |
 
 ## Skills incluídas (12)
 
@@ -312,7 +346,7 @@ Escreve em `~/.claude/settings.json` via merge atômico (preserva o resto da con
 | `/pr-template` | Template padronizado de PR com checklist de review e labels |
 | `/product-templates` | PRD, RICE scoring, product brief e go-to-market |
 | `/python-patterns` | Boilerplates Python: Repository Pattern, Settings, FastAPI, pytest |
-| `/security-checklist` | Checklist pré-deploy com OWASP Top 10, headers, secrets, dependências |
+| `/security-checklist` | Segurança por padrão (módulo `security`): OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 e LGPD em 3 modos (arquitetura, implementação e auditoria), com checklist completo em `references/` |
 | `/session-insights` | Minera o histórico de sessões, acha os erros que o Claude repete com você e propõe contramedidas |
 | `/sql-templates` | Templates SQL para diagnóstico de performance, migrations zero-downtime e indexes |
 | `/task` | Abre uma tarefa de código com objetivo, arquivos, padrão a copiar, critério de pronto e fora do escopo antes de editar |

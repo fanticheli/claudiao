@@ -25,6 +25,10 @@ export const CLAUDE_SKILLS_DIR = join(CLAUDE_DIR, 'skills');
 export const CLAUDE_COMMANDS_DIR = join(CLAUDE_DIR, 'commands');
 export const CLAUDE_MD = join(CLAUDE_DIR, 'CLAUDE.md');
 export const CONFIG_FILE = join(CLAUDE_DIR, '.claudiao.json');
+export const CLAUDE_BIN_DIR = join(CLAUDE_DIR, 'bin');
+export const CLAUDIAO_HOME = join(homedir(), '.claudiao');
+export const LOCAL_CONFIG_FILE = join(CLAUDIAO_HOME, 'local.json');
+export const USER_BIN_DIR = join(homedir(), '.local', 'bin');
 
 /**
  * Returns the path to the templates/ directory that ships with the package.

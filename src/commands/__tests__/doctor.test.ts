@@ -37,6 +37,8 @@ vi.mock('../../lib/rules.js', () => ({
 
 vi.mock('../../lib/hooks.js', () => ({ readSettings: () => ({}) }));
 
+vi.mock('../doctor-setup.js', () => ({ printSetupReport: () => 0 }));
+
 const { doctor } = await import('../doctor.js');
 
 function runDoctor(): string {

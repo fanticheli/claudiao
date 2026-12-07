@@ -11,7 +11,8 @@ export type HookEvent =
   | 'PostToolUse'
   | 'Stop'
   | 'SubagentStop'
-  | 'UserPromptSubmit';
+  | 'UserPromptSubmit'
+  | 'SessionEnd';
 
 const MATCHER_AWARE_EVENTS: HookEvent[] = ['PreToolUse', 'PostToolUse'];
 
@@ -28,7 +29,10 @@ export interface HookCategory {
   event: HookEvent;
   extraEvents?: HookEvent[];
   extraFiles?: string[];
+  timeout?: number;
 }
+
+export const DEFAULT_HOOK_TIMEOUT_SECONDS = 5;
 
 export function categoryEvents(category: HookCategory): HookEvent[] {
   return [category.event, ...(category.extraEvents ?? [])];
@@ -160,6 +164,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     event: 'PreToolUse',
     extraEvents: ['SubagentStop', 'UserPromptSubmit'],
     extraFiles: ['lib/shell.mjs'],
+    timeout: 15,
   },
   {
     id: 'brevity',
@@ -185,17 +190,74 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     matcher: null,
     event: 'Stop',
   },
+  {
+    id: 'eslint-fix',
+    name: 'ESLint fix on edit',
+    description: 'Roda eslint --fix no arquivo TS/JS editado e devolve o erro ao Claude se sobrar problema',
+    script: 'claudiao-eslint-fix.mjs',
+    matcher: 'Edit|Write|MultiEdit',
+    event: 'PostToolUse',
+    timeout: 60,
+  },
+  {
+    id: 'typecheck',
+    name: 'Typecheck on stop',
+    description: 'Roda tsc --noEmit --incremental no fim do turno quando ha arquivo TS alterado',
+    script: 'claudiao-typecheck.mjs',
+    matcher: null,
+    event: 'Stop',
+    timeout: 180,
+  },
+  {
+    id: 'gitleaks',
+    name: 'Gitleaks before commit',
+    description: 'Roda gitleaks nos arquivos staged antes de git commit; sem gitleaks instalado, so avisa',
+    script: 'claudiao-gitleaks.mjs',
+    matcher: 'Bash',
+    event: 'PreToolUse',
+    extraFiles: ['lib/shell.mjs'],
+    timeout: 30,
+  },
+  {
+    id: 'prompt-credential-guard',
+    name: 'Prompt credential guard',
+    description: 'Bloqueia prompt com connection string que traz usuario:senha',
+    script: 'claudiao-prompt-credential-guard.mjs',
+    matcher: null,
+    event: 'UserPromptSubmit',
+  },
+  {
+    id: 'redact-secrets',
+    name: 'Transcript secret redaction',
+    description: 'No fim da sessao, mascara segredos gravados nos transcripts e no historico',
+    script: 'claudiao-redact-secrets.mjs',
+    matcher: null,
+    event: 'SessionEnd',
+    extraFiles: ['claudiao-redact-secrets.py'],
+    timeout: 60,
+  },
+  {
+    id: 'worktree-cleanup',
+    name: 'Worktree cleanup',
+    description: 'Registra git worktree add da sessao e remove no fim os que estao limpos e publicados',
+    script: 'claudiao-worktree-cleanup.mjs',
+    matcher: 'Bash',
+    event: 'PostToolUse',
+    extraEvents: ['SessionEnd'],
+    extraFiles: ['lib/shell.mjs'],
+    timeout: 60,
+  },
 ];
 
 const LEGACY_SCRIPT_EXT = '.sh';
 
-interface HookEntry {
+export interface HookEntry {
   type: 'command';
   command: string;
   timeout?: number;
 }
 
-interface HookMatcher {
+export interface HookMatcher {
   matcher?: string;
   hooks: HookEntry[];
 }
@@ -307,23 +369,33 @@ export function copyHookScripts(categories: HookCategory[]): string[] {
   return copied;
 }
 
-/**
- * Merges claudiao hook entries into existing settings.json. Safe to run
- * multiple times — dedupes by command path and migrates any legacy .sh
- * entries written by pre-1.2 versions of claudiao.
- */
 export function mergeHooksIntoSettings(categories: HookCategory[]): SettingsJson {
-  const settings = readSettingsForWrite();
+  return mergeHooks(readSettingsForWrite(), categories, HOOKS_DIR);
+}
+
+function existingTimeouts(settings: SettingsJson): Map<string, number> {
+  const timeouts = new Map<string, number>();
+  for (const [event, list] of Object.entries(settings.hooks ?? {})) {
+    for (const matcher of list ?? []) {
+      for (const hook of matcher.hooks) {
+        if (hook.type === 'command' && typeof hook.timeout === 'number') {
+          timeouts.set(`${event}\u0000${hook.command}`, hook.timeout);
+        }
+      }
+    }
+  }
+  return timeouts;
+}
+
+export function mergeHooks(original: SettingsJson, categories: HookCategory[], hooksDir: string): SettingsJson {
+  const settings: SettingsJson = structuredClone(original);
   settings.hooks = settings.hooks ?? {};
+  const previousTimeouts = existingTimeouts(settings);
 
   const categoryScripts = new Set(
     categories.flatMap((c) => [c.script, c.script.replace(/\.mjs$/, '.sh')]),
   );
 
-  // Clean claudiao entries for the target categories once per event.
-  // Previously this was done inside the per-category loop, which meant
-  // iteration N+1 would filter out the entries iteration N had just
-  // written — losing every category except the last.
   const eventsTouched = new Set(categories.flatMap((c) => categoryEvents(c)));
   for (const event of eventsTouched) {
     const list = (settings.hooks[event] ?? []) as HookMatcher[];
@@ -340,21 +412,21 @@ export function mergeHooksIntoSettings(categories: HookCategory[]): SettingsJson
   }
 
   for (const cat of categories) {
-    const command = join(HOOKS_DIR, cat.script);
+    const command = join(hooksDir, cat.script);
 
     for (const event of categoryEvents(cat)) {
       const list = (settings.hooks[event] ?? []) as HookMatcher[];
       const matcher = matcherForEvent(cat, event);
+      const timeout = previousTimeouts.get(`${event}\u0000${command}`) ?? cat.timeout ?? DEFAULT_HOOK_TIMEOUT_SECONDS;
+      const hook: HookEntry = { type: 'command', command, timeout };
 
-      // For matcher-less events (e.g. Stop), group under entries without a
-      // `matcher` key. For matcher-aware events, group by matcher string.
       const existing = list.find((m) =>
         matcher === null ? m.matcher === undefined : m.matcher === matcher,
       );
       if (existing) {
-        existing.hooks.push({ type: 'command', command, timeout: 5 });
+        existing.hooks.push(hook);
       } else {
-        const entry: HookMatcher = { hooks: [{ type: 'command', command, timeout: 5 }] };
+        const entry: HookMatcher = { hooks: [hook] };
         if (matcher !== null) entry.matcher = matcher;
         list.push(entry);
       }
@@ -363,6 +435,29 @@ export function mergeHooksIntoSettings(categories: HookCategory[]): SettingsJson
     }
   }
 
+  for (const event of Object.keys(settings.hooks) as Array<keyof NonNullable<SettingsJson['hooks']>>) {
+    if ((settings.hooks[event] ?? []).length === 0) delete settings.hooks[event];
+  }
+
+  return settings;
+}
+
+export function removeHookCategories(original: SettingsJson, categories: HookCategory[]): SettingsJson {
+  const settings: SettingsJson = structuredClone(original);
+  if (!settings.hooks) return settings;
+  const scripts = new Set(categories.map((c) => c.script));
+  for (const event of Object.keys(settings.hooks) as Array<keyof NonNullable<SettingsJson['hooks']>>) {
+    const filtered: HookMatcher[] = [];
+    for (const matcher of settings.hooks[event] ?? []) {
+      const kept = matcher.hooks.filter(
+        (h) => h.type !== 'command' || !isClaudiaoHook(h.command) || !scripts.has(h.command.split('/').pop() ?? ''),
+      );
+      if (kept.length > 0) filtered.push({ ...matcher, hooks: kept });
+    }
+    if (filtered.length > 0) settings.hooks[event] = filtered;
+    else delete settings.hooks[event];
+  }
+  if (Object.keys(settings.hooks).length === 0) delete settings.hooks;
   return settings;
 }
 

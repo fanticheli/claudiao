@@ -76,7 +76,6 @@ Quando identificar uma tarefa complexa e recorrente que exija conhecimento espec
 | `architect` | Decisões de arquitetura, trade-offs, ADRs, design de sistemas |
 | `aws-specialist` | Arquitetura AWS, IaC, CI/CD, custos, segurança cloud |
 | `azure-specialist` | Azure App Service, AKS, Functions, CosmosDB, Bicep |
-| `daily-reporter` | Orquestra fluxo Jira+Slack (fanti-flow) — usado pelos commands `/bug`, `/bug-close`, `/eod`, `/plan` |
 | `database-specialist` | Modelagem, queries, indexes, migrations, performance |
 | `dod-specialist` | Criar/revisar Definition of Done |
 | `gcp-specialist` | Cloud Run, GKE, BigQuery, Functions, Terraform GCP |
@@ -89,7 +88,7 @@ Quando identificar uma tarefa complexa e recorrente que exija conhecimento espec
 | `prompt-engineer` | Criar/otimizar prompts para LLMs |
 | `python-specialist` | Python, FastAPI, ETL, data pipelines, ML |
 | `react-specialist` | React, Next.js, estado, performance, testing |
-| `security-specialist` | OWASP Top 10, SAST, secrets, auth, hardening |
+| `security-auditor` | Auditoria de segurança somente leitura por domínio ou diff, com maturidade 0–10 (use via `/security`) |
 | `test-specialist` | Estratégia de testes, TDD, cobertura, qualidade de testes |
 | `uxui-specialist` | UX/UI, design system, acessibilidade, CSS/Tailwind |
 
@@ -117,8 +116,8 @@ Problemas complexos quase sempre envolvem múltiplas áreas. Use combos:
 |---|---|---|
 | FastAPI + RDS + AWS infra | `python-specialist` + `aws-specialist` + `database-specialist` | você (ou `architect` se trade-offs conflitantes) |
 | Frontend com state complexo + design system | `react-specialist` + `uxui-specialist` | você |
-| Feature nova de ponta a ponta | `architect` → stack specialist → `test-specialist` → `security-specialist` → `pr-reviewer` | sequencial, não paralelo |
-| Incidente em produção | `database-specialist` (se query) OU stack specialist + `security-specialist` | você, com base nos sintomas |
+| Feature nova de ponta a ponta | `architect` → stack specialist → `test-specialist` → `security-auditor` → `pr-reviewer` | sequencial, não paralelo |
+| Incidente em produção | `database-specialist` (se query) OU stack specialist + `security-auditor` | você, com base nos sintomas |
 | Refactor grande | `architect` (decisão) + `implementation-planner` (tasks) + stack specialist | sequencial |
 
 **Regra:** se 2 agentes der recomendações conflitantes, invoque `architect`
@@ -182,8 +181,8 @@ Em ordem: 1) flag `--project=KEY` no input  2) CWD do repo  3) prefixo da branch
 
 ### Config e personalização
 
-- Templates de cards, project keys e workflow do projeto principal: skill `fanti-flow-config` (`~/.claude/skills/fanti-flow-config/SKILL.md`)
-- Orquestrador: agente `daily-reporter`
+- Templates de cards e padrões: skill `fanti-flow-config` (`~/.claude/skills/fanti-flow-config/SKILL.md`)
+- Projetos, canais e aprovadores: `~/.claudiao/local.json`, seção `jiraSlack` (modelo em `local.example.json`)
 
 ### Fluxo típico do dia
 

@@ -33,7 +33,7 @@ Você recebe o pedido original do usuário (literal), os arquivos alterados e o 
    - o que foi entregue sem ser pedido (refatoração oportunista, arquivo desnecessário, generalização "para o futuro"). Escopo a mais é `major`, mesmo com código correto;
    - se dava para ser menor entregando o mesmo valor.
 4. **Análise do diff** (mesmos eixos do AI Code Review da PR):
-   - **Segurança:** secret hardcoded (`blocker`), injeção (SQL, XSS, command), permissão excessiva, dado sensível em log.
+   - **Segurança:** secret hardcoded (`blocker`), injeção (SQL, XSS, command), permissão excessiva, dado sensível em log. Se o diff tocar auth, authz, queries, upload, webhooks, IaC ou LLM, leia o Modo 2 de `~/.claude/skills/security-checklist/SKILL.md` e aplique os itens que a mudança toca antes de aprovar; se o arquivo não existir (módulo `security` desligado), siga sem ele. Achado ALTO ou BLOQUEANTE de segurança é `blocker`, com a recomendação de rodar `/security change`.
    - **Impacto em produção:** breaking change de contrato (leia os chamadores), migration incompatível, mudança de infra, efeito em fila/job sem idempotência.
    - **Qualidade:** erro engolido, edge case (vazio, nulo, concorrência, encoding), `any` desnecessário, duplicação, nome confuso.
    - **Gambiarra:** workaround que mascara a causa, condição especial para um caso, valor fixo no lugar de config, alteração em código compartilhado só para destravar.

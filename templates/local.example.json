@@ -1,0 +1,44 @@
+{
+  "repoRoots": ["~/projects"],
+  "jiraSlack": {
+    "user": {
+      "name": "<your name>",
+      "atlassianEmail": "<you@example.com>",
+      "atlassianAccountId": "<from atlassianUserInfo>"
+    },
+    "jira": {
+      "site": "<example.atlassian.net>",
+      "cloudId": "<from getAccessibleAtlassianResources>",
+      "label": "auto-fanti-flow",
+      "projects": [
+        { "key": "<KEY>", "name": "<project name>", "issueTypes": ["Bug", "Story", "Epic"], "note": "<main team>" }
+      ],
+      "repoProjects": { "~/projects/<repo>": "<KEY>" },
+      "transitions": {
+        "<KEY>": [{ "id": "<id>", "name": "<name>", "to": "<status>" }]
+      }
+    },
+    "slack": {
+      "workspace": "<workspace>",
+      "channelPolicy": "ask",
+      "channels": [{ "name": "<#channel>", "id": "<C0000000000>", "use": "<what goes there>" }],
+      "approvers": [
+        { "name": "<reviewer>", "slackId": "<U0000000000>", "scope": "<which PRs>", "delivery": "dm" }
+      ]
+    }
+  },
+  "db": {
+    "vaultAddress": "<https://vault.example.com>",
+    "vaultLoginMethod": "oidc",
+    "vaultLoginRole": "<role>",
+    "port": 5432,
+    "sslMode": "require",
+    "default": "<app>",
+    "databases": {
+      "<app>": {
+        "ro": { "vaultRole": "<app-readonly>", "host": "<replica.example.com>", "database": "<app_db>" },
+        "edit": { "vaultRole": "<app-editor>", "host": "<primary.example.com>", "database": "<app_db>" }
+      }
+    }
+  }
+}

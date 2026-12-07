@@ -136,11 +136,7 @@ describe('mergeHooksIntoSettings — multi-category regression', () => {
     writeSettings(mergeHooksIntoSettings(HOOK_CATEGORIES));
 
     const saved = readSettings();
-    const commands = [
-      ...(saved.hooks?.PreToolUse ?? []).flatMap((m) => m.hooks.map((h) => h.command)),
-      ...(saved.hooks?.Stop ?? []).flatMap((m) => m.hooks.map((h) => h.command)),
-      ...(saved.hooks?.UserPromptSubmit ?? []).flatMap((m) => m.hooks.map((h) => h.command)),
-    ];
+    const commands = Object.values(saved.hooks ?? {}).flatMap((list) => (list ?? []).flatMap((m) => m.hooks.map((h) => h.command)));
     for (const cat of HOOK_CATEGORIES) {
       expect(commands.some((c) => c.includes(cat.script))).toBe(true);
     }

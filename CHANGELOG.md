@@ -5,6 +5,36 @@ Todas as mudanças notáveis neste projeto são documentadas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [1.12.0] — 2026-12-06
+
+### Adicionado
+
+- `claudiao install` (sem argumentos) instala por módulos: `core`, `quality`, `security` (ativos por padrão), `jira-slack`, `db-wrapper` e `aws-docs`. Os ativos ficam em `modules` no `.claudiao.json`; `--modules` troca a seleção e `--dry-run` mostra o plano. O install é idempotente (segunda execução sem diff), só mexe em hooks `claudiao-*`, links do pacote e regras de `deny` que ele mesmo adicionou, e preserva o timeout que você ajustou num hook.
+- `~/.claudiao/local.json` guarda os valores da máquina e da empresa (Jira, Slack, Vault, bancos, `repoRoots`); modelo em `templates/local.example.json`.
+- Hook `eslint-fix` (PostToolUse `Edit|Write|MultiEdit`): `eslint --fix` só no arquivo editado; sai 0 se não for TS/JS ou não houver eslint local; exit 2 com as últimas 20 linhas se falhar.
+- Hook `typecheck` (Stop): `tsc --noEmit --incremental` quando há arquivo TS alterado, com o `.tsbuildinfo` fora do repo; respeita `stop_hook_active` e sai 0 sem tsconfig ou tsc.
+- Hook `gitleaks` (PreToolUse Bash): varre os arquivos staged antes de `git commit` e nega se achar segredo; sem gitleaks instalado, só avisa.
+- Hooks `prompt-credential-guard` (barra prompt com connection string que traz senha) e `redact-secrets` (SessionEnd: mascara segredos no transcript).
+- Hook `worktree-cleanup`: registra `git worktree add` da sessão e, no fim dela (inclusive quando a sessão termina com erro), remove os worktrees limpos e já publicados no remoto; os outros só são listados.
+- `claudiao-db` (módulo `db-wrapper`): abre o Claude com credencial temporária do Vault, lendo bancos, roles e hosts de `~/.claudiao/local.json`.
+- MCP Context7 no módulo `core` e MCP aws-docs no módulo `aws-docs`, ambos com versão fixada e instalados só se ainda não existirem.
+- `claudiao doctor`: módulos ativos, dependências, divergência entre hooks instalados e o pacote, worktrees órfãos e tokens dos CLAUDE.md carregados.
+- Módulo `security` ganha a camada de julgamento: agente `security-auditor` (somente leitura, por domínio ou por diff, maturidade 0–10 com o que fazer para subir de nível) e comando `/security` (`audit`, `domain`, `change`, `architecture`, `fix`). O `audit` roda 5 auditores em paralelo (`access`, `input`, `platform`, `resilience`, `data-ai`) e consolida um plano em 3 ondas. Laudos ficam em `~/.claudiao/security/<repo>/`, fora do repositório.
+- Teste de aceite do módulo em `test/acceptance/security-module.md`, com a fixture `test/fixtures/security-vulnerable/` (uma falha plantada por domínio).
+
+### Alterado
+
+- `/bug`, `/bug-close`, `/eod`, `/plan` e a skill `fanti-flow-config` leem projeto, canais e aprovadores de `~/.claudiao/local.json` em vez de exigir edição da skill.
+- `/plan` faz a quebra técnica sozinho; não depende mais do agente `implementation-planner`.
+- `hooks install` mantém o timeout já configurado num hook do claudiao em vez de voltar para 5 s; o `review-gate` passa a nascer com 15 s.
+- Skill `security-checklist` reescrita sobre OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 e LGPD, com 3 modos (arquitetura, implementação, auditoria) e checklist completo em `references/checklist.md`. Passa a pertencer ao módulo `security`: desligar o módulo desliga a skill. Scanners sem envio de código para fora (`semgrep --metrics=off`, `gitleaks --redact`).
+- `independent-reviewer` aplica o Modo 2 da `security-checklist` quando o diff toca auth, authz, queries, upload, webhooks, IaC ou LLM.
+
+### Removido
+
+- Agente `daily-reporter`: nenhum comando o invocava; `/bug`, `/bug-close`, `/eod` e `/plan` fazem o fluxo sozinhos.
+- Agente `security-specialist`: substituído pelo `security-auditor`, que é somente leitura. Quem usava o antigo passa a usar `/security`.
+
 ## [1.11.1] — 2026-11-17
 
 ### Corrigido
