@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  dependencyStatus, estimateTokens, hookDrift, importsIn, memoryFilesFor, orphanWorktrees, parseWorktreeList, unknownClaudiaoHooks,
+  dependencyStatus, estimateTokens, hookDrift, importsIn, memoryFilesFor, orphanWorktrees, packageContext, parseWorktreeList, unknownClaudiaoHooks,
 } from '../setup-report.js';
+import { PACKAGE_ROOT } from '../paths.js';
+import { defaultModules } from '../modules.js';
 import { HOOK_CATEGORIES } from '../hooks.js';
 import { parseLocalConfig, repoRoots } from '../local-config.js';
 
@@ -24,6 +26,27 @@ function git(cwd: string, ...args: string[]): string {
   if (result.status !== 0) throw new Error(result.stderr);
   return result.stdout;
 }
+
+describe('package context report', () => {
+  const templates = join(PACKAGE_ROOT, 'templates');
+
+  it('leaves the jira-slack-flow rule out of the default install', () => {
+    const context = packageContext(templates, defaultModules());
+    expect(context.loaded.map((file) => file.path)).toEqual(['global-CLAUDE.md', 'rules/code-standards.md']);
+    expect(context.notLoaded.map((file) => file.path)).toEqual(['rules/jira-slack-flow.md']);
+  });
+
+  it('loads the jira-slack-flow rule when the module is active', () => {
+    const context = packageContext(templates, [...defaultModules(), 'jira-slack']);
+    expect(context.loaded.map((file) => file.path)).toContain('rules/jira-slack-flow.md');
+    expect(context.notLoaded).toEqual([]);
+  });
+
+  it('keeps the global CLAUDE.md free of the Jira+Slack flow', () => {
+    const global = readFileSync(join(templates, 'global-CLAUDE.md'), 'utf-8');
+    expect(global).not.toMatch(/fanti-flow|\/bug-close|\/eod/);
+  });
+});
 
 describe('CLAUDE.md token report', () => {
   it('estimates tokens as characters / 4', () => {

@@ -81,6 +81,8 @@ describe('claudiao install', () => {
       'claude/bin/claudiao-db.mjs',
       'local-bin/claudiao-db',
       'claude/commands/eod.md',
+      'claude/rules/code-standards.md',
+      'claude/rules/jira-slack-flow.md',
       'claude/.claudiao.json',
     ]));
     expect(afterFirst['claude/settings.json']).toContain('claudiao-worktree-cleanup.mjs');
@@ -117,6 +119,7 @@ describe('claudiao install', () => {
     const again = await import('../install.js');
     await again.install({ modules: 'core', runner: fakeRunner(new Set(['context7']), []) });
     expect(readdirSync(join(claudeDir(), 'commands'))).toEqual(['bug.md']);
+    expect(readdirSync(join(claudeDir(), 'rules'))).toEqual(['code-standards.md']);
   });
 
   it('makes doctor report the installed modules as in sync with the package', async () => {

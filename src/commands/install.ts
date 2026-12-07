@@ -10,6 +10,7 @@ import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../li
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
 import { MODULES, belongsToActiveModule, isModuleId, resolveActiveModules, type ModuleId } from '../lib/modules.js';
 import { categoriesForModules, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
+import { syncModuleRules } from '../lib/rules.js';
 import { heading, info, success, warn, dim, raw } from '../lib/format.js';
 
 export interface InstallOptions {
@@ -191,6 +192,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
 
   const hookFiles = syncHookScripts(categoriesForModules(active), dryRun);
   const items = syncItems(active, dryRun);
+  const rules = syncModuleRules(active, dryRun);
   const bins = syncBins(active, dryRun);
   const mcp = syncMcpServers(active, dryRun, options.runner);
 
@@ -202,13 +204,17 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   for (const file of hookFiles) success(`${prefix}: hooks/${file}`);
   for (const label of items.linked) success(`${prefix}: link ${label}`);
   for (const label of items.unlinked) success(`${prefix}: removed link ${label} (inactive module)`);
+  for (const name of rules.installed) success(`${prefix}: rules/${name}`);
+  for (const name of rules.removed) success(`${prefix}: removed rules/${name} (inactive module)`);
   for (const path of bins) success(`${prefix}: ${path}`);
   for (const name of mcp.added) success(`${prefix}: MCP ${name} (user scope)`);
   if (configChanged) success(`${prefix}: .claudiao.json`);
   for (const label of items.localFiles) warn(`Kept: ${label} is a local file, not a claudiao link (move it to use the package version)`);
-  for (const name of mcp.failed) warn(`Falhou: claude mcp add ${name}`);
+  for (const name of rules.keptModified) dim(`Kept: rules/${name} differs from the package (claudiao rules install --force to replace it)`);
+  for (const name of rules.keptInactive) warn(`Kept: rules/${name} belongs to an inactive module but was edited locally; remove it by hand if you no longer want it`);
+  for (const name of mcp.failed) warn(`Failed: claude mcp add ${name}`);
 
-  const total = hookFiles.length + items.linked.length + items.unlinked.length + bins.length + mcp.added.length
+  const total = hookFiles.length + items.linked.length + items.unlinked.length + rules.installed.length + rules.removed.length + bins.length + mcp.added.length
     + (settingsChanged ? 1 : 0) + (configChanged ? 1 : 0);
   raw('');
   if (total === 0) dim('No changes: the installation is up to date.');

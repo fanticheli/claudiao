@@ -18,6 +18,7 @@ export interface ModuleDefinition {
   agents: string[];
   commands: string[];
   skills: string[];
+  rules: string[];
   denyRules: string[];
   mcpServers: McpServerDefinition[];
   bins: BinDefinition[];
@@ -40,12 +41,13 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Code standards, review gate, brevity, handoff, worktree cleanup and Context7',
+    description: 'Code standards rule, review gate, brevity, handoff, worktree cleanup and Context7',
     enabledByDefault: true,
     hooks: ['no-comments', 'english-code', 'commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
     agents: [],
     commands: [],
     skills: [],
+    rules: ['code-standards.md'],
     denyRules: [],
     mcpServers: [{ name: 'context7', command: ['npx', '-y', CONTEXT7_PACKAGE] }],
     bins: [],
@@ -58,6 +60,7 @@ export const MODULES: ModuleDefinition[] = [
     agents: [],
     commands: [],
     skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [],
     bins: [],
@@ -70,18 +73,20 @@ export const MODULES: ModuleDefinition[] = [
     agents: ['security-auditor'],
     commands: ['security'],
     skills: ['security-checklist'],
+    rules: [],
     denyRules: SECURITY_DENY_RULES,
     mcpServers: [],
     bins: [],
   },
   {
     id: 'jira-slack',
-    description: '/bug, /bug-close, /eod and /plan commands reading projects and channels from ~/.claudiao/local.json',
+    description: '/bug, /bug-close, /eod and /plan commands and the jira-slack-flow rule, reading projects and channels from ~/.claudiao/local.json',
     enabledByDefault: false,
     hooks: [],
     agents: [],
     commands: ['bug', 'bug-close', 'eod', 'plan'],
     skills: ['fanti-flow-config'],
+    rules: ['jira-slack-flow.md'],
     denyRules: [],
     mcpServers: [],
     bins: [],
@@ -94,6 +99,7 @@ export const MODULES: ModuleDefinition[] = [
     agents: [],
     commands: [],
     skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [],
     bins: [{ name: 'claudiao-db', template: 'bin/claudiao-db.mjs' }],
@@ -106,6 +112,7 @@ export const MODULES: ModuleDefinition[] = [
     agents: [],
     commands: [],
     skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [{ name: 'aws-docs', command: ['uvx', AWS_DOCS_PACKAGE] }],
     bins: [],
@@ -134,11 +141,13 @@ export function findModule(id: ModuleId): ModuleDefinition {
   return found;
 }
 
-export function claimedBy(kind: 'agents' | 'commands' | 'skills', name: string): ModuleId | null {
+export type ItemKind = 'agents' | 'commands' | 'skills' | 'rules';
+
+export function claimedBy(kind: ItemKind, name: string): ModuleId | null {
   return MODULES.find((module) => module[kind].includes(name))?.id ?? null;
 }
 
-export function belongsToActiveModule(kind: 'agents' | 'commands' | 'skills', name: string, active: ModuleId[]): boolean {
+export function belongsToActiveModule(kind: ItemKind, name: string, active: ModuleId[]): boolean {
   const owner = claimedBy(kind, name) ?? 'core';
   return active.includes(owner);
 }

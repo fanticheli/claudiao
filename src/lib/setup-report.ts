@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { HOOK_CATEGORIES, categoryEvents, isClaudiaoHook, type HookCategory, type SettingsJson } from './hooks.js';
+import { belongsToActiveModule, type ModuleId } from './modules.js';
 
 export const SETUP_DEPENDENCIES = ['eslint', 'tsc', 'gitleaks', 'jq', 'bwrap', 'socat'];
 
@@ -79,6 +80,26 @@ export function memoryFilesFor(cwd: string, claudeDir: string, home: string): st
 
 export function measureMemoryFiles(files: string[]): MemoryFile[] {
   return files.map((path) => ({ path, tokens: estimateTokens(readFileSync(path, 'utf-8')) }));
+}
+
+export interface PackageContext {
+  loaded: MemoryFile[];
+  notLoaded: MemoryFile[];
+}
+
+export function packageContext(templatesDir: string, active: ModuleId[]): PackageContext {
+  const globalMd = join(templatesDir, 'global-CLAUDE.md');
+  const rulesDir = join(templatesDir, 'rules');
+  const rules = existsSync(rulesDir) ? readdirSync(rulesDir).filter((file) => file.endsWith('.md')).sort() : [];
+  const measure = (name: string, path: string): MemoryFile => ({ path: name, tokens: estimateTokens(readFileSync(path, 'utf-8')) });
+  const loaded = existsSync(globalMd) ? [measure('global-CLAUDE.md', globalMd)] : [];
+  const notLoaded: MemoryFile[] = [];
+  for (const rule of rules) {
+    const file = measure(`rules/${rule}`, join(rulesDir, rule));
+    if (belongsToActiveModule('rules', rule, active)) loaded.push(file);
+    else notLoaded.push(file);
+  }
+  return { loaded, notLoaded };
 }
 
 export function commandOnPath(name: string): boolean {

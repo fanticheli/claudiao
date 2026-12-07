@@ -7,7 +7,7 @@ import { readLocalConfig, repoRoots } from '../lib/local-config.js';
 import { MODULES, resolveActiveModules } from '../lib/modules.js';
 import { categoriesForModules, type SetupConfig } from '../lib/setup.js';
 import {
-  dependencyStatus, hookDrift, measureMemoryFiles, memoryFilesFor, orphanWorktrees, unknownClaudiaoHooks,
+  dependencyStatus, hookDrift, measureMemoryFiles, memoryFilesFor, orphanWorktrees, packageContext, unknownClaudiaoHooks,
 } from '../lib/setup-report.js';
 import { heading, success, warn, dim } from '../lib/format.js';
 
@@ -60,6 +60,14 @@ export function printSetupReport(cwd: string = process.cwd()): number {
     for (const orphan of orphans) warn(`${orphan.path} [${orphan.branch}] ${orphan.reason === 'prunable' ? 'pasta sumiu (git worktree prune)' : 'mergeado e limpo'}`);
     issues += orphans.length;
   }
+
+  heading('Package context per session');
+  const context = packageContext(getTemplatesPath(), active);
+  const loadedTokens = context.loaded.reduce((sum, file) => sum + file.tokens, 0);
+  const skippedTokens = context.notLoaded.reduce((sum, file) => sum + file.tokens, 0);
+  for (const file of context.loaded) dim(`~${String(file.tokens).padStart(6)} tokens  ${file.path}`);
+  dim(`~${loadedTokens} tokens with the active modules; ~${loadedTokens + skippedTokens} if every module were active`);
+  for (const file of context.notLoaded) dim(`not loaded: ${file.path} (~${file.tokens} tokens, inactive module)`);
 
   heading('Fixed context (CLAUDE.md files loaded from the current folder)');
   const memory = measureMemoryFiles(memoryFilesFor(cwd, CLAUDE_DIR, homedir()));

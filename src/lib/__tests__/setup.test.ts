@@ -110,12 +110,19 @@ describe('modules', () => {
     }
   });
 
+  it('loads the jira-slack-flow rule only with the jira-slack module', () => {
+    expect(belongsToActiveModule('rules', 'jira-slack-flow.md', ['core', 'quality', 'security'])).toBe(false);
+    expect(belongsToActiveModule('rules', 'jira-slack-flow.md', ['core', 'jira-slack'])).toBe(true);
+    expect(belongsToActiveModule('rules', 'code-standards.md', ['core'])).toBe(true);
+  });
+
   it('points every agent, command and skill a module claims to a bundled template', () => {
     const templates = join(PACKAGE_ROOT, 'templates');
     const missing = MODULES.flatMap((module) => [
       ...module.agents.filter((name) => !existsSync(join(templates, 'agents', `${name}.md`))),
       ...module.commands.filter((name) => !existsSync(join(templates, 'commands', `${name}.md`))),
       ...module.skills.filter((name) => !existsSync(join(templates, 'skills', name, 'SKILL.md'))),
+      ...module.rules.filter((name) => !existsSync(join(templates, 'rules', name))),
     ]);
     expect(missing).toEqual([]);
   });

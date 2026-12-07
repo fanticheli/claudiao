@@ -119,11 +119,11 @@ Scripts Claude Code runs on session events (`PreToolUse`, `PostToolUse`, `UserPr
 
 ### Global rules
 
-Files in `~/.claude/rules/`, loaded in every session. They describe the standards the blocking hooks enforce, so Claude gets it right the first time instead of running into the block.
+Files in `~/.claude/rules/`, loaded in every session. Each rule belongs to a module: `claudiao install` writes it when the module is on and removes it when the module is turned off, unless you edited it (then it is kept and reported).
 
 ### Global `CLAUDE.md`
 
-Instructions in `~/.claude/CLAUDE.md` applied to every project: response language and level, code rules (TypeScript strict, input validation, explicit errors, no secrets in code) and git flow (conventional commits, branch names, PR format).
+Instructions in `~/.claude/CLAUDE.md` applied to every project: response language and level, code rules (TypeScript strict, input validation, explicit errors, no secrets in code), git flow (branch names, PR format), skill triggers and when to delegate to agents. Commit format and the other enforced standards live in the `code-standards` rule, so they are not repeated here.
 
 ## Modules
 
@@ -131,10 +131,10 @@ Since v1.12.0, hooks, permission rules, MCPs and part of the agents, skills and 
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | Code standard hooks (`no-comments`, `english-code`, `commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
+| `core` | on | `code-standards` rule; code standard hooks (`no-comments`, `english-code`, `commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
 | `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
-| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands and the `fanti-flow-config` skill |
+| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `fanti-flow-config` skill and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
 | `aws-docs` | off | AWS documentation MCP with a pinned version |
 
@@ -143,7 +143,7 @@ claudiao install --modules core,quality,security,jira-slack --dry-run   # shows 
 claudiao install --modules core,quality,security,jira-slack             # applies and saves the choice
 ```
 
-`install` is idempotent: running it twice produces no difference. It only changes what it owns (`claudiao-*` hooks, links to the package and the deny rules it added, recorded in `managed.deny`). Hooks from other sources, local files with the same name as a command and timeouts you adjusted by hand are kept. Turning a module off removes all of its items.
+`install` is idempotent: running it twice produces no difference. It only changes what it owns (`claudiao-*` hooks, links to the package and the deny rules it added, recorded in `managed.deny`). Hooks from other sources, local files with the same name as a command and timeouts you adjusted by hand are kept. Turning a module off removes all of its items, except rules you edited.
 
 ### `security` module
 
@@ -198,7 +198,7 @@ Items created by the wizard go to the external repository, if configured, or to 
 | `claudiao hooks install [--only <categories>]` | Installs hooks by category, with an interactive selection or from the `--only` list |
 | `claudiao hooks list` | Lists the installed claudião hooks |
 | `claudiao hooks uninstall [--only <categories>] [-y]` | Removes only the claudião hooks and keeps the others |
-| `claudiao rules install [--force]` | Installs the global rules; without `--force`, it does not overwrite a locally changed rule |
+| `claudiao rules install [--force]` | Installs the global rules of the active modules; without `--force`, it does not overwrite a locally changed rule |
 | `claudiao rules list` | Shows the installed rules and the ones that differ from the package |
 
 For most cases, prefer `claudiao install` with modules. `hooks install` is for installing individual hooks, such as the reminders that belong to no module.
@@ -317,11 +317,12 @@ The `review-gate` makes sure large PRs go through an independent review before t
 - the reviewer runs on Sonnet, and the gate asks for Opus when the diff exceeds 400 lines;
 - the user releases the gate by ending their message with `skip review` (`sem review` is also accepted).
 
-### 1 global rule
+### 2 global rules
 
-| Rule | Contents |
-|---|---|
-| `code-standards.md` | No comments in code, new files in English, semantic commits in English without attribution, and credential handling. It is the contract that the `core` blocking hooks enforce |
+| Rule | Module | Contents |
+|---|---|---|
+| `code-standards.md` | `core` | No comments in code, new files in English, semantic commits in English without attribution, and credential handling. It is the contract that the `core` blocking hooks enforce |
+| `jira-slack-flow.md` | `jira-slack` | When to use `/bug`, `/bug-close`, `/eod` and `/plan`, how the Jira project is chosen and the preview + approval rule. Only loaded when the module is on |
 
 ### Guides
 
