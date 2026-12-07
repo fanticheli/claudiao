@@ -5,11 +5,12 @@ import {
   CLAUDE_AGENTS_DIR, CLAUDE_BIN_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_SKILLS_DIR, USER_BIN_DIR,
   getAgentsSource, getCommandsSource, getSkillsSource, getTemplatesPath,
 } from '../lib/paths.js';
-import { HOOKS_DIR, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
+import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
-import { MODULES, belongsToActiveModule, isModuleId, resolveActiveModules, type ModuleId } from '../lib/modules.js';
-import { categoriesForModules, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
+import { MODULES, MODULE_ALIASES, belongsToActiveModule, canonicalModuleId, claimedBy, resolveActiveModules, type ModuleId } from '../lib/modules.js';
+import { categoriesForModules, migrateConfig, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
+import { syncModuleRules } from '../lib/rules.js';
 import { heading, info, success, warn, dim, raw } from '../lib/format.js';
 
 export interface InstallOptions {
@@ -63,8 +64,8 @@ const ITEM_SOURCES: ItemSource[] = [
 
 export function parseModulesFlag(raw: string): { modules: ModuleId[]; invalid: string[] } {
   const requested = raw.split(',').map((value) => value.trim()).filter((value) => value.length > 0);
-  const invalid = requested.filter((value) => !isModuleId(value));
-  const modules = resolveActiveModules(requested.filter(isModuleId));
+  const invalid = requested.filter((value) => canonicalModuleId(value) === null);
+  const modules = resolveActiveModules(requested);
   return { modules, invalid };
 }
 
@@ -95,6 +96,25 @@ function syncHookScripts(categories: HookCategory[], dryRun: boolean): string[] 
   return changed;
 }
 
+export function removeObsoleteHookFiles(dryRun: boolean): string[] {
+  const present = OBSOLETE_HOOK_FILES.filter((file) => existsSync(join(HOOKS_DIR, file)));
+  if (!dryRun) for (const file of present) rmSync(join(HOOKS_DIR, file));
+  return present;
+}
+
+function itemInstalled(kind: ItemKind, name: string): boolean {
+  const item = ITEM_SOURCES.find((candidate) => candidate.kind === kind);
+  if (!item) return false;
+  const target = join(item.targetDir, item.targetName(name));
+  return existsSync(target) || isSymlink(target);
+}
+
+export function moduleChanges(saved: unknown, active: ModuleId[]): { on: ModuleId[]; off: ModuleId[] } {
+  if (!Array.isArray(saved)) return { on: [], off: [] };
+  const before = resolveActiveModules(saved);
+  return { on: active.filter((id) => !before.includes(id)), off: before.filter((id) => !active.includes(id)) };
+}
+
 function pointsTo(target: string, source: string): boolean {
   if (!isSymlink(target)) return false;
   const resolved = resolveSymlinkTarget(target);
@@ -112,7 +132,7 @@ function syncItems(active: ModuleId[], dryRun: boolean): { linked: string[]; unl
       const source = join(item.source, item.targetName(name));
       const target = join(item.targetDir, item.targetName(name));
       const wanted = belongsToActiveModule(item.kind, name, active) && !disabled.has(name);
-      const label = `${item.kind}/${name}`;
+      const label = `${item.kind}/${name} [${claimedBy(item.kind, name) ?? 'core'}]`;
       if (wanted) {
         if (pointsTo(target, source)) continue;
         if (!isSymlink(target) && existsSync(target)) {
@@ -168,7 +188,10 @@ export function syncMcpServers(active: ModuleId[], dryRun: boolean, run: Command
 
 export async function install(options: InstallOptions = {}): Promise<void> {
   const dryRun = options.dryRun ?? false;
-  const config = readConfig() as SetupConfig;
+  const savedConfig = readConfig() as SetupConfig;
+  const settings = readSettingsForWrite();
+  const migration = migrateConfig(savedConfig, settings, itemInstalled);
+  const config = migration.config;
 
   let active = resolveActiveModules(config.modules);
   if (options.modules !== undefined) {
@@ -183,14 +206,25 @@ export async function install(options: InstallOptions = {}): Promise<void> {
 
   heading(dryRun ? 'claudiao install (dry-run)' : 'claudiao install');
   info(`Active modules: ${active.join(', ')}`);
+  const savedIds: unknown[] = Array.isArray(savedConfig.modules) ? savedConfig.modules : [];
+  const renamed = savedIds.filter((id): id is string => typeof id === 'string' && id in MODULE_ALIASES);
+  for (const alias of renamed) info(`Module ${alias} is now called ${MODULE_ALIASES[alias]}`);
+  if (migration.added.length > 0 && options.modules === undefined) {
+    info(`${dryRun ? 'Would add' : 'Added'} module(s) ${migration.added.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);
+  }
+  const changes = moduleChanges(savedConfig.modules, active);
+  const turn = dryRun ? 'Would turn' : 'Turned';
+  if (changes.on.length > 0) info(`${turn} on: ${changes.on.join(', ')}`);
+  if (changes.off.length > 0) info(`${turn} off: ${changes.off.join(', ')}`);
 
-  const settings = readSettingsForWrite();
   const plan = planSetup({ settings, config, activeModules: active, hooksDir: HOOKS_DIR });
   const settingsChanged = !sameJson(settings, plan.settings);
-  const configChanged = !sameJson(config, plan.config);
+  const configChanged = !sameJson(savedConfig, plan.config);
 
   const hookFiles = syncHookScripts(categoriesForModules(active), dryRun);
+  const obsoleteFiles = removeObsoleteHookFiles(dryRun);
   const items = syncItems(active, dryRun);
+  const rules = syncModuleRules(active, dryRun);
   const bins = syncBins(active, dryRun);
   const mcp = syncMcpServers(active, dryRun, options.runner);
 
@@ -200,15 +234,20 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   const prefix = dryRun ? 'Would change' : 'Changed';
   if (settingsChanged) success(`${prefix}: settings.json (claudiao-* hooks and managed deny rules)`);
   for (const file of hookFiles) success(`${prefix}: hooks/${file}`);
+  for (const file of obsoleteFiles) success(`${prefix}: removed hooks/${file} (no longer used)`);
   for (const label of items.linked) success(`${prefix}: link ${label}`);
   for (const label of items.unlinked) success(`${prefix}: removed link ${label} (inactive module)`);
+  for (const name of rules.installed) success(`${prefix}: rules/${name} [${claimedBy('rules', name) ?? 'core'}]`);
+  for (const name of rules.removed) success(`${prefix}: removed rules/${name} [${claimedBy('rules', name) ?? 'core'}] (inactive module)`);
   for (const path of bins) success(`${prefix}: ${path}`);
   for (const name of mcp.added) success(`${prefix}: MCP ${name} (user scope)`);
   if (configChanged) success(`${prefix}: .claudiao.json`);
   for (const label of items.localFiles) warn(`Kept: ${label} is a local file, not a claudiao link (move it to use the package version)`);
-  for (const name of mcp.failed) warn(`Falhou: claude mcp add ${name}`);
+  for (const name of rules.keptModified) dim(`Kept: rules/${name} differs from the package (claudiao rules install --force to replace it)`);
+  for (const name of rules.keptInactive) warn(`Kept: rules/${name} belongs to an inactive module but was edited locally; remove it by hand if you no longer want it`);
+  for (const name of mcp.failed) warn(`Failed: claude mcp add ${name}`);
 
-  const total = hookFiles.length + items.linked.length + items.unlinked.length + bins.length + mcp.added.length
+  const total = hookFiles.length + obsoleteFiles.length + items.linked.length + items.unlinked.length + rules.installed.length + rules.removed.length + bins.length + mcp.added.length
     + (settingsChanged ? 1 : 0) + (configChanged ? 1 : 0);
   raw('');
   if (total === 0) dim('No changes: the installation is up to date.');

@@ -7,7 +7,7 @@
 
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
-The package ships 19 agents, 12 skills, 5 slash commands and 19 hooks, organized into modules you can turn on and off.
+The package ships 19 agents, 13 skills, 5 slash commands and 19 hooks, organized into modules you can turn on and off.
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
 
@@ -47,7 +47,7 @@ It works with any stack. The agents cover Node.js, Python, React, databases, AWS
 
 - Node.js 18 or later
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed (`npm install -g @anthropic-ai/claude-code`)
-- Linux, macOS or Windows. The hooks are plain Node.js (`.mjs`) and do not depend on a shell.
+- Linux, macOS or Windows. The hooks are plain Node.js (`.mjs`) and depend neither on a shell nor on Python.
 
 Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 
@@ -56,7 +56,7 @@ Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 | `eslint`, `tsc` (in the project) | `quality` module | ✓ |
 | `gitleaks` | `security` module (without it, the hook only warns) | ✓ |
 | `jq`, `bwrap`, `socat` | Claude Code sandbox | ✓ |
-| `uvx` | `aws-docs` module | |
+| `uvx` | `cloud-aws` module | |
 | `vault` | `db-wrapper` module | |
 
 ## Installation
@@ -65,7 +65,7 @@ Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 npm install -g claudiao
 ```
 
-The change history is in [CHANGELOG.md](./CHANGELOG.md).
+The change history is in [CHANGELOG.md](./CHANGELOG.md). Coming from 1.x? Follow [Upgrading from 1.x](./CHANGELOG.md#upgrading-from-1x): 2.0 changes the default modules and turns `~/.claude/CLAUDE.md` into your own file.
 
 ## Getting started
 
@@ -76,11 +76,13 @@ claudiao rules install  # installs the global rules in ~/.claude/rules
 claudiao doctor         # checks that everything is in place
 ```
 
-`init` creates `~/.claude/CLAUDE.md` as a link to the package template; if you already have a file there, it is saved first as a backup (`CLAUDE.md.bak`). `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
+`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template (`@<path>/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
 
 After that, open Claude Code in any project with `claude`. There is no activation step.
 
-> The global `CLAUDE.md` is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. Because the file is a link, editing `~/.claude/CLAUDE.md` changes the source file: in a package installed with npm, the edit is lost on the next update. To customize it for good, keep `global-CLAUDE.md` in an [external repository](#external-repository) or replace the link with your own copy.
+> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` only refreshes the import line when the package moves. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
+>
+> Up to 1.x, `~/.claude/CLAUDE.md` was a link to the package template, so editing it changed the package. `claudiao update` and `claudiao init` convert that link into your own file and save the previous content as `CLAUDE.md.bak`; move any personal edit from the backup into `## Personal rules`.
 
 ## Concepts
 
@@ -119,31 +121,36 @@ Scripts Claude Code runs on session events (`PreToolUse`, `PostToolUse`, `UserPr
 
 ### Global rules
 
-Files in `~/.claude/rules/`, loaded in every session. They describe the standards the blocking hooks enforce, so Claude gets it right the first time instead of running into the block.
+Files in `~/.claude/rules/`, loaded in every session. Each rule belongs to a module: `claudiao install` writes it when the module is on and removes it when the module is turned off, unless you edited it (then it is kept and reported).
 
 ### Global `CLAUDE.md`
 
-Instructions in `~/.claude/CLAUDE.md` applied to every project: response language and level, code rules (TypeScript strict, input validation, explicit errors, no secrets in code) and git flow (conventional commits, branch names, PR format).
+Instructions in `~/.claude/CLAUDE.md` applied to every project: response language and level, code rules (TypeScript strict, input validation, explicit errors, no secrets in code), git flow (branch names, PR format), skill triggers and when to delegate to agents. Commit format and the other enforced standards live in the `code-standards` rule, so they are not repeated here.
 
 ## Modules
 
-Since v1.12.0, hooks, permission rules, MCPs and part of the agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`.
+Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`. A new install gets `core`, `quality`, `security` and `frontend`; installs coming from 1.x keep the modules whose items they were using.
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | Code standard hooks (`no-comments`, `english-code`, `commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
+| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; Context7 MCP with a pinned version |
+| `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
 | `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
-| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands and the `fanti-flow-config` skill |
+| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `jira-slack-flow-config` skill (with `fanti-flow-config` as a deprecated alias) and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
-| `aws-docs` | off | AWS documentation MCP with a pinned version |
+| `frontend` | on | `react-specialist` and `uxui-specialist` agents and the `ui-review-checklist` skill |
+| `product` | off | `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` agents and the `pm-templates` and `product-templates` skills |
+| `cloud-aws` | off | `aws-specialist` agent and the AWS documentation MCP with a pinned version (needs `uvx`). `aws-docs`, its name before 2.0, still works as an alias |
+| `cloud-azure` | off | `azure-specialist` agent |
+| `cloud-gcp` | off | `gcp-specialist` agent |
 
 ```bash
 claudiao install --modules core,quality,security,jira-slack --dry-run   # shows the plan
 claudiao install --modules core,quality,security,jira-slack             # applies and saves the choice
 ```
 
-`install` is idempotent: running it twice produces no difference. It only changes what it owns (`claudiao-*` hooks, links to the package and the deny rules it added, recorded in `managed.deny`). Hooks from other sources, local files with the same name as a command and timeouts you adjusted by hand are kept. Turning a module off removes all of its items.
+`install` is idempotent: running it twice produces no difference. It only changes what it owns (`claudiao-*` hooks, links to the package and the deny rules it added, recorded in `managed.deny`). Hooks from other sources, local files with the same name as a command and timeouts you adjusted by hand are kept. Turning a module off removes all of its items, except rules you edited.
 
 ### `security` module
 
@@ -173,10 +180,10 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 |---|---|
 | `claudiao init` | Interactive setup: global `CLAUDE.md`, agents, skills, slash commands, statusline (optional) and disabling attribution |
 | `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
-| `claudiao update [--force]` | Runs `git pull` on the external repository (if any) and recreates the links. `--force` redoes all of them, not only the new ones |
+| `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
 
-`doctor` checks the Claude Code installation, the `~/.claude` directory, the global `CLAUDE.md`, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots` and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
+`doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
 
 ### Agents, skills and commands
 
@@ -198,7 +205,7 @@ Items created by the wizard go to the external repository, if configured, or to 
 | `claudiao hooks install [--only <categories>]` | Installs hooks by category, with an interactive selection or from the `--only` list |
 | `claudiao hooks list` | Lists the installed claudião hooks |
 | `claudiao hooks uninstall [--only <categories>] [-y]` | Removes only the claudião hooks and keeps the others |
-| `claudiao rules install [--force]` | Installs the global rules; without `--force`, it does not overwrite a locally changed rule |
+| `claudiao rules install [--force]` | Installs the global rules of the active modules; without `--force`, it does not overwrite a locally changed rule |
 | `claudiao rules list` | Shows the installed rules and the ones that differ from the package |
 
 For most cases, prefer `claudiao install` with modules. `hooks install` is for installing individual hooks, such as the reminders that belong to no module.
@@ -231,6 +238,8 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 
 ### 19 agents
 
+Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` with `security`.
+
 | Area | Agent | Specialty |
 |---|---|---|
 | Development | `react-specialist` | Components, hooks, performance, Server Components, Next.js |
@@ -253,12 +262,13 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 | | `prompt-engineer` | Creating and optimizing LLM prompts |
 | | `dod-specialist` | Measurable, progressive Definition of Done |
 
-### 12 skills
+### 13 skills
 
 | Skill | Purpose |
 |---|---|
 | `/architecture-decision` | ADR with context, options, trade-offs and decision |
-| `/fanti-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module) |
+| `/jira-slack-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module). The card label comes from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) |
+| `/fanti-flow-config` | Deprecated alias that points to `/jira-slack-flow-config` (`jira-slack` module) |
 | `/meet-dod` | Turns a meeting summary into a Definition of Done |
 | `/pm-templates` | User story, sprint planning, retrospective |
 | `/pr-template` | Standardized PR with a review checklist and labels |
@@ -286,8 +296,8 @@ Nothing is published to Jira or Slack without a preview and explicit approval.
 
 | Hook | Module | Event | Type | Behavior |
 |---|---|---|---|---|
-| `no-comments` | `core` | `PreToolUse` | block | Denies an edit that adds a comment to source code. Existing comments and non-code files (`.md`, `.json`, `.yaml`) are not affected |
-| `english-code` | `core` | `PreToolUse` | block | Denies a new code file whose name or identifiers are in Portuguese |
+| `no-comments` | `strict` | `PreToolUse` | block | Denies an edit that adds a comment to source code. Existing comments and non-code files (`.md`, `.json`, `.yaml`) are not affected |
+| `english-code` | `strict` | `PreToolUse` | block | Denies a new code file whose name or identifiers are in Portuguese |
 | `commit-message` | `core` | `PreToolUse` | block | Denies a commit outside `type(scope): description`, in Portuguese or with AI attribution |
 | `no-attribution` | `core` | `PreToolUse` | block | Denies AI trailers in commits, PRs, issues, cards or messages, including text coming from a file (`--body-file`, `-F`) or behind wrappers (`bash -c`, `xargs`, `timeout`) |
 | `review-gate` | `core` | `PreToolUse`, `SubagentStop`, `UserPromptSubmit` | block | Denies opening a PR (`gh pr create` and equivalents) when the diff against the base branch exceeds 60 lines without an `independent-reviewer` review. See details below |
@@ -317,11 +327,13 @@ The `review-gate` makes sure large PRs go through an independent review before t
 - the reviewer runs on Sonnet, and the gate asks for Opus when the diff exceeds 400 lines;
 - the user releases the gate by ending their message with `skip review` (`sem review` is also accepted).
 
-### 1 global rule
+### 3 global rules
 
-| Rule | Contents |
-|---|---|
-| `code-standards.md` | No comments in code, new files in English, semantic commits in English without attribution, and credential handling. It is the contract that the `core` blocking hooks enforce |
+| Rule | Module | Contents |
+|---|---|---|
+| `code-standards.md` | `core` | Semantic commits in English without attribution, credential handling and PRs with only what was asked. It is the contract that the `core` blocking hooks enforce |
+| `strict-code.md` | `strict` | No comments in code and new files in English, enforced by the `no-comments` and `english-code` hooks |
+| `jira-slack-flow.md` | `jira-slack` | When to use `/bug`, `/bug-close`, `/eod` and `/plan`, how the Jira project is chosen and the preview + approval rule. Only loaded when the module is on |
 
 ### Guides
 
@@ -382,7 +394,7 @@ Items in the external repository take priority over the package ones when the na
 
 ```text
 ~/.claude/
-├── CLAUDE.md                  link to the global template
+├── CLAUDE.md                  your file, imports the global template
 ├── .claudiao.json             claudião state
 ├── settings.json              hooks, permissions and statusline (merged, never overwritten)
 ├── agents/*.md                links to the package or the external repository
@@ -393,8 +405,9 @@ Items in the external repository take priority over the package ones when the na
 └── statusline/context-bar.mjs copy
 ```
 
-- **`CLAUDE.md`, agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
-- **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, run `claudiao install` (or `hooks install`) again; `rules install` does not overwrite a changed rule without `--force`.
+- **`CLAUDE.md` is your file.** It imports the package template with `@<path>`, so template changes take effect without reinstalling and your `## Personal rules` survive updates.
+- **Agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
+- **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, `claudiao update` lists the copies that differ from the package and `claudiao update --force` replaces them (rules are saved to `.bak` first); `claudiao install` writes the ones that are missing.
 - **`settings.json` is changed with an atomic merge.** Hooks, permissions and settings from other sources are kept.
 - **Files you created** in `~/.claude/agents/` or `~/.claude/skills/` show up as `local` and are only touched if the name matches a template (`init` keeps a backup before creating the link) or if you run `claudiao remove`.
 
@@ -419,7 +432,7 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 |---|---|---|
 | An agent or skill does not show up in Claude Code | Broken link or disabled item | `claudiao doctor`, then `claudiao enable list` |
 | A hook behaves like an old version | Hooks are copies | `claudiao install` |
-| A local rule was not updated | Locally changed rules are kept | `claudiao rules list`, then `claudiao rules install --force` |
+| A local rule or hook was not updated | Copies are not replaced on their own | `claudiao update` lists them; `claudiao update --force` replaces them (rules go to `.bak` first) |
 | The statusline was not installed | There was already a statusline from another source | `claudiao statusline install --force` |
 
 ## Uninstalling

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -27,6 +27,7 @@ vi.mock('../../lib/paths.js', () => ({
   },
   getAgentsSource: () => null,
   getExternalRepoPath: () => null,
+  getGlobalMdSource: () => join(tmpRoot, 'pkg', 'global-CLAUDE.md'),
 }));
 
 vi.mock('../../lib/rules.js', () => ({
@@ -79,6 +80,32 @@ describe('doctor', () => {
 
   it('still warns when there is neither a global CLAUDE.md nor global rules', () => {
     expect(runDoctor()).toContain('Global CLAUDE.md not installed');
+  });
+
+  it('accepts a user CLAUDE.md that imports the current template', () => {
+    mkdirSync(join(tmpRoot, 'pkg'));
+    writeFileSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), '## 1. Identity\n');
+    writeFileSync(join(claudeDir(), 'CLAUDE.md'), `@${join(tmpRoot, 'pkg', 'global-CLAUDE.md')}\n\n## Personal rules\n`);
+    expect(runDoctor()).toContain('Global CLAUDE.md imports the template');
+  });
+
+  it('flags the legacy link to the package template', () => {
+    mkdirSync(join(tmpRoot, 'pkg'));
+    writeFileSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), '## 1. Identity\n');
+    symlinkSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), join(claudeDir(), 'CLAUDE.md'));
+    expect(runDoctor()).toContain('is a link to the package template');
+  });
+
+  it('flags an import that does not resolve', () => {
+    mkdirSync(join(tmpRoot, 'pkg'));
+    writeFileSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), '## 1. Identity\n');
+    writeFileSync(join(claudeDir(), 'CLAUDE.md'), '@/gone/claudiao/templates/global-CLAUDE.md\n');
+    expect(runDoctor()).toContain('imports a template that does not exist');
+  });
+
+  it('reports a user CLAUDE.md without the import', () => {
+    writeFileSync(join(claudeDir(), 'CLAUDE.md'), '# mine\n');
+    expect(runDoctor()).toContain('does not import the claudiao template');
   });
 
   it('ignores the skills directory managed by Claude Code', () => {

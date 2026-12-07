@@ -5,6 +5,44 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] — 2026-12-07
+
+Lighter defaults: a new install loads less context per session and no longer blocks comments or Portuguese identifiers unless you opt in. Installs coming from 1.x keep what they were using.
+
+### Breaking changes
+
+- **The `no-comments` and `english-code` blocking hooks moved to the new `strict` module, off by default.** The "zero comments" and "new files in English" rules moved with them, from `code-standards.md` to the new `strict-code.md` rule.
+- **Stack agents moved to their own modules.** `frontend` (on by default): `react-specialist`, `uxui-specialist`, `ui-review-checklist`. `product` (off): `product-owner`, `project-manager`, `idea-refiner`, `dod-specialist`, `pm-templates`, `product-templates`. `cloud-aws` (off): `aws-specialist` and the AWS documentation MCP. `cloud-azure` and `cloud-gcp` (off): `azure-specialist` and `gcp-specialist`. A new install gets 12 agents instead of 19.
+- **The `aws-docs` module is now `cloud-aws`.** `aws-docs` is still accepted as an alias in `.claudiao.json` and in `--modules`.
+- **`~/.claude/CLAUDE.md` is no longer a link to the package template.** It is your own file: the first line imports the template (`@<path>/global-CLAUDE.md`) and a `## Personal rules` section is yours. Edits no longer change the package or get lost on update.
+- **The Jira and Slack flow left the global `CLAUDE.md`.** It is now the `jira-slack-flow.md` rule, installed only with the `jira-slack` module.
+- **`fanti-flow` is now `jira-slack-flow`.** The `fanti-flow-config` skill is now `jira-slack-flow-config`; `fanti-flow-config` stays as a deprecated alias that points to it.
+- **The secret redactor no longer needs Python.** `claudiao-redact-secrets.py` was ported to the `.mjs` hook and removed. The manual sweep mode of the Python script (`--apply` over every transcript) was not ported; the hook still masks the transcript of every session that ends.
+- `claudiao update` is now asynchronous and may ask a question in an interactive terminal (adding the template import to your `CLAUDE.md`).
+
+### Added
+
+- Rules belong to modules: `claudiao install` writes the rules of active modules and removes the untouched rules of inactive ones. A rule you edited is never overwritten or deleted by `install`.
+- `claudiao update` reports hook and rule copies that differ from the package and the ones that are missing; `claudiao update --force` replaces them, saving each rule to `.bak` first.
+- `claudiao install` shows which modules are turned on and off and tags every item with its module; `--dry-run` shows the same plan without writing.
+- `claudiao doctor` reports the tokens the package adds per session (active modules vs. every module) and whether `~/.claude/CLAUDE.md` imports the template and the import resolves.
+- A test fails when Portuguese text appears in shipped files outside the detection data and the accepted approval words.
+
+### Changed
+
+- The global `CLAUDE.md` template went from ~10.4 KB to ~4 KB: rules already in `code-standards.md` and the agent and skill tables (Claude Code already loads their descriptions) were removed.
+- The Jira label is read from `jiraSlack.jira.label` in `~/.claudiao/local.json`; the default is still `auto-fanti-flow`.
+- Leftover Portuguese messages in `doctor`, the frontmatter validator, `rules install`, `install`, `claudiao-db` and the redactor are in English.
+
+### Upgrading from 1.x
+
+1. Update the package: `npm install -g claudiao@2`.
+2. Preview the changes: `claudiao install --dry-run`. If your `.claudiao.json` already had `modules` with `core`, or the `no-comments`/`english-code` hooks were registered, the `strict` module is added so they stay on. Each new stack module without an MCP server (`frontend`, `product`, `cloud-azure`, `cloud-gcp`) is added when one of its items is installed and not disabled. `cloud-aws` is kept only if `aws-docs` was in your modules, so no MCP server is installed without you asking; add `cloud-aws` to `--modules` to keep `aws-specialist`. The output lists what comes in and what goes out.
+3. Apply: `claudiao install`. It registers the hooks, writes the rules of the active modules (`jira-slack-flow.md`, `strict-code.md` when those modules are on), links `jira-slack-flow-config` and deletes the old `claudiao-redact-secrets.py`.
+4. Convert `~/.claude/CLAUDE.md`: `claudiao update`. If it is the 1.x link to the package, it becomes your own file that imports the template, and the previous content is saved to `CLAUDE.md.bak`; move any personal edit from the backup into `## Personal rules`. If you already have your own `CLAUDE.md`, `update` (in an interactive terminal) or `init` asks before adding the import line at the top.
+5. Refresh the copied hooks and rules: `claudiao update` lists the copies that differ from the package. If you did not edit them, run `claudiao update --force` (rules are saved to `.bak` first). If you edited `code-standards.md`, remove from it the "zero comments" and "new files in English" sections, which now live in `strict-code.md`, or they will be loaded twice.
+6. Turn off what you do not want, for example `claudiao install --modules core,quality,security`, and check with `claudiao doctor`.
+
 ## [1.13.0] — 2026-12-07
 
 The whole package is now in English: CLI output, hook messages, agents, skills, slash commands, rules, the global `CLAUDE.md`, guides, README and this changelog.

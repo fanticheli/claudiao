@@ -72,7 +72,7 @@ export interface LinkResult {
  * `X.bak`) must never be overwritten — that would destroy the only copy
  * of the user's original file. Falls back to `.bak.1`, `.bak.2`, …
  */
-function nextFreeBackupPath(target: string): string {
+export function nextFreeBackupPath(target: string): string {
   const base = target + '.bak';
   if (!existsSync(base)) return base;
   let n = 1;

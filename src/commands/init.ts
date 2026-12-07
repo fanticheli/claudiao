@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import chalk from 'chalk';
 import inquirer from 'inquirer';
 import {
-  CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_MD, CONFIG_FILE,
+  CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CONFIG_FILE,
   getAgentsSource, getSkillsSource, getCommandsSource, getGlobalMdSource, getExternalRepoPath,
 } from '../lib/paths.js';
 import { createSymlink, ensureDir } from '../lib/symlinks.js';
@@ -16,6 +16,7 @@ import {
   hasErrors,
   hasWarnings,
 } from '../lib/validate-frontmatter.js';
+import { runGlobalMdStep } from './global-md-step.js';
 import { banner, success, warn, error, info, dim, heading, separator, raw, debug } from '../lib/format.js';
 import { disableAttribution } from '../lib/attribution.js';
 import { dryRunnable } from '../lib/dry-run.js';
@@ -63,18 +64,11 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
 
   // [1/4] Install CLAUDE.md global
   heading('[1/4] Global CLAUDE.md');
-  dim('Universal code rules, git workflow, list of agents/skills');
+  dim('Your own file that imports the package template, with a section for personal rules');
   raw('');
 
   if (globalMdSource) {
-    dryRunnable({ dryRun }, () => {
-      const result = createSymlink(globalMdSource, CLAUDE_MD);
-      if (result.status === 'created' || result.status === 'backup') {
-        success('~/.claude/CLAUDE.md installed');
-      } else if (result.status === 'skipped') {
-        info('CLAUDE.md was already installed');
-      }
-    }, `Would link ${globalMdSource} -> ~/.claude/CLAUDE.md`);
+    await runGlobalMdStep({ dryRun, createIfMissing: true, interactive: true });
   } else {
     warn('global-CLAUDE.md not found');
   }
@@ -413,10 +407,11 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   if (attributionDisabled) raw(`  ${chalk.green('✓')} Claude Code attribution disabled in commits and PRs`);
   raw('');
 
-  raw(chalk.bold('  Proximos passos:'));
-  raw(`  ${chalk.cyan('1.')} Open a terminal and run ${chalk.yellow('claude')} in any project`);
-  raw(`  ${chalk.cyan('2.')} Agents are activated automatically based on context`);
-  raw(`  ${chalk.cyan('3.')} Use skills by typing the command (e.g. ${chalk.yellow('/security-checklist')})`);
+  raw(chalk.bold('  Next steps:'));
+  raw(`  ${chalk.cyan('1.')} Run ${chalk.yellow('claudiao install')} to add the hooks, rules and permissions of the active modules`);
+  raw(`  ${chalk.cyan('2.')} Open a terminal and run ${chalk.yellow('claude')} in any project`);
+  raw(`  ${chalk.cyan('3.')} Agents are activated automatically based on context`);
+  raw(`  ${chalk.cyan('4.')} Use skills by typing the command (e.g. ${chalk.yellow('/security-checklist')})`);
   raw('');
   raw(chalk.bold('  Useful commands:'));
   raw(`  ${chalk.yellow('claudiao list agents')}     Lists all installed agents`);

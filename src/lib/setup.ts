@@ -1,14 +1,73 @@
 import { HOOK_CATEGORIES, mergeHooks, removeHookCategories, type HookCategory, type SettingsJson } from './hooks.js';
-import { MODULES, type ModuleId } from './modules.js';
-import type { ClaudiaoConfig } from './disabled.js';
+import { MODULES, defaultModules, findModule, resolveActiveModules, type ModuleId } from './modules.js';
+import type { ClaudiaoConfig, DisabledKind } from './disabled.js';
 
 export interface ManagedState {
   deny?: string[];
 }
 
 export interface SetupConfig extends ClaudiaoConfig {
-  modules?: ModuleId[];
+  modules?: string[];
   managed?: ManagedState;
+  migrations?: string[];
+}
+
+export const STRICT_MODULE_MIGRATION = 'strict-module';
+export const STACK_MODULES_MIGRATION = 'stack-modules';
+export const STACK_MODULES: ModuleId[] = ['frontend', 'product', 'cloud-aws', 'cloud-azure', 'cloud-gcp'];
+const STRICT_SCRIPTS = /claudiao-(no-comments|english-code)\.(mjs|sh)$/;
+
+export type ItemPresence = (kind: DisabledKind, name: string) => boolean;
+
+export interface ConfigMigration {
+  config: SetupConfig;
+  added: ModuleId[];
+}
+
+export function strictHooksRegistered(settings: SettingsJson): boolean {
+  return Object.values(settings.hooks ?? {}).some((list) =>
+    (list ?? []).some((matcher) => matcher.hooks.some((hook) => hook.type === 'command' && STRICT_SCRIPTS.test(hook.command))),
+  );
+}
+
+function savedModules(config: SetupConfig): ModuleId[] | null {
+  return Array.isArray(config.modules) ? resolveActiveModules(config.modules) : null;
+}
+
+function strictWasInUse(config: SetupConfig, settings: SettingsJson): boolean {
+  const saved = savedModules(config);
+  return saved ? saved.includes('core') : strictHooksRegistered(settings);
+}
+
+function stackModulesInUse(config: SetupConfig, isInstalled: ItemPresence): ModuleId[] {
+  const saved = savedModules(config);
+  if (saved && !saved.includes('core')) return [];
+  const kinds: DisabledKind[] = ['agents', 'commands', 'skills'];
+  return STACK_MODULES.filter((id) => {
+    const module = findModule(id);
+    if (module.mcpServers.length > 0) return false;
+    return kinds.some((kind) => {
+      const disabled = new Set(config.disabled?.[kind] ?? []);
+      return module[kind].some((name) => !disabled.has(name) && isInstalled(kind, name));
+    });
+  });
+}
+
+export function migrateConfig(config: SetupConfig, settings: SettingsJson, isInstalled: ItemPresence = () => false): ConfigMigration {
+  const done = config.migrations ?? [];
+  const pending: Array<[string, () => ModuleId[]]> = [
+    [STRICT_MODULE_MIGRATION, () => (strictWasInUse(config, settings) ? ['strict'] : [])],
+    [STACK_MODULES_MIGRATION, () => stackModulesInUse(config, isInstalled)],
+  ];
+  const toRun = pending.filter(([name]) => !done.includes(name));
+  if (toRun.length === 0) return { config, added: [] };
+
+  const before = savedModules(config);
+  const base = before ?? defaultModules();
+  const added = toRun.flatMap(([, run]) => run()).filter((id) => !base.includes(id));
+  const migrations = [...done, ...toRun.map(([name]) => name)];
+  if (added.length === 0) return { config: { ...config, migrations }, added: [] };
+  return { config: { ...config, modules: resolveActiveModules([...base, ...added]), migrations }, added };
 }
 
 export interface SetupInput {

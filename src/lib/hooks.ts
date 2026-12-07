@@ -233,7 +233,6 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     script: 'claudiao-redact-secrets.mjs',
     matcher: null,
     event: 'SessionEnd',
-    extraFiles: ['claudiao-redact-secrets.py'],
     timeout: 60,
   },
   {
@@ -250,6 +249,8 @@ export const HOOK_CATEGORIES: HookCategory[] = [
 ];
 
 const LEGACY_SCRIPT_EXT = '.sh';
+
+export const OBSOLETE_HOOK_FILES = ['claudiao-redact-secrets.py'];
 
 export interface HookEntry {
   type: 'command';

@@ -2,7 +2,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 import chalk from 'chalk';
-import { CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_MD, CONFIG_FILE, getExternalRepoPath, getAgentsSource } from '../lib/paths.js';
+import { CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_MD, CONFIG_FILE, getExternalRepoPath, getAgentsSource, getGlobalMdSource } from '../lib/paths.js';
+import { inspectGlobalMd } from '../lib/global-md.js';
 import { RULES_DIR } from '../lib/rules.js';
 import { isSymlink, getSymlinkTarget, isSymlinkBroken, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { banner, success, warn, error, heading, dim, raw, debug } from '../lib/format.js';
@@ -56,24 +57,40 @@ export function doctor(): void {
   }
 
   // 3. CLAUDE.md global
-  if (existsSync(CLAUDE_MD)) {
-    if (isSymlink(CLAUDE_MD)) {
-      const rawTarget = getSymlinkTarget(CLAUDE_MD);
-      if (!isSymlinkBroken(CLAUDE_MD)) {
-        success(`CLAUDE.md global OK ${chalk.dim('→ ' + rawTarget)}`);
-      } else {
-        error(`CLAUDE.md global: broken symlink → ${rawTarget}`);
-        issues++;
-      }
+  const globalMdSource = getGlobalMdSource();
+  const globalMd = globalMdSource ? inspectGlobalMd(CLAUDE_MD, globalMdSource) : null;
+  if (globalMd === null || globalMd.kind === 'missing') {
+    if (hasInstalledRules()) {
+      success(`Global rules in ${RULES_DIR} (global CLAUDE.md not used)`);
     } else {
-      warn('Global CLAUDE.md exists but is not a symlink (it will not be updated automatically)');
+      warn('Global CLAUDE.md not installed');
+      dim('Run: claudiao init');
+      issues++;
     }
-  } else if (hasInstalledRules()) {
-    success(`Global rules in ${RULES_DIR} (global CLAUDE.md not used)`);
-  } else {
-    warn('Global CLAUDE.md not installed');
-    dim('Run: claudiao init');
+  } else if (globalMd.kind === 'legacy-symlink') {
+    warn('Global CLAUDE.md is a link to the package template: your edits change the package and are lost on update');
+    dim('Run: claudiao update (converts it into your own file that imports the template, with a .bak)');
     issues++;
+  } else if (globalMd.kind === 'foreign-symlink') {
+    if (isSymlinkBroken(CLAUDE_MD)) {
+      error(`Global CLAUDE.md: broken symlink → ${getSymlinkTarget(CLAUDE_MD)}`);
+      issues++;
+    } else {
+      dim(`Global CLAUDE.md is a link outside claudiao → ${getSymlinkTarget(CLAUDE_MD)}`);
+    }
+  } else if (globalMd.kind === 'no-import') {
+    warn('Global CLAUDE.md does not import the claudiao template');
+    dim('Run: claudiao init (offers to add the import line at the top)');
+  } else if (!globalMd.resolves) {
+    error(`Global CLAUDE.md imports a template that does not exist: ${globalMd.importPath}`);
+    dim('Run: claudiao update (points the import at the current package)');
+    issues++;
+  } else if (!globalMd.current) {
+    warn(`Global CLAUDE.md imports an older template: ${globalMd.importPath}`);
+    dim('Run: claudiao update (points the import at the current package)');
+    issues++;
+  } else {
+    success(`Global CLAUDE.md imports the template ${chalk.dim('→ ' + globalMd.importPath)}`);
   }
 
   // 4. Agents

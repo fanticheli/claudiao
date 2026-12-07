@@ -1,4 +1,15 @@
-export type ModuleId = 'core' | 'quality' | 'security' | 'jira-slack' | 'db-wrapper' | 'aws-docs';
+export type ModuleId =
+  | 'core'
+  | 'strict'
+  | 'quality'
+  | 'security'
+  | 'frontend'
+  | 'product'
+  | 'cloud-aws'
+  | 'cloud-azure'
+  | 'cloud-gcp'
+  | 'jira-slack'
+  | 'db-wrapper';
 
 export interface McpServerDefinition {
   name: string;
@@ -18,6 +29,7 @@ export interface ModuleDefinition {
   agents: string[];
   commands: string[];
   skills: string[];
+  rules: string[];
   denyRules: string[];
   mcpServers: McpServerDefinition[];
   bins: BinDefinition[];
@@ -40,14 +52,28 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Code standards, review gate, brevity, handoff, worktree cleanup and Context7',
+    description: 'Commit and credential standards, review gate, brevity, handoff, worktree cleanup and Context7',
     enabledByDefault: true,
-    hooks: ['no-comments', 'english-code', 'commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
+    hooks: ['commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
     agents: [],
     commands: [],
     skills: [],
+    rules: ['code-standards.md'],
     denyRules: [],
     mcpServers: [{ name: 'context7', command: ['npx', '-y', CONTEXT7_PACKAGE] }],
+    bins: [],
+  },
+  {
+    id: 'strict',
+    description: 'Blocking hooks for no comments in code and new files in English, plus the strict-code rule',
+    enabledByDefault: false,
+    hooks: ['no-comments', 'english-code'],
+    agents: [],
+    commands: [],
+    skills: [],
+    rules: ['strict-code.md'],
+    denyRules: [],
+    mcpServers: [],
     bins: [],
   },
   {
@@ -58,6 +84,7 @@ export const MODULES: ModuleDefinition[] = [
     agents: [],
     commands: [],
     skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [],
     bins: [],
@@ -70,18 +97,85 @@ export const MODULES: ModuleDefinition[] = [
     agents: ['security-auditor'],
     commands: ['security'],
     skills: ['security-checklist'],
+    rules: [],
     denyRules: SECURITY_DENY_RULES,
     mcpServers: [],
     bins: [],
   },
   {
+    id: 'frontend',
+    description: 'React and UX/UI specialists and the UI review checklist',
+    enabledByDefault: true,
+    hooks: [],
+    agents: ['react-specialist', 'uxui-specialist'],
+    commands: [],
+    skills: ['ui-review-checklist'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'product',
+    description: 'Product and project management agents and the PRD, RICE, user story and sprint templates',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['product-owner', 'project-manager', 'idea-refiner', 'dod-specialist'],
+    commands: [],
+    skills: ['pm-templates', 'product-templates'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'cloud-aws',
+    description: 'AWS specialist and the AWS documentation MCP with a pinned version (needs uvx)',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['aws-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [{ name: 'aws-docs', command: ['uvx', AWS_DOCS_PACKAGE] }],
+    bins: [],
+  },
+  {
+    id: 'cloud-azure',
+    description: 'Azure specialist',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['azure-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'cloud-gcp',
+    description: 'GCP specialist',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['gcp-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
     id: 'jira-slack',
-    description: '/bug, /bug-close, /eod and /plan commands reading projects and channels from ~/.claudiao/local.json',
+    description: '/bug, /bug-close, /eod and /plan commands and the jira-slack-flow rule, reading projects and channels from ~/.claudiao/local.json',
     enabledByDefault: false,
     hooks: [],
     agents: [],
     commands: ['bug', 'bug-close', 'eod', 'plan'],
-    skills: ['fanti-flow-config'],
+    skills: ['jira-slack-flow-config', 'fanti-flow-config'],
+    rules: ['jira-slack-flow.md'],
     denyRules: [],
     mcpServers: [],
     bins: [],
@@ -94,28 +188,24 @@ export const MODULES: ModuleDefinition[] = [
     agents: [],
     commands: [],
     skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [],
     bins: [{ name: 'claudiao-db', template: 'bin/claudiao-db.mjs' }],
-  },
-  {
-    id: 'aws-docs',
-    description: 'AWS documentation MCP with a pinned version',
-    enabledByDefault: false,
-    hooks: [],
-    agents: [],
-    commands: [],
-    skills: [],
-    denyRules: [],
-    mcpServers: [{ name: 'aws-docs', command: ['uvx', AWS_DOCS_PACKAGE] }],
-    bins: [],
   },
 ];
 
 export const MODULE_IDS = MODULES.map((module) => module.id);
 
+export const MODULE_ALIASES: Record<string, ModuleId> = { 'aws-docs': 'cloud-aws' };
+
 export function isModuleId(value: string): value is ModuleId {
   return (MODULE_IDS as string[]).includes(value);
+}
+
+export function canonicalModuleId(value: string): ModuleId | null {
+  if (isModuleId(value)) return value;
+  return MODULE_ALIASES[value] ?? null;
 }
 
 export function defaultModules(): ModuleId[] {
@@ -124,7 +214,10 @@ export function defaultModules(): ModuleId[] {
 
 export function resolveActiveModules(configured: unknown): ModuleId[] {
   if (!Array.isArray(configured)) return defaultModules();
-  const valid = configured.filter((value): value is ModuleId => typeof value === 'string' && isModuleId(value));
+  const valid = configured.flatMap((value) => {
+    const id = typeof value === 'string' ? canonicalModuleId(value) : null;
+    return id ? [id] : [];
+  });
   return MODULE_IDS.filter((id) => valid.includes(id));
 }
 
@@ -134,11 +227,13 @@ export function findModule(id: ModuleId): ModuleDefinition {
   return found;
 }
 
-export function claimedBy(kind: 'agents' | 'commands' | 'skills', name: string): ModuleId | null {
+export type ItemKind = 'agents' | 'commands' | 'skills' | 'rules';
+
+export function claimedBy(kind: ItemKind, name: string): ModuleId | null {
   return MODULES.find((module) => module[kind].includes(name))?.id ?? null;
 }
 
-export function belongsToActiveModule(kind: 'agents' | 'commands' | 'skills', name: string, active: ModuleId[]): boolean {
+export function belongsToActiveModule(kind: ItemKind, name: string, active: ModuleId[]): boolean {
   const owner = claimedBy(kind, name) ?? 'core';
   return active.includes(owner);
 }

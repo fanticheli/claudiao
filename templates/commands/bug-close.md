@@ -4,13 +4,13 @@ argument-hint: <card KEY | empty to use the last one created in the session>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-You are going to close a bug in Jira by adding the resolution to the card, following **fanti-flow**.
+You are going to close a bug in Jira by adding the resolution to the card, following **jira-slack-flow**.
 
 **User input**: $ARGUMENTS
 
 ## Steps
 
-1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/jira-slack-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
 2. **Identify the issue key**:
    - If $ARGUMENTS matches the pattern `[A-Z]+-\d+`, use it.

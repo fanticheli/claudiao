@@ -112,7 +112,7 @@ list
 // ============================================================
 program
   .command('install')
-  .description('Installs the modules from .claudiao.json (core, quality, security, jira-slack, db-wrapper, aws-docs) idempotently')
+  .description('Installs the modules saved in .claudiao.json idempotently (see claudiao doctor for the list)')
   .argument('[legacyType]', 'Removed in v1.4.0: plugins are handled by `claude /plugin install`')
   .argument('[legacyName]', 'Removed in v1.4.0')
   .option('--modules <list>', 'Sets the active modules (CSV) and saves them to .claudiao.json')
@@ -161,11 +161,11 @@ remove
 // ============================================================
 program
   .command('update')
-  .description('Updates agents and skills from the repository (git pull + relink)')
-  .option('--force', 'Relinks all agents and skills, not only new ones')
+  .description('Updates the CLAUDE.md import, reports outdated hook and rule copies and relinks agents, skills and commands (git pull on an external repo)')
+  .option('--force', 'Replaces outdated hook and rule copies (rules go to .bak first) and relinks everything, not only new items')
   .option('--dry-run', 'Shows what would be done without doing it')
-  .action((options: { force?: boolean; dryRun?: boolean }) => {
-    update(options);
+  .action(async (options: { force?: boolean; dryRun?: boolean }) => {
+    await update(options);
   });
 
 // ============================================================

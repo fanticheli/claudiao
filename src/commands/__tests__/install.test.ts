@@ -77,10 +77,12 @@ describe('claudiao install', () => {
     const afterFirst = snapshot(tmpRoot);
     expect(Object.keys(afterFirst)).toEqual(expect.arrayContaining([
       'claude/hooks/claudiao-eslint-fix.mjs',
-      'claude/hooks/claudiao-redact-secrets.py',
+      'claude/hooks/claudiao-redact-secrets.mjs',
       'claude/bin/claudiao-db.mjs',
       'local-bin/claudiao-db',
       'claude/commands/eod.md',
+      'claude/rules/code-standards.md',
+      'claude/rules/jira-slack-flow.md',
       'claude/.claudiao.json',
     ]));
     expect(afterFirst['claude/settings.json']).toContain('claudiao-worktree-cleanup.mjs');
@@ -103,6 +105,58 @@ describe('claudiao install', () => {
     expect(lstatSync(join(claudeDir(), 'commands', 'eod.md')).isSymbolicLink()).toBe(true);
   });
 
+  it('removes the python redactor left by 1.x installs', async () => {
+    mkdirSync(join(claudeDir(), 'hooks'), { recursive: true });
+    writeFileSync(join(claudeDir(), 'hooks', 'claudiao-redact-secrets.py'), 'print(1)\n');
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    expect(readdirSync(join(claudeDir(), 'hooks'))).not.toContain('claudiao-redact-secrets.py');
+    expect(readdirSync(join(claudeDir(), 'hooks'))).toContain('claudiao-redact-secrets.mjs');
+  });
+
+  it('leaves the strict hooks out of a new install', async () => {
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    const settings = readFileSync(join(claudeDir(), 'settings.json'), 'utf-8');
+    expect(settings).not.toContain('claudiao-no-comments.mjs');
+    expect(settings).not.toContain('claudiao-english-code.mjs');
+    expect(readdirSync(join(claudeDir(), 'rules'))).toEqual(['code-standards.md']);
+  });
+
+  it('keeps the strict hooks of a 1.x config that saved modules, and does not add them back once turned off', async () => {
+    writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'quality', 'security'] }));
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    const config = JSON.parse(readFileSync(join(claudeDir(), '.claudiao.json'), 'utf-8'));
+    expect(config.modules).toEqual(['core', 'strict', 'quality', 'security']);
+    expect(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8')).toContain('claudiao-no-comments.mjs');
+    expect(readdirSync(join(claudeDir(), 'rules'))).toContain('strict-code.md');
+
+    vi.resetModules();
+    await (await import('../install.js')).install({ modules: 'core,quality,security', runner: fakeRunner(new Set(['context7']), []) });
+    vi.resetModules();
+    await (await import('../install.js')).install({ runner: fakeRunner(new Set(['context7']), []) });
+    expect(JSON.parse(readFileSync(join(claudeDir(), '.claudiao.json'), 'utf-8')).modules).toEqual(['core', 'quality', 'security']);
+    expect(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8')).not.toContain('claudiao-no-comments.mjs');
+  });
+
+  it('shows in dry-run which modules and items come in and go out', async () => {
+    writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'quality', 'aws-docs'], migrations: ['strict-module', 'stack-modules'] }));
+    const lines: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+    try {
+      const { install } = await import('../install.js');
+      await install({ modules: 'core,quality,product', dryRun: true, runner: fakeRunner(new Set(['context7']), []) });
+    } finally {
+      log.mockRestore();
+    }
+    const output = lines.join('\n');
+    expect(output).toContain('Would turn on: product');
+    expect(output).toContain('Would turn off: cloud-aws');
+    expect(output).toMatch(/Would change: link agents\/product-owner \[product\]/);
+    expect(output).toContain('Module aws-docs is now called cloud-aws');
+  });
+
   it('writes nothing in dry-run', async () => {
     const before = snapshot(tmpRoot);
     const { install } = await import('../install.js');
@@ -117,6 +171,7 @@ describe('claudiao install', () => {
     const again = await import('../install.js');
     await again.install({ modules: 'core', runner: fakeRunner(new Set(['context7']), []) });
     expect(readdirSync(join(claudeDir(), 'commands'))).toEqual(['bug.md']);
+    expect(readdirSync(join(claudeDir(), 'rules'))).toEqual(['code-standards.md']);
   });
 
   it('makes doctor report the installed modules as in sync with the package', async () => {

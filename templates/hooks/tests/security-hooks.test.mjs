@@ -1,12 +1,15 @@
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decide as decideGitleaks, commitDirectory } from '../claudiao-gitleaks.mjs';
 import { hasCredentialUrl } from '../claudiao-prompt-credential-guard.mjs';
+import {
+  REPLACEMENT, buildMatcher, collectSecrets, encodedVariants, looksLikeSecret, redact, redactFile, redactTranscript,
+} from '../claudiao-redact-secrets.mjs';
 
 const HOOKS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -99,5 +102,120 @@ describe('redact-secrets hook', () => {
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
     }
+  });
+});
+
+const secret = (...parts) => parts.join('');
+
+describe('redact-secrets patterns', () => {
+  test('finds PGPASSWORD values, quoted or not', () => {
+    assert.deepEqual([...collectSecrets(`PGPASSWORD=${secret('Ab12cd34', 'EF56')} psql`)], ['Ab12cd34EF56']);
+    assert.deepEqual([...collectSecrets(`PGPASSWORD='${secret('Ab12cd34', 'EF!x')}' psql`)], ['Ab12cd34EF!x']);
+  });
+
+  test('finds PASSWORD, PASSWD, SECRET_ACCESS_KEY, API_KEY and AUTH_TOKEN assignments', () => {
+    const text = [
+      `export DB_PASSWORD="${secret('s3cr3t', 'Value99')}"`,
+      `AWS_SECRET_ACCESS_KEY=${secret('wJalrXUtnFEMI/', 'K7MDENG')}`,
+      `MY_API_KEY_PROD=${secret('abcdEFGH', '1234ijkl')}&x=1`,
+      `GITHUB_AUTH_TOKEN=${secret('ghp1234', 'ABCDefgh')}`,
+      `PASSWD=${secret('Abcdefgh', '12')})`,
+    ].join('\n');
+    assert.deepEqual([...collectSecrets(text)].sort(), [
+      'Abcdefgh12', 'abcdEFGH1234ijkl', 'ghp1234ABCDefgh', 's3cr3tValue99', 'wJalrXUtnFEMI/K7MDENG',
+    ]);
+  });
+
+  test('finds password= query parameters', () => {
+    assert.deepEqual([...collectSecrets(`url?password=${secret('Zz9yY8', 'xX7wW6')};next`)], ['Zz9yY8xX7wW6']);
+  });
+
+  test('finds the password of database and broker URLs, raw and percent-decoded', () => {
+    assert.deepEqual([...collectSecrets(`postgresql://user:${secret('Xk9vQ2', 'mLp7RtZ4')}@host/db`)], ['Xk9vQ2mLp7RtZ4']);
+    assert.deepEqual(
+      [...collectSecrets(`mongodb+srv://admin:${secret('p%40ssW0rd', '%21xyz')}@cluster/db`)].sort(),
+      ['p%40ssW0rd%21xyz', 'p@ssW0rd!xyz'],
+    );
+    for (const scheme of ['postgres', 'redshift', 'mysql', 'redis', 'amqp', 'amqps']) {
+      assert.equal(collectSecrets(`${scheme}://u:${secret('Tr0ub4', 'dor-3x')}@h`).size, 1, scheme);
+    }
+  });
+
+  test('ignores placeholders, short values and single-class values', () => {
+    const placeholders = ['your_password_here', '${DB_PASS}', '$DB_PASS', 'process.env.API_KEY_VALUE', '<the-password>', 'changeme123', 'vault-read-1234', 'arn:aws:ssm:1234'];
+    for (const value of placeholders) assert.equal(looksLikeSecret(value), false, value);
+    assert.equal(looksLikeSecret('Ab1-short'), false);
+    assert.equal(looksLikeSecret('onlylowercaseletters'), false);
+    assert.equal(looksLikeSecret(secret('Xk9vQ2', 'mLp7')), true);
+  });
+
+  test('skips text without any trigger word', () => {
+    assert.equal(collectSecrets(`nothing to see here, ${secret('Xk9vQ2', 'mLp7RtZ4')}`).size, 0);
+  });
+
+  test('strips trailing backslashes and parentheses from a match', () => {
+    assert.deepEqual([...collectSecrets(`PASSWD=${secret('Abcdefgh', '12')})\\\\ x`)], ['Abcdefgh12']);
+  });
+});
+
+describe('redact-secrets masking', () => {
+  test('builds the raw, JSON-escaped and double-escaped variants, longest first', () => {
+    const value = secret('Qw3"rTy', '!uiop9');
+    const variants = encodedVariants(value);
+    assert.ok(variants.includes(value));
+    assert.ok(variants.includes('Qw3\\"rTy!uiop9'));
+    assert.ok(variants.includes('Qw3\\\\\\"rTy!uiop9'));
+    for (let index = 1; index < variants.length; index++) assert.ok(variants[index - 1].length >= variants[index].length);
+  });
+
+  test('masks non-ASCII secrets written raw, JSON-escaped or as \\u escapes', () => {
+    const value = secret('Ünïcödé-', 'Sécrèt-99');
+    const unicodeEscaped = JSON.stringify(value).replace(/[^\x00-\x7f]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const { text, count } = redact(`${value} ${JSON.stringify(value)} ${unicodeEscaped}`, buildMatcher(new Set([value])));
+    assert.equal(count, 3);
+    assert.doesNotMatch(text, /cr.t-99/);
+  });
+
+  test('counts every occurrence it replaces', () => {
+    const { text, count } = redact('a KEY b KEY c', ['KEY']);
+    assert.equal(count, 2);
+    assert.equal(text, `a ${REPLACEMENT} b ${REPLACEMENT} c`);
+  });
+});
+
+describe('redact-secrets files', () => {
+  let sandbox;
+  beforeEach(() => {
+    sandbox = mkdtempSync(join(tmpdir(), 'claudiao-redact-file-'));
+  });
+  afterEach(() => {
+    rmSync(sandbox, { recursive: true, force: true });
+  });
+
+  test('rewrites the file atomically, keeps its mode and leaves no temp file behind', () => {
+    const file = join(sandbox, 'session.jsonl');
+    writeFileSync(file, `PGPASSWORD=${secret('Ab12cd34', 'EF56')} psql\n`);
+    chmodSync(file, 0o600);
+    assert.equal(redactFile(file), 1);
+    assert.equal(readFileSync(file, 'utf-8'), `PGPASSWORD=${REPLACEMENT} psql\n`);
+    assert.equal(statSync(file).mode & 0o777, 0o600);
+    assert.deepEqual(readdirSync(sandbox), ['session.jsonl']);
+  });
+
+  test('does not touch a file without secrets or a file that is not valid UTF-8', () => {
+    const clean = join(sandbox, 'clean.jsonl');
+    const binary = join(sandbox, 'blob.bin');
+    const binaryContent = Buffer.concat([Buffer.from(`PGPASSWORD=${secret('Ab12cd34', 'EF56')} `), Buffer.from([0xff, 0xfe])]);
+    writeFileSync(clean, 'hello\n');
+    writeFileSync(binary, binaryContent);
+    assert.equal(redactFile(clean), 0);
+    assert.equal(redactFile(binary), 0);
+    assert.ok(readFileSync(binary).equals(binaryContent));
+  });
+
+  test('ignores a payload that is not JSON, has no transcript or points to a missing file', () => {
+    assert.deepEqual(redactTranscript('not json'), { ok: true, count: 0 });
+    assert.deepEqual(redactTranscript('{}'), { ok: true, count: 0 });
+    assert.deepEqual(redactTranscript(JSON.stringify({ transcript_path: join(sandbox, 'missing.jsonl') })), { ok: true, count: 0 });
   });
 });
