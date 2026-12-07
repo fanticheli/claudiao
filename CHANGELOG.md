@@ -5,6 +5,25 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] — 2026-12-07
+
+### Added
+
+- `claudiao redact [--dry-run] [--since <date>] [--project <path>] [-y]` replaces secrets in past session transcripts (`~/.claude/projects`) with `[REDACTED]`, using the redaction hook's own patterns. It brings back the sweep that the Python redactor's `--apply` mode did before 2.0. `--dry-run` reports how many secrets of each kind each file has and never prints a value. Files are written atomically, the command asks before changing anything (`-y` skips the question, and without a terminal it refuses unless `-y` is given), and transcripts changed in the last 5 minutes are skipped because their session may still be running.
+- A reproducible benchmark in `bench/` (not published to npm): ten fixed tasks in TypeScript and Python fixtures, run headless with plain Claude Code and with claudiao, measuring acceptance tests, tokens, cost, time, turns and rule violations. See [BENCHMARK.md](./BENCHMARK.md).
+
+### Fixed
+
+- `~/.claude/CLAUDE.md` no longer breaks when you switch Node versions (nvm, volta, fnm) or the npm prefix. It now imports `~/.claude/claudiao/global-CLAUDE.md`, a copy of the package template that `init` and `update` refresh, instead of a path inside the global `node_modules`. `claudiao update` moves an existing import to the stable copy and saves the previous file to `.bak`. `claudiao doctor` warns when the import points elsewhere or the copy differs from the package template.
+
+### Deprecated
+
+- The `aws-docs` module alias (use `cloud-aws`) and the `fanti-flow-config` skill alias (use `jira-slack-flow-config`) will be removed in 3.0.0. `claudiao install` and `claudiao doctor` warn when they are in use.
+
+### Upgrading from 2.0
+
+Run `claudiao update` once: it creates `~/.claude/claudiao/global-CLAUDE.md` and points your `CLAUDE.md` import at it. Run it again after every package upgrade to refresh the copy; `claudiao doctor` tells you when it is out of date.
+
 ## [2.0.0] — 2026-12-07
 
 Lighter defaults: a new install loads less context per session and no longer blocks comments or Portuguese identifiers unless you opt in. Installs coming from 1.x keep what they were using.
