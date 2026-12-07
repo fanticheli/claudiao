@@ -1,218 +1,218 @@
 ---
 name: product-templates
-description: Templates prontos para PRD, RICE scoring, product brief e go-to-market. Use quando precisar documentar decisões de produto.
+description: Ready-to-use templates for PRD, RICE scoring, product brief and go-to-market. Use when you need to document product decisions.
 allowed-tools: Read, Write, Edit, AskUserQuestion
 model: sonnet
 ---
 
 # Product Templates
 
-Templates de produto com raciocínio embutido. Não são apenas tabelas —
-cada template inclui narrativa, justificativa e gatilhos de revisita,
-porque decisão de produto sem "por quê" envelhece mal.
+Product templates with built-in reasoning. They are not just tables —
+each template includes narrative, rationale and revisit triggers,
+because a product decision without a "why" ages poorly.
 
-## Quando ativar
+## When to activate
 
-- Criando PRD ou product brief para uma feature
-- Priorizando backlog com frameworks (RICE, WSJF)
-- Definindo MVP e escopo
-- Planejando go-to-market
-- Documentando hipótese antes de discovery
+- Creating a PRD or product brief for a feature
+- Prioritizing a backlog with frameworks (RICE, WSJF)
+- Defining MVP and scope
+- Planning go-to-market
+- Documenting a hypothesis before discovery
 
-## Princípios
+## Principles
 
-1. **Hipótese antes de solução.** Sempre articule o problema e a aposta
-   antes de descrever features.
-2. **Baseline + Target + Prazo** em toda métrica. Sem isso, não dá pra
-   declarar sucesso ou falha.
-3. **Fora de escopo é tão importante quanto escopo.** Previne 80% das
-   discussões em refinamento.
-4. **RICE sem narrativa é ansiedade numerada.** Toda priorização tem
-   contexto — documente.
+1. **Hypothesis before solution.** Always articulate the problem and the bet
+   before describing features.
+2. **Baseline + Target + Deadline** on every metric. Without them, you cannot
+   declare success or failure.
+3. **Out of scope is as important as scope.** It prevents 80% of the
+   discussions in refinement.
+4. **RICE without narrative is numbered anxiety.** Every prioritization has
+   context — document it.
 
 ---
 
 ## Product Brief / PRD
 
 ```markdown
-# [Nome da Feature]
+# [Feature Name]
 
-**Autor:** [nome]  **Status:** Discovery | Ready | Shipped  **Atualizado:** YYYY-MM-DD
+**Author:** [name]  **Status:** Discovery | Ready | Shipped  **Updated:** YYYY-MM-DD
 
-## Problema
+## Problem
 
-[Qual dor do usuário? Quais evidências?]
+[What is the user's pain? What evidence is there?]
 
-**Evidências:**
-- [Dado quantitativo: nº de tickets, % de drop, NPS driver]
-- [Dado qualitativo: citação de entrevista, feedback gravado]
-- [Concorrência/benchmark, se relevante]
+**Evidence:**
+- [Quantitative data: number of tickets, % drop-off, NPS driver]
+- [Qualitative data: interview quote, recorded feedback]
+- [Competition/benchmark, if relevant]
 
-## Hipótese
+## Hypothesis
 
-Acreditamos que **[solução]** para **[persona]** vai resultar em
-**[outcome mensurável]**.
+We believe that **[solution]** for **[persona]** will result in
+**[measurable outcome]**.
 
-Saberemos que temos sucesso quando **[métrica-chave]** mudar de
-**[baseline]** para **[target]** em **[prazo]**.
+We will know we are successful when **[key metric]** changes from
+**[baseline]** to **[target]** within **[timeframe]**.
 
-## Escopo MVP
+## MVP Scope
 
-### Inclui
-- [item 1 — com critério de aceite claro]
+### Includes
+- [item 1 — with clear acceptance criterion]
 - [item 2]
 
-### Não inclui (v2)
-- [item futuro 1 — motivo do corte]
-- [item futuro 2]
+### Does not include (v2)
+- [future item 1 — reason for the cut]
+- [future item 2]
 
-### Explicitamente rejeitado
-- [coisa que alguém vai pedir e a resposta é "não"] — [motivo]
+### Explicitly rejected
+- [thing someone will ask for and the answer is "no"] — [reason]
 
-## Métricas de Sucesso
+## Success Metrics
 
-| Métrica | Baseline | Target | Prazo | Fonte |
+| Metric | Baseline | Target | Deadline | Source |
 |---------|----------|--------|-------|-------|
-| [leading] | | | | [onde medir] |
+| [leading] | | | | [where to measure] |
 | [lagging] | | | | [dashboard] |
 
-> **Regra**: toda feature precisa de 1 métrica leading (comportamento
-> imediato) + 1 lagging (impacto no negócio).
+> **Rule**: every feature needs 1 leading metric (immediate behavior)
+> + 1 lagging metric (business impact).
 
-## Riscos
+## Risks
 
-| Risco | Probabilidade | Impacto | Mitigação |
+| Risk | Probability | Impact | Mitigation |
 |-------|--------------|---------|-----------|
-| [risco técnico] | Alta/Média/Baixa | A/M/B | [ação] |
-| [risco de adoção] | | | |
-| [risco regulatório] | | | |
+| [technical risk] | High/Medium/Low | H/M/L | [action] |
+| [adoption risk] | | | |
+| [regulatory risk] | | | |
 
-## Dependências
+## Dependencies
 
-- [dependência técnica — time X entregar Y até Z]
-- [dependência externa — integração com parceiro]
-- [aprovações necessárias — legal, segurança]
+- [technical dependency — team X delivers Y by Z]
+- [external dependency — partner integration]
+- [required approvals — legal, security]
 
 ## Timeline
 
-| Fase | Data | Entregável |
+| Phase | Date | Deliverable |
 |------|------|-----------|
-| Discovery | | Entrevistas + validação da hipótese |
-| Design | | Mockups + fluxo aprovado |
-| MVP dev | | Release interno |
-| Beta (10%) | | Métricas validadas com amostra |
+| Discovery | | Interviews + hypothesis validation |
+| Design | | Mockups + approved flow |
+| MVP dev | | Internal release |
+| Beta (10%) | | Metrics validated with a sample |
 | GA | | 100% rollout |
 
-## Decisão de Kill/Continue
+## Kill/Continue Decision
 
-Após [prazo], se [métrica] não atingir [threshold]:
-- [ ] Kill (arquivar e documentar aprendizado)
-- [ ] Pivot (mudar hipótese)
-- [ ] Continue (investir mais)
+After [deadline], if [metric] does not reach [threshold]:
+- [ ] Kill (archive and document the learning)
+- [ ] Pivot (change the hypothesis)
+- [ ] Continue (invest more)
 ```
 
 ---
 
-## RICE Scoring — com Narrativa
+## RICE Scoring — with Narrative
 
-RICE puro (tabela de números) é fácil de manipular. Sempre documente
-raciocínio por feature e gatilhos de revisita.
+Pure RICE (a table of numbers) is easy to manipulate. Always document the
+reasoning per feature and revisit triggers.
 
 ```markdown
-## Priorização RICE — [Contexto / Trimestre]
+## RICE Prioritization — [Context / Quarter]
 
-### Sumário
+### Summary
 
 | # | Feature | Reach | Impact | Conf | Effort | RICE | P |
 |---|---------|------:|-------:|-----:|-------:|-----:|---|
-| 1 | [nome] | 800 | 1.0 | 90% | 1 pw | **720** | 🥇 |
-| 2 | [nome] | 1200 | 2.0 | 50% | 6 pw | **200** | 🥈 |
-| 3 | [nome] | 150 | 3.0 | 40% | 10 pw | **18** | 🥉 |
+| 1 | [name] | 800 | 1.0 | 90% | 1 pw | **720** | 🥇 |
+| 2 | [name] | 1200 | 2.0 | 50% | 6 pw | **200** | 🥈 |
+| 3 | [name] | 150 | 3.0 | 40% | 10 pw | **18** | 🥉 |
 
-**Fórmula:** RICE = (Reach × Impact × Confidence) / Effort
-**Escala Impact:** 0.25 (mínimo) | 0.5 (baixo) | 1 (médio) | 2 (alto) | 3 (massivo)
-**Confidence:** 100% = dado concreto | 80% = feedback forte | 50% = hipótese razoável | 20% = chute
+**Formula:** RICE = (Reach × Impact × Confidence) / Effort
+**Impact scale:** 0.25 (minimal) | 0.5 (low) | 1 (medium) | 2 (high) | 3 (massive)
+**Confidence:** 100% = concrete data | 80% = strong feedback | 50% = reasonable hypothesis | 20% = guess
 
 ---
 
-### Raciocínio por Feature
+### Reasoning per Feature
 
 #### 1. [Feature] — RICE [score]
 
-- **Reach:** [número] por trimestre. [Como foi calculado. Que % da base.]
-- **Impact:** [escala]. [Que comportamento muda. Qual métrica move.]
-- **Confidence:** [%]. [Base na confiança — feedback, dado, pesquisa.]
+- **Reach:** [number] per quarter. [How it was calculated. What % of the base.]
+- **Impact:** [scale]. [What behavior changes. Which metric moves.]
+- **Confidence:** [%]. [Basis for the confidence — feedback, data, research.]
 - **Effort:** [pw]. [Breakdown: backend X pw, frontend Y pw, QA Z pw.]
-- **Veredicto:** [o que isso significa na prática — low-hanging fruit?
-  aposta? requer discovery?]
-- **Gatilho pra revisitar:** [condição que muda o score — ex: se Reach
-  dobrar, vira P0]
+- **Verdict:** [what this means in practice — low-hanging fruit?
+  a bet? requires discovery?]
+- **Revisit trigger:** [condition that changes the score — e.g. if Reach
+  doubles, it becomes P0]
 
 #### 2. [Feature] — RICE [score]
-(mesma estrutura)
+(same structure)
 
 #### 3. [Feature] — RICE [score]
-(mesma estrutura)
+(same structure)
 
 ---
 
-### Recomendação
+### Recommendation
 
-1. **Sprint atual:** [feature 1] — [motivo curto]
-2. **Paralelo:** [discovery / pesquisa / validação pra feature 2]
-3. **Próximo ciclo:** [feature 2] se [condição]; caso contrário [alternativa]
-4. **Backlog com gatilho:** [feature 3] — só executar quando [trigger]
+1. **Current sprint:** [feature 1] — [short reason]
+2. **In parallel:** [discovery / research / validation for feature 2]
+3. **Next cycle:** [feature 2] if [condition]; otherwise [alternative]
+4. **Backlog with trigger:** [feature 3] — only execute when [trigger]
 
-### Anti-patterns evitados
+### Anti-patterns avoided
 
-- Não construir antes de validar (feature com Confidence <50%)
-- Não confundir Reach (volume) com Impact (intensidade)
-- Não inflar Effort pra justificar priorização
-- Não somar RICE de features inter-dependentes (some o effort, não o score)
+- Do not build before validating (feature with Confidence <50%)
+- Do not confuse Reach (volume) with Impact (intensity)
+- Do not inflate Effort to justify prioritization
+- Do not add up RICE of interdependent features (add the effort, not the score)
 ```
 
 ---
 
 ## Feature Discovery Brief
 
-Antes de priorizar, valide se a feature resolve problema real.
+Before prioritizing, validate that the feature solves a real problem.
 
 ```markdown
 ## Discovery — [Feature]
 
-**Objetivo:** validar se [feature] resolve [problema] para [persona].
-**Prazo:** [X semanas]  **Budget:** [Y horas]
+**Goal:** validate whether [feature] solves [problem] for [persona].
+**Deadline:** [X weeks]  **Budget:** [Y hours]
 
-### Hipótese a Validar
+### Hypothesis to Validate
 
-[Acreditamos que X vai acontecer porque Y.]
+[We believe X will happen because Y.]
 
-### Plano de Investigação
+### Research Plan
 
-- [ ] 5 entrevistas com [persona] — foco em [pergunta principal]
-- [ ] Análise de dados: [query / dashboard] pra confirmar [sinal]
-- [ ] Protótipo clickable (Figma) testado com 3 usuários
-- [ ] Benchmark de 3 concorrentes
+- [ ] 5 interviews with [persona] — focus on [main question]
+- [ ] Data analysis: [query / dashboard] to confirm [signal]
+- [ ] Clickable prototype (Figma) tested with 3 users
+- [ ] Benchmark of 3 competitors
 
-### Perguntas-Chave (entrevistas)
+### Key Questions (interviews)
 
-1. Me conta a última vez que você [tentou X]. O que aconteceu?
-2. Que workaround você usa hoje?
-3. Se isso não existisse, o que aconteceria?
-4. Se eu te desse [feature], o que você faria primeiro?
-5. [pergunta específica do contexto]
+1. Tell me about the last time you [tried X]. What happened?
+2. What workaround do you use today?
+3. If this did not exist, what would happen?
+4. If I gave you [feature], what would you do first?
+5. [context-specific question]
 
-### Critérios de Decisão
+### Decision Criteria
 
-**Go** se:
-- ≥4 de 5 entrevistados confirmam a dor com exemplo concreto
-- Dado quantitativo mostra [sinal X]
-- Esforço estimado <= [Y pw]
+**Go** if:
+- ≥4 of 5 interviewees confirm the pain with a concrete example
+- Quantitative data shows [signal X]
+- Estimated effort <= [Y pw]
 
-**Kill** se:
-- Dor existe mas é ocasional (<1x/mês)
-- Workaround atual é "bom o suficiente"
-- Problema é de awareness (marketing), não de produto
+**Kill** if:
+- The pain exists but is occasional (<1x/month)
+- The current workaround is "good enough"
+- The problem is one of awareness (marketing), not product
 ```
 
 ---
@@ -222,49 +222,49 @@ Antes de priorizar, valide se a feature resolve problema real.
 ```markdown
 ## GTM — [Feature]
 
-**Data alvo:** YYYY-MM-DD  **Tipo:** Novidade | Update | Beta pública
+**Target date:** YYYY-MM-DD  **Type:** New | Update | Public beta
 
-### Pré-lançamento (T-2 semanas)
+### Pre-launch (T-2 weeks)
 
-- [ ] Feature flag configurada e testada em staging
-- [ ] Docs atualizados: help center, API reference, changelog
-- [ ] Landing page / post de blog (se publicize)
-- [ ] Comunicação interna: CS, vendas, suporte alinhados
-- [ ] Rollout plan definido: 5% → 25% → 50% → 100%
-- [ ] Kill switch testado (volta tudo em <5min)
-- [ ] Dashboard de monitoramento criado
+- [ ] Feature flag configured and tested in staging
+- [ ] Docs updated: help center, API reference, changelog
+- [ ] Landing page / blog post (if publicized)
+- [ ] Internal communication: CS, sales, support aligned
+- [ ] Rollout plan defined: 5% → 25% → 50% → 100%
+- [ ] Kill switch tested (everything reverts in <5min)
+- [ ] Monitoring dashboard created
 
-### Lançamento (T-0)
+### Launch (T-0)
 
-- [ ] Deploy em produção
-- [ ] Feature flag aberta pra grupo beta (5% ou clientes específicos)
-- [ ] Anúncio em canais apropriados (Slack interno, email, in-app)
-- [ ] Equipe on-call por 4h após rollout
-- [ ] Métricas sendo coletadas corretamente (validar)
+- [ ] Deploy to production
+- [ ] Feature flag opened to beta group (5% or specific customers)
+- [ ] Announcement in appropriate channels (internal Slack, email, in-app)
+- [ ] Team on-call for 4h after rollout
+- [ ] Metrics being collected correctly (validate)
 
-### Pós-lançamento (T+7 dias)
+### Post-launch (T+7 days)
 
-- [ ] Análise de métricas vs target do PRD
-- [ ] Feedback coletado (support tickets, NPS, entrevistas rápidas)
-- [ ] Bugs reportados triados e priorizados
-- [ ] Decisão: expandir rollout, iterar, ou rollback
+- [ ] Metrics analysis vs PRD target
+- [ ] Feedback collected (support tickets, NPS, quick interviews)
+- [ ] Reported bugs triaged and prioritized
+- [ ] Decision: expand rollout, iterate, or roll back
 
-### Pós-lançamento (T+30 dias)
+### Post-launch (T+30 days)
 
-- [ ] Revisão de sucesso: métrica bateu target?
-- [ ] Retrospectiva: o que aprendemos?
-- [ ] Roadmap ajustado com próximas iterações (ou kill documentado)
+- [ ] Success review: did the metric hit the target?
+- [ ] Retrospective: what did we learn?
+- [ ] Roadmap adjusted with next iterations (or documented kill)
 ```
 
 ---
 
-## Antipadrões em Product Docs
+## Anti-patterns in Product Docs
 
-| Antipadrão | Por que é problema | Como evitar |
+| Anti-pattern | Why it is a problem | How to avoid |
 |---|---|---|
-| "Deixa eu justificar com RICE" depois de já escolher | Priorização vira teatro | Roda RICE antes de defender a feature |
-| Métrica sem baseline | Não dá pra declarar sucesso | Meça **antes** de construir |
-| Escopo MVP crescendo no refinamento | "Só mais isso" = 3 meses atrasado | Seção "não inclui" assinada por stakeholders |
-| PRD de 10 páginas sem hipótese clara | Documenta solução, não problema | Uma frase de hipótese no topo |
-| Features sem dono após GA | Tech debt se acumula | GTM tem "dono pós-lançamento" explícito |
-| Kill criteria vago ("se não funcionar…") | Feature zumbi sobrevive indefinido | Threshold numérico + data fixa |
+| "Let me justify it with RICE" after already choosing | Prioritization becomes theater | Run RICE before defending the feature |
+| Metric without a baseline | You cannot declare success | Measure **before** building |
+| MVP scope growing during refinement | "Just one more thing" = 3 months late | "Does not include" section signed off by stakeholders |
+| 10-page PRD without a clear hypothesis | Documents the solution, not the problem | One-sentence hypothesis at the top |
+| Features without an owner after GA | Tech debt accumulates | GTM has an explicit "post-launch owner" |
+| Vague kill criteria ("if it doesn't work…") | Zombie feature survives indefinitely | Numeric threshold + fixed date |

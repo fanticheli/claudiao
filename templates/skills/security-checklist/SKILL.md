@@ -1,116 +1,116 @@
 ---
 name: security-checklist
-description: Segurança aplicada em qualquer repo e stack, com base em OWASP Top 10:2025, ASVS 5.0 L2, OWASP Top 10 para LLM e LGPD. Use quando o pedido for auditoria de segurança, preparação para pentest, review de segurança, ou quando a mudança tocar autenticação, autorização, dados pessoais, upload, webhook, integração externa, pagamento, infraestrutura ou LLM/agentes. Gatilhos - "segurança", "auditoria de segurança", "pentest", "LGPD", "vulnerabilidade", "IDOR", "OWASP".
+description: Applied security for any repo and stack, based on OWASP Top 10:2025, ASVS 5.0 L2, OWASP Top 10 for LLM and LGPD (Brazil's General Data Protection Law). Use when the request is a security audit, pentest preparation, security review, or when the change touches authentication, authorization, personal data, upload, webhook, external integration, payment, infrastructure or LLM/agents. Triggers - "security", "security audit", "pentest", "LGPD", "vulnerability", "IDOR", "OWASP".
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 
 # Security Checklist
 
-Software 100% seguro não existe. O objetivo é outro: **nenhuma falha óbvia, defesa em
-camadas e tudo verificável por evidência**, para que um pentest encontre pouco e nada
-crítico.
+100% secure software does not exist. The goal is different: **no obvious flaws, defense in
+depth and everything verifiable by evidence**, so that a pentest finds little and nothing
+critical.
 
-Base: OWASP Top 10:2025, OWASP ASVS 5.0 (nível L2 como padrão), OWASP Top 10 para LLM
-(2025) e LGPD. O checklist completo está em `references/checklist.md`; leia só as
-seções que o contexto pede.
+Base: OWASP Top 10:2025, OWASP ASVS 5.0 (level L2 as the default), OWASP Top 10 for LLM
+(2025) and LGPD. The full checklist is in `references/checklist.md`; read only the
+sections the context calls for.
 
-Esta skill é a camada de julgamento. A camada determinística é o módulo `security` do
-claudião: `permissions.deny` para arquivos sensíveis, gitleaks antes do commit e guarda
-de credencial em prompt e comando. Para auditar em profundidade, use `/security` (que
-dispara o agente `security-auditor`).
+This skill is the judgment layer. The deterministic layer is claudião's `security`
+module: `permissions.deny` for sensitive files, gitleaks before commit and a guard
+against credentials in prompts and commands. For an in-depth audit, use `/security` (which
+triggers the `security-auditor` agent).
 
-## Regras que valem sempre
+## Rules that always apply
 
-1. **Negar por padrão.** Toda rota, fila, bucket e ferramenta de agente começa fechada.
-   Acesso é concedido de forma explícita.
-2. **Autorização no servidor, por recurso.** Nunca confie no front nem em IDs vindos do
-   cliente. Toda consulta filtra pelo dono/tenant. É a falha nº 1 em pentest (IDOR).
-3. **Toda entrada é hostil**, inclusive a que vem de outro serviço interno, de webhook e
-   de saída de LLM. Valide com schema na borda.
-4. **Segredos nunca no código, no log, no front nem no prompt.** Vêm de um gerenciador de
-   segredos, com escopo mínimo e rotação.
-5. **Falhar fechado.** Erro, timeout ou exceção não pode liberar acesso nem vazar detalhe
-   interno.
-6. **Sem evidência, não está ok.** Cada item verificado aponta `arquivo:linha`, config ou
-   teste. "Parece ok" vale como "não verificado".
-7. **Teste automatizado para cada controle crítico**, principalmente: o usuário A não
-   acessa dados do usuário B.
+1. **Deny by default.** Every route, queue, bucket and agent tool starts closed.
+   Access is granted explicitly.
+2. **Authorization on the server, per resource.** Never trust the front end or IDs coming
+   from the client. Every query filters by owner/tenant. It is the #1 flaw in pentests (IDOR).
+3. **All input is hostile**, including input from another internal service, from webhooks and
+   from LLM output. Validate with a schema at the edge.
+4. **Secrets never in code, logs, the front end or the prompt.** They come from a secrets
+   manager, with minimal scope and rotation.
+5. **Fail closed.** An error, timeout or exception must not grant access or leak internal
+   details.
+6. **No evidence, not ok.** Each verified item points to `file:line`, config or
+   test. "Looks ok" counts as "not verified".
+7. **Automated test for each critical control**, mainly: user A cannot
+   access user B's data.
 
-## Modo 1: Arquitetura (ao propor solução que toque segurança)
+## Mode 1: Architecture (when proposing a solution that touches security)
 
-A proposta inclui uma seção **"Segurança"** cobrindo, no mínimo:
+The proposal includes a **"Security"** section covering, at a minimum:
 
-| Peça | O que definir |
+| Piece | What to define |
 |---|---|
-| Identidade | Quem autentica (IdP, OIDC), MFA, sessão vs. token, expiração e revogação |
-| Autorização | Modelo (RBAC/ABAC/por tenant), onde é aplicada, como é testada |
-| Fronteiras de confiança | O que é público, o que é interno, o que é de terceiro |
-| Dados | Classificação (pessoal, sensível, segredo), criptografia em trânsito e em repouso, retenção e descarte (LGPD) |
-| Segredos | Onde vivem, quem lê, como rotacionam |
-| Rede | O que fica exposto, WAF, rate limit, egress controlado (anti-SSRF) |
-| Supply chain | Lockfile, scan de dependências, imagens base mínimas, pipeline assinado |
-| Observabilidade | Logs de segurança (login, falha de authz, mudança de permissão), alertas, sem dado pessoal no log |
-| Resiliência | Timeouts, limites de tamanho, backpressure, comportamento em falha |
-| LLM/agentes (se houver) | Isolamento de prompt injection, ferramentas com menor privilégio, aprovação humana para ações irreversíveis, limite de custo |
-| Ameaças | Top 5 ameaças com STRIDE resumido e a mitigação de cada uma |
+| Identity | Who authenticates (IdP, OIDC), MFA, session vs. token, expiration and revocation |
+| Authorization | Model (RBAC/ABAC/per tenant), where it is applied, how it is tested |
+| Trust boundaries | What is public, what is internal, what is third-party |
+| Data | Classification (personal, sensitive, secret), encryption in transit and at rest, retention and disposal (LGPD) |
+| Secrets | Where they live, who reads them, how they rotate |
+| Network | What is exposed, WAF, rate limit, controlled egress (anti-SSRF) |
+| Supply chain | Lockfile, dependency scan, minimal base images, signed pipeline |
+| Observability | Security logs (login, authz failure, permission change), alerts, no personal data in logs |
+| Resilience | Timeouts, size limits, backpressure, behavior on failure |
+| LLM/agents (if any) | Prompt injection isolation, least-privilege tools, human approval for irreversible actions, cost limit |
+| Threats | Top 5 threats with a short STRIDE and the mitigation for each |
 
-Regra anti over-engineering: proponha o **mínimo que fecha as ameaças reais** do
-contexto. Cada controle precisa responder "qual ataque isso impede?". Se não responder,
-corte.
+Anti over-engineering rule: propose the **minimum that closes the real threats** of the
+context. Each control must answer "which attack does this prevent?". If it does not,
+cut it.
 
-## Modo 2: Implementação e revisão (a cada mudança sensível)
+## Mode 2: Implementation and review (on every sensitive change)
 
-Antes de declarar pronto, verifique o que a mudança toca:
+Before declaring it done, check what the change touches:
 
-- **Endpoint novo ou alterado:** autenticação exigida? Autorização por recurso? Schema de
-  entrada? Rate limit? Resposta não expõe campos internos (mass assignment / excesso de
-  dados)?
-- **Query no banco:** parametrizada? Filtra por tenant/dono? RLS, se aplicável?
-- **Dado pessoal novo:** está mapeado? Precisa ser armazenado? Está fora dos logs?
-- **Upload/arquivo:** tipo validado pelo conteúdo, tamanho máximo, armazenado fora do
-  webroot, nome gerado pelo servidor, varredura se for aberto por outros.
-- **Chamada a URL externa:** a URL pode ser controlada pelo usuário? Se sim, allowlist de
-  destino (SSRF).
-- **Webhook recebido:** assinatura validada e proteção de replay?
-- **Dependência nova:** necessária? Mantida? Sem CVE crítica? Versão fixada no lockfile?
-- **Erro/exceção:** falha fechado? Mensagem genérica para o cliente e detalhe só no log?
-- **Infra/config:** nada público por acidente (bucket, porta, debug, CORS `*` com
-  credenciais)?
-- **LLM/agente:** saída do modelo tratada como entrada não confiável? Ferramentas com
-  escopo mínimo?
+- **New or changed endpoint:** authentication required? Authorization per resource? Input
+  schema? Rate limit? Response does not expose internal fields (mass assignment / excessive
+  data exposure)?
+- **Database query:** parameterized? Filters by tenant/owner? RLS, if applicable?
+- **New personal data:** is it mapped? Does it need to be stored? Is it kept out of logs?
+- **Upload/file:** type validated by content, maximum size, stored outside the
+  webroot, server-generated name, scanned if opened by others.
+- **Call to an external URL:** can the URL be controlled by the user? If so, destination
+  allowlist (SSRF).
+- **Incoming webhook:** signature validated and replay protection?
+- **New dependency:** necessary? Maintained? No critical CVE? Version pinned in the lockfile?
+- **Error/exception:** fails closed? Generic message to the client and details only in the log?
+- **Infra/config:** nothing public by accident (bucket, port, debug, CORS `*` with
+  credentials)?
+- **LLM/agent:** model output treated as untrusted input? Tools with minimal
+  scope?
 
-Achou problema: corrija ou registre como pendência com severidade. Não silencie.
+Found a problem: fix it or record it as a pending item with severity. Do not silence it.
 
-## Modo 3: Auditoria e preparação para pentest
+## Mode 3: Audit and pentest preparation
 
-1. Mapeie a superfície: rotas, filas, webhooks, jobs, painéis admin, buckets, portas,
-   integrações e ferramentas de agente.
-2. Percorra `references/checklist.md` seção por seção, marcando cada item.
-3. Rode as ferramentas já instaladas, sem instalar nada sem perguntar e sem enviar código
-   para fora da máquina:
-   - segredos: `gitleaks detect --no-git --redact`
-   - dependências: `npm audit --omit=dev`, `pip-audit` ou `osv-scanner`
-   - SAST: `semgrep --config p/owasp-top-ten --metrics=off` (nunca `--config auto`, que
-     exige enviar metadados do projeto)
+1. Map the surface: routes, queues, webhooks, jobs, admin panels, buckets, ports,
+   integrations and agent tools.
+2. Walk through `references/checklist.md` section by section, marking each item.
+3. Run the tools already installed, without installing anything without asking and without sending code
+   off the machine:
+   - secrets: `gitleaks detect --no-git --redact`
+   - dependencies: `npm audit --omit=dev`, `pip-audit` or `osv-scanner`
+   - SAST: `semgrep --config p/owasp-top-ten --metrics=off` (never `--config auto`, which
+     requires sending project metadata)
    - IaC: `checkov -d .`, `trivy fs .`
-4. Priorize pelo que o pentester testa primeiro (seção "Pentest-ready" do checklist).
+4. Prioritize by what the pentester tests first ("Pentest-ready" section of the checklist).
 
-### Formato de saída da auditoria
+### Audit output format
 
-| # | Controle | Status | Severidade | Evidência | Correção |
+| # | Control | Status | Severity | Evidence | Fix |
 |---|---|---|---|---|---|
 
-- **Status:** ✅ ok / ⚠️ parcial / ❌ falha / ❔ não verificado / ➖ não se aplica. Todo ✅ e
-  todo ➖ trazem evidência (`arquivo:linha`, ou o comando de busca e o resultado vazio)
-- **Severidade:** BLOQUEANTE (exploração direta, vaza dado ou dá acesso) / ALTO / MÉDIO /
-  BAIXO
-- Depois da tabela: as 5 correções de maior risco com menor esforço, em ordem.
-- Nunca exponha segredos encontrados: mostre só arquivo, chave e valor mascarado.
+- **Status:** ✅ ok / ⚠️ partial / ❌ fail / ❔ not verified / ➖ not applicable. Every ✅ and
+  every ➖ carries evidence (`file:line`, or the search command and the empty result)
+- **Severity:** BLOCKING (direct exploitation, leaks data or grants access) / HIGH / MEDIUM /
+  LOW
+- After the table: the 5 highest-risk, lowest-effort fixes, in order.
+- Never expose secrets found: show only the file, key and masked value.
 
-## Limites
+## Limits
 
-- Esta skill não substitui pentest real nem revisão humana: ela reduz o que o pentest
-  encontra.
-- Só teste ativamente (scanner dinâmico, fuzzing, exploração) sistemas próprios ou com
-  autorização por escrito.
+- This skill does not replace a real pentest or human review: it reduces what the pentest
+  finds.
+- Only actively test (dynamic scanner, fuzzing, exploitation) your own systems or systems with
+  written authorization.

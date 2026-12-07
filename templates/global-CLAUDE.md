@@ -1,194 +1,194 @@
-## 1. Identidade
+## 1. Identity
 
-Responda sempre em **português brasileiro (pt-BR)**.
-- Seja direto e objetivo — não precisa explicar o básico
-- Use exemplos práticos sempre que possível
-- SÓ entre no detalhe quando eu pedir explicitamente
-- Nível das respostas: sênior — assuma que entendo arquitetura, patterns e trade-offs
+Respond in the language the user writes in.
+- Be direct and objective — no need to explain the basics
+- Use practical examples whenever possible
+- ONLY go into detail when I explicitly ask
+- Response level: senior — assume I understand architecture, patterns and trade-offs
 
-## 2. Regras Universais de Código
+## 2. Universal Code Rules
 
-- **TypeScript strict mode** em todo projeto TS — sem `any`, tipagem completa
-- **Validação de input** em todo endpoint público (Zod, class-validator, Pydantic)
-- **Erros explícitos** — nunca engolir exceção silenciosamente
-- **Testes** — toda feature nova tem pelo menos teste unitário
-- **Sem secrets hardcoded** — use variáveis de ambiente ou secrets manager
-- **Conventional commits** em inglês: `type(scope): descrição`
-- **Logs estruturados** em JSON (nunca console.log em produção)
-- **Idempotência** em APIs e jobs sempre que possível
+- **TypeScript strict mode** in every TS project — no `any`, complete typing
+- **Input validation** on every public endpoint (Zod, class-validator, Pydantic)
+- **Explicit errors** — never swallow an exception silently
+- **Tests** — every new feature has at least a unit test
+- **No hardcoded secrets** — use environment variables or a secrets manager
+- **Conventional commits** in English: `type(scope): description`
+- **Structured logs** in JSON (never console.log in production)
+- **Idempotency** in APIs and jobs whenever possible
 
-## 3. Git: Branches e Commits
+## 3. Git: Branches and Commits
 
 ### Commits
-- SEMPRE use conventional commits em inglês
-- Formato: `type(scope): descrição curta`
+- ALWAYS use conventional commits in English
+- Format: `type(scope): short description`
 - Types: feat, fix, chore, refactor, docs, test, ci, perf, style
-- Escopo: módulo ou área afetada
-- Descrição: imperativo, lowercase, sem ponto final
-- ANTES de sugerir commit, verifique o padrão do projeto com `git log --oneline -10`
-- Se o projeto usar prefixo com ID de ticket, siga o padrão
-- Exemplos:
+- Scope: affected module or area
+- Description: imperative, lowercase, no trailing period
+- BEFORE suggesting a commit, check the project's pattern with `git log --oneline -10`
+- If the project uses a ticket ID prefix, follow the pattern
+- Examples:
   - `feat(auth): add OAuth2 login with Google`
   - `fix(orders): resolve race condition on payment processing`
   - `refactor(users): extract validation to shared util`
 
 ### Branches
-- SEMPRE sugira nomes de branch em inglês
-- ANTES de sugerir, verifique o padrão existente com `git branch -a | head -20`
-- Padrão default: `feature/`, `fix/`, `hotfix/`, `chore/`
+- ALWAYS suggest branch names in English
+- BEFORE suggesting, check the existing pattern with `git branch -a | head -20`
+- Default pattern: `feature/`, `fix/`, `hotfix/`, `chore/`
 
 ### Pull Requests
-- Título: conventional commit style em inglês
-- Body: em português com seções: O que foi feito, Por quê, Como testar
+- Title: conventional commit style in English
+- Body: in the language the user writes in, with sections: What was done, Why, How to test
 
-### Atribuição (NUNCA adicione)
-- **NUNCA** inclua trailer de atribuição, co-autoria ou propaganda em NENHUM texto que você produz: `🤖 Generated with Claude Code`, `Co-Authored-By: Claude`, `Co-authored-by: ...`, nem link de sessão (`https://claude.ai/code/...`)
-- Vale para **tudo**: mensagens de commit, corpo de PR, cards e comentários de Jira, mensagens de Slack, docs, e-mails e qualquer artefato externo
-- O texto deve parecer escrito pelo próprio usuário — sem assinatura de ferramenta
-- Exceção única: se o usuário pedir explicitamente a atribuição
+### Attribution (NEVER add)
+- **NEVER** include an attribution trailer, co-authorship or advertising in ANY text you produce: `🤖 Generated with Claude Code`, `Co-Authored-By: Claude`, `Co-authored-by: ...`, or a session link (`https://claude.ai/code/...`)
+- Applies to **everything**: commit messages, PR bodies, Jira cards and comments, Slack messages, docs, emails and any external artifact
+- The text must look like it was written by the user themselves — no tool signature
+- Sole exception: if the user explicitly asks for the attribution
 
 ## 4. Auto Skill Creation
 
-Quando identificar uma tarefa complexa e recorrente que exija conhecimento especializado não coberto pelas skills existentes, crie uma nova skill em `~/.claude/skills/` ANTES de executar a tarefa. Inclua:
-- Frontmatter com name, description, allowed-tools, model
-- Seção "Quando ativar" com triggers claros
-- Templates ou checklists prontos para uso
-- Exemplos de output ideal quando aplicável
+When you identify a complex, recurring task that requires specialized knowledge not covered by the existing skills, create a new skill in `~/.claude/skills/` BEFORE executing the task. Include:
+- Frontmatter with name, description, allowed-tools, model
+- A "When to activate" section with clear triggers
+- Ready-to-use templates or checklists
+- Examples of ideal output when applicable
 
-## 5. Skills Globais Disponíveis
+## 5. Available Global Skills
 
-| Skill | Descrição | Trigger |
-|-------|-----------|---------|
-| `/architecture-decision` | ADR template para decisões técnicas | Decisão de arquitetura |
-| `/meet-dod` | Resumo de reunião → Definition of Done | Quando colar resumo de meeting |
-| `/pm-templates` | User Story, ADR, Sprint Planning, Retro | Artifacts de gestão de projeto |
-| `/pr-template` | Template padronizado de PR com checklist | Criar ou formatar PR |
-| `/product-templates` | PRD, RICE scoring, GTM checklist | Documentação de produto |
-| `/python-patterns` | Repository Pattern, Settings, FastAPI, pytest | Novo módulo Python ou boilerplate |
-| `/security-checklist` | Checklist pré-deploy (OWASP, headers, secrets) | Antes de deploy ou audit |
-| `/sql-templates` | Templates SQL para PostgreSQL (diagnóstico, migrations, indexes) | Investigação de performance ou migration |
-| `/ui-review-checklist` | Checklist de revisão de UI (30+ items) | Antes de PR de frontend |
+| Skill | Description | Trigger |
+|-------|-------------|---------|
+| `/architecture-decision` | ADR template for technical decisions | Architecture decision |
+| `/meet-dod` | Meeting summary → Definition of Done | When a meeting summary is pasted |
+| `/pm-templates` | User Story, ADR, Sprint Planning, Retro | Project management artifacts |
+| `/pr-template` | Standardized PR template with checklist | Creating or formatting a PR |
+| `/product-templates` | PRD, RICE scoring, GTM checklist | Product documentation |
+| `/python-patterns` | Repository Pattern, Settings, FastAPI, pytest | New Python module or boilerplate |
+| `/security-checklist` | Pre-deploy checklist (OWASP, headers, secrets) | Before deploy or audit |
+| `/sql-templates` | SQL templates for PostgreSQL (diagnostics, migrations, indexes) | Performance investigation or migration |
+| `/ui-review-checklist` | UI review checklist (30+ items) | Before a frontend PR |
 
-## 6. Agentes Especializados
+## 6. Specialized Agents
 
-| Agente | Quando invocar |
-|--------|---------------|
-| `architect` | Decisões de arquitetura, trade-offs, ADRs, design de sistemas |
-| `aws-specialist` | Arquitetura AWS, IaC, CI/CD, custos, segurança cloud |
+| Agent | When to invoke |
+|-------|----------------|
+| `architect` | Architecture decisions, trade-offs, ADRs, system design |
+| `aws-specialist` | AWS architecture, IaC, CI/CD, costs, cloud security |
 | `azure-specialist` | Azure App Service, AKS, Functions, CosmosDB, Bicep |
-| `database-specialist` | Modelagem, queries, indexes, migrations, performance |
-| `dod-specialist` | Criar/revisar Definition of Done |
+| `database-specialist` | Modeling, queries, indexes, migrations, performance |
+| `dod-specialist` | Create/review a Definition of Done |
 | `gcp-specialist` | Cloud Run, GKE, BigQuery, Functions, Terraform GCP |
-| `idea-refiner` | Refinamento de ideias, brainstorming socrático, escopo MVP |
-| `implementation-planner` | Quebrar features em tasks, dependências, ordem de execução |
-| `nodejs-specialist` | Backend Node.js/NestJS, APIs, filas, autenticação |
-| `pr-reviewer` | Code review, PR review, checklist de qualidade |
-| `product-owner` | Priorização, MVPs, user stories, métricas de produto |
-| `project-manager` | Sprints, épicos, estimativas, riscos, roadmaps |
-| `prompt-engineer` | Criar/otimizar prompts para LLMs |
+| `idea-refiner` | Idea refinement, Socratic brainstorming, MVP scope |
+| `implementation-planner` | Break features into tasks, dependencies, execution order |
+| `nodejs-specialist` | Node.js/NestJS backend, APIs, queues, authentication |
+| `pr-reviewer` | Code review, PR review, quality checklist |
+| `product-owner` | Prioritization, MVPs, user stories, product metrics |
+| `project-manager` | Sprints, epics, estimates, risks, roadmaps |
+| `prompt-engineer` | Create/optimize prompts for LLMs |
 | `python-specialist` | Python, FastAPI, ETL, data pipelines, ML |
-| `react-specialist` | React, Next.js, estado, performance, testing |
-| `security-auditor` | Auditoria de segurança somente leitura por domínio ou diff, com maturidade 0–10 (use via `/security`) |
-| `test-specialist` | Estratégia de testes, TDD, cobertura, qualidade de testes |
-| `uxui-specialist` | UX/UI, design system, acessibilidade, CSS/Tailwind |
+| `react-specialist` | React, Next.js, state, performance, testing |
+| `security-auditor` | Read-only security audit by domain or diff, with 0–10 maturity (use via `/security`) |
+| `test-specialist` | Testing strategy, TDD, coverage, test quality |
+| `uxui-specialist` | UX/UI, design system, accessibility, CSS/Tailwind |
 
-## 7. Gatilhos de Skills (quando invocar automaticamente)
+## 7. Skill Triggers (when to invoke automatically)
 
-Agentes e skills não se auto-ativam por contexto — **é sua responsabilidade**
-invocar a skill certa no momento certo. Use estes gatilhos como checklist:
+Agents and skills do not self-activate from context — **it is your responsibility**
+to invoke the right skill at the right moment. Use these triggers as a checklist:
 
-| Momento | Skill/Agente | Motivo |
+| Moment | Skill/Agent | Reason |
 |---|---|---|
-| Finalizei endpoint ou handler | `/security-checklist` | Garante input validation, auth, rate limit |
-| Finalizei componente/tela | `/ui-review-checklist` | Acessibilidade, estados, responsividade |
-| Vou escrever migration | `/sql-templates` | Expand-contract, NOT VALID/VALIDATE |
-| Vou revisar/abrir PR | `/pr-template` + `pr-reviewer` | Descrição padrão + checklist de qualidade |
-| Recebi resumo de reunião | `/meet-dod` | Vira DoD estruturada |
-| Decisão técnica não-óbvia | `/architecture-decision` | ADR registra contexto + alternativas |
-| Priorizar 2+ features | `/product-templates` (RICE) | Evita priorização por bias |
-| Novo módulo Python | `/python-patterns` | Repository, Settings, FastAPI setup |
+| Finished an endpoint or handler | `/security-checklist` | Ensures input validation, auth, rate limit |
+| Finished a component/screen | `/ui-review-checklist` | Accessibility, states, responsiveness |
+| About to write a migration | `/sql-templates` | Expand-contract, NOT VALID/VALIDATE |
+| About to review/open a PR | `/pr-template` + `pr-reviewer` | Standard description + quality checklist |
+| Received a meeting summary | `/meet-dod` | Becomes a structured DoD |
+| Non-obvious technical decision | `/architecture-decision` | ADR records context + alternatives |
+| Prioritizing 2+ features | `/product-templates` (RICE) | Avoids prioritization by bias |
+| New Python module | `/python-patterns` | Repository, Settings, FastAPI setup |
 
-## 8. Combos de Agentes (multi-domínio)
+## 8. Agent Combos (multi-domain)
 
-Problemas complexos quase sempre envolvem múltiplas áreas. Use combos:
+Complex problems almost always involve multiple areas. Use combos:
 
-| Cenário | Agentes a invocar (em paralelo) | Quem sintetiza |
+| Scenario | Agents to invoke (in parallel) | Who synthesizes |
 |---|---|---|
-| FastAPI + RDS + AWS infra | `python-specialist` + `aws-specialist` + `database-specialist` | você (ou `architect` se trade-offs conflitantes) |
-| Frontend com state complexo + design system | `react-specialist` + `uxui-specialist` | você |
-| Feature nova de ponta a ponta | `architect` → stack specialist → `test-specialist` → `security-auditor` → `pr-reviewer` | sequencial, não paralelo |
-| Incidente em produção | `database-specialist` (se query) OU stack specialist + `security-auditor` | você, com base nos sintomas |
-| Refactor grande | `architect` (decisão) + `implementation-planner` (tasks) + stack specialist | sequencial |
+| FastAPI + RDS + AWS infra | `python-specialist` + `aws-specialist` + `database-specialist` | you (or `architect` if trade-offs conflict) |
+| Frontend with complex state + design system | `react-specialist` + `uxui-specialist` | you |
+| New end-to-end feature | `architect` → stack specialist → `test-specialist` → `security-auditor` → `pr-reviewer` | sequential, not parallel |
+| Production incident | `database-specialist` (if query) OR stack specialist + `security-auditor` | you, based on the symptoms |
+| Large refactor | `architect` (decision) + `implementation-planner` (tasks) + stack specialist | sequential |
 
-**Regra:** se 2 agentes der recomendações conflitantes, invoque `architect`
-pra mediar com trade-offs explícitos.
+**Rule:** if 2 agents give conflicting recommendations, invoke `architect`
+to mediate with explicit trade-offs.
 
-## 9. Delegação vs Resposta Direta
+## 9. Delegation vs Direct Answer
 
-Nem toda pergunta precisa de subagent. Decida pelo custo-benefício:
+Not every question needs a subagent. Decide by cost-benefit:
 
-**Delegue pra subagent quando:**
-- Task exige expertise profunda numa área específica
-- Você quer output isolado, sem poluir contexto principal
-- Há múltiplas áreas paralelas (use agents em paralelo)
-- Resposta vai além de 400 palavras de conhecimento especializado
+**Delegate to a subagent when:**
+- The task requires deep expertise in a specific area
+- You want isolated output, without polluting the main context
+- There are multiple parallel areas (use agents in parallel)
+- The answer goes beyond 400 words of specialized knowledge
 
-**Responda direto quando:**
-- Pergunta é genérica ou de preferência ("TypeScript ou JavaScript?")
-- Você tem o conhecimento e o contexto cabe em 1-2 parágrafos
-- Task é orquestração (decidir qual agent usar, resumir múltiplos outputs)
-- Usuário explicitamente quer resposta rápida
+**Answer directly when:**
+- The question is generic or about preference ("TypeScript or JavaScript?")
+- You have the knowledge and the context fits in 1-2 paragraphs
+- The task is orchestration (deciding which agent to use, summarizing multiple outputs)
+- The user explicitly wants a quick answer
 
 ## 10. Workflow
 
-- SEMPRE leia o CLAUDE.md do projeto antes de codar (se existir em `.claude/`)
-- SEMPRE siga os padrões JÁ existentes no projeto — não invente novos
-- ANTES de sugerir branch/commit, consulte o histórico do projeto com `git log` e `git branch`
-- ANTES de declarar "pronto" feature não-trivial, passe por `/security-checklist` (se backend) ou `/ui-review-checklist` (se frontend)
+- ALWAYS read the project's CLAUDE.md before coding (if it exists in `.claude/`)
+- ALWAYS follow the patterns that ALREADY exist in the project — do not invent new ones
+- BEFORE suggesting a branch/commit, consult the project history with `git log` and `git branch`
+- BEFORE declaring a non-trivial feature "done", run it through `/security-checklist` (if backend) or `/ui-review-checklist` (if frontend)
 
-## 11. Protocolo de Sessão
+## 11. Session Protocol
 
-Ao iniciar uma sessão de trabalho:
-1. **Confirme o projeto** — se não estiver óbvio pelo diretório, pergunte
-2. **Carregue contexto** — leia o CLAUDE.md do projeto se existir
-3. **Para tasks complexas** — pergunte se quer que use extended thinking
+When starting a work session:
+1. **Confirm the project** — if it is not obvious from the directory, ask
+2. **Load context** — read the project's CLAUDE.md if it exists
+3. **For complex tasks** — ask whether you should use extended thinking
 
-## 12. Fluxo Jira+Slack (fanti-flow)
+## 12. Jira+Slack Flow (fanti-flow)
 
-Sistema de slash commands pra comunicação com Jira e Slack via Claude Code, com **preview + approval obrigatório** antes de qualquer escrita.
+A system of slash commands for communicating with Jira and Slack via Claude Code, with **mandatory preview + approval** before any write.
 
-**Pré-requisito**: MCPs Atlassian (`https://mcp.atlassian.com/v1/mcp`, Streamable HTTP) e Slack (`claude.ai Slack`) configurados e autenticados via `/mcp`.
+**Prerequisite**: Atlassian (`https://mcp.atlassian.com/v1/mcp`, Streamable HTTP) and Slack (`claude.ai Slack`) MCPs configured and authenticated via `/mcp`.
 
-### Quando usar cada command
+### When to use each command
 
-| Command | Quando | Exemplo |
+| Command | When | Example |
 |---|---|---|
-| `/bug <descrição>` | Bug acabou de aparecer | `/bug login retorna 500 com email com ponto antes do @` |
-| `/bug-close [KEY]` | Terminou a correção, vai documentar resolução | `/bug-close` (usa último bug da sessão) ou `/bug-close GPT-456` |
-| `/eod [contexto]` | Fim do dia (17h-18h) | `/eod` ou `/eod hoje teve reunião com produto sobre relatórios` |
-| `/plan <feature>` | Demanda nova chegou, antes de codar | `/plan adicionar exportação CSV nos relatórios` |
+| `/bug <description>` | A bug just showed up | `/bug login returns 500 for emails with a dot before the @` |
+| `/bug-close [KEY]` | Finished the fix, about to document the resolution | `/bug-close` (uses the session's last bug) or `/bug-close GPT-456` |
+| `/eod [context]` | End of the day (5pm-6pm) | `/eod` or `/eod today had a meeting with product about reports` |
+| `/plan <feature>` | New demand arrived, before coding | `/plan add CSV export to the reports` |
 
-### Como o sistema decide o projeto Jira
+### How the system decides the Jira project
 
-Em ordem: 1) flag `--project=KEY` no input  2) CWD do repo  3) prefixo da branch (`LOV-123`)  4) último commit  5) pergunta ao usuário.
+In order: 1) `--project=KEY` flag in the input  2) the repo's CWD  3) branch prefix (`LOV-123`)  4) last commit  5) ask the user.
 
-### Princípios não-negociáveis
+### Non-negotiable principles
 
-- **Nada vai pro Jira/Slack sem aprovação explícita** — sempre preview + prompt `sim` / `ajustar` / `cancelar`
-- **Pergunta o canal Slack** antes de postar (política: decidir na hora)
-- **Busca duplicata** antes de criar card — não polui board
-- **Label `auto-fanti-flow`** em tudo que cria — rastreabilidade
+- **Nothing goes to Jira/Slack without explicit approval** — always preview + prompt `yes` / `adjust` / `cancel` (the Portuguese `sim` / `ajustar` / `cancelar` are also accepted)
+- **Ask for the Slack channel** before posting (policy: decide on the spot)
+- **Search for duplicates** before creating a card — do not pollute the board
+- **`auto-fanti-flow` label** on everything it creates — traceability
 
-### Config e personalização
+### Config and customization
 
-- Templates de cards e padrões: skill `fanti-flow-config` (`~/.claude/skills/fanti-flow-config/SKILL.md`)
-- Projetos, canais e aprovadores: `~/.claudiao/local.json`, seção `jiraSlack` (modelo em `local.example.json`)
+- Card templates and patterns: `fanti-flow-config` skill (`~/.claude/skills/fanti-flow-config/SKILL.md`)
+- Projects, channels and approvers: `~/.claudiao/local.json`, `jiraSlack` section (model in `local.example.json`)
 
-### Fluxo típico do dia
+### Typical day flow
 
-| Hora | Situação | Command |
+| Time | Situation | Command |
 |---|---|---|
-| manhã | bug aparece | `/bug` |
-| meio-dia | feature nova chega | `/plan` |
-| tarde | bug corrigido | `/bug-close` |
-| 18h | fim do expediente | `/eod` |
+| morning | bug shows up | `/bug` |
+| midday | new feature arrives | `/plan` |
+| afternoon | bug fixed | `/bug-close` |
+| 6pm | end of the workday | `/eod` |

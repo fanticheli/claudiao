@@ -1,119 +1,119 @@
 ---
-description: Quebra uma feature em épico + stories no Jira com AC, prazos e dependências.
-argument-hint: <descrição da feature ou caminho de doc/PRD>
+description: Breaks a feature down into an epic + stories in Jira with AC, deadlines and dependencies.
+argument-hint: <feature description or path to a doc/PRD>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-Você vai planejar uma feature: criar um épico no Jira e quebrar em stories bem detalhadas. Fluxo **fanti-flow**.
+You are going to plan a feature: create an epic in Jira and break it down into well-detailed stories. **fanti-flow** flow.
 
-**Input do usuário**: $ARGUMENTS
+**User input**: $ARGUMENTS
 
-## Passos
+## Steps
 
-1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
-2. **Coletar contexto da feature**:
-   - Se $ARGUMENTS é um caminho de arquivo, leia o conteúdo.
-   - Senão, use $ARGUMENTS como descrição inicial.
-   - Pergunte via AskUserQuestion (4 perguntas curtas):
-     - **Objetivo de negócio**: qual problema/oportunidade resolve?
-     - **Quem usa**: persona ou stakeholder
-     - **Prazo desejado**: deadline ou sprint alvo (data absoluta)
-     - **Restrições conhecidas**: tech, regulatório, dependências externas
+2. **Collect the feature context**:
+   - If $ARGUMENTS is a file path, read its contents.
+   - Otherwise, use $ARGUMENTS as the initial description.
+   - Ask via AskUserQuestion (4 short questions):
+     - **Business goal**: what problem/opportunity does it address?
+     - **Who uses it**: persona or stakeholder
+     - **Desired deadline**: deadline or target sprint (absolute date)
+     - **Known constraints**: tech, regulatory, external dependencies
 
-3. **Identificar projeto Jira** (skill define a ordem). Pra feature, geralmente é o projeto onde o épico vai morar — confirme com o usuário.
+3. **Identify the Jira project** (the skill defines the order). For a feature, it is usually the project where the epic will live — confirm with the user.
 
-4. **Fazer a quebra técnica** você mesmo, lendo o código do repo com Read/Grep antes de estimar:
-   - Para cada task: título, contexto, solução proposta, AC verificáveis, dependências e estimativa.
-   - Siga as heurísticas de quebra no fim deste comando.
+4. **Do the technical breakdown** yourself, reading the repo's code with Read/Grep before estimating:
+   - For each task: title, context, proposed solution, verifiable AC, dependencies and estimate.
+   - Follow the breakdown heuristics at the end of this command.
 
-5. **Revisar com o usuário** — apresente a quebra proposta em árvore:
+5. **Review with the user** — present the proposed breakdown as a tree:
    ```
-   ÉPICO: <título>
-   ├── Story 1: <título> [<estim>] (deps: -)
-   ├── Story 2: <título> [<estim>] (deps: Story 1)
-   ├── Story 3: <título> [<estim>] (deps: Story 1)
-   └── Story 4: <título> [<estim>] (deps: Story 2, 3)
+   EPIC: <title>
+   ├── Story 1: <title> [<estimate>] (deps: -)
+   ├── Story 2: <title> [<estimate>] (deps: Story 1)
+   ├── Story 3: <title> [<estimate>] (deps: Story 1)
+   └── Story 4: <title> [<estimate>] (deps: Story 2, 3)
    ```
-   Pergunte: "Essa quebra faz sentido? (sim / ajustar / refazer)"
-   Aceite edições antes de prosseguir.
+   Ask: "Does this breakdown make sense? (yes (or sim) / adjust (ajustar) / redo (refazer))"
+   Accept edits before moving on.
 
-6. **Montar payloads**:
+6. **Build the payloads** (written in the language the user writes in, unless the skill defines another):
 
-   **Épico** (template "Plan / Épico" da skill):
+   **Epic** ("Plan / Epic" template from the skill):
    ```
-   ## Objetivo
-   ## Escopo
-   - Incluído / Fora de escopo
-   ## Métricas de sucesso
-   ## Premissas e riscos
-   ```
-
-   **Cada story** (template "Plan / Story" da skill):
-   ```
-   ## Contexto
-   ## Solução proposta
-   ## Critérios de aceite
-   ## Notas técnicas
-   ## Dependências
-   ## Estimativa
+   ## Goal
+   ## Scope
+   - Included / Out of scope
+   ## Success metrics
+   ## Assumptions and risks
    ```
 
-   Todas com label `auto-fanti-flow`.
-
-7. **Preview hierárquico completo**:
+   **Each story** ("Plan / Story" template from the skill):
    ```
-   ━━━ PLANO DE IMPLEMENTAÇÃO ━━━
+   ## Context
+   ## Proposed solution
+   ## Acceptance criteria
+   ## Technical notes
+   ## Dependencies
+   ## Estimate
+   ```
 
-   ÉPICO: <título>
+   All with the `auto-fanti-flow` label.
+
+7. **Full hierarchical preview**:
+   ```
+   ━━━ IMPLEMENTATION PLAN ━━━
+
+   EPIC: <title>
    ---
-   <descrição renderizada>
+   <rendered description>
 
-   STORY 1: <título>
+   STORY 1: <title>
    ---
-   <descrição renderizada>
+   <rendered description>
 
-   STORY 2: <título>
+   STORY 2: <title>
    ...
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━
    ```
-   Pergunte: "Criar tudo no Jira? (sim / ajustar story X / cancelar)"
+   Ask: "Create everything in Jira? (yes (or sim) / adjust story X (ajustar) / cancel (cancelar))"
 
-8. **Se aprovado**:
-   - Crie o épico primeiro (`createJiraIssue` issuetype=Epic). Guarde a key.
-   - Crie cada story (`createJiraIssue` issuetype=Story) com `customfield_<epicLink>` apontando pro épico.
-     - Descubra o customfield correto via `getJiraIssueFields` se ainda não souber.
-   - Reporte cada KEY criada.
+8. **If approved**:
+   - Create the epic first (`createJiraIssue` issuetype=Epic). Keep the key.
+   - Create each story (`createJiraIssue` issuetype=Story) with `customfield_<epicLink>` pointing to the epic.
+     - Find the correct customfield via `getJiraIssueFields` if you do not know it yet.
+   - Report each KEY created.
 
-9. **Comunicação Slack**:
-   - Pergunte se posta. Se sim, pergunte canal.
-   - Mensagem (preview + approval):
+9. **Slack communication**:
+   - Ask whether to post. If yes, ask for the channel.
+   - Message (preview + approval):
      ```
-     :rocket: *Iniciando feature: <título do épico>*
+     :rocket: *Starting feature: <epic title>*
 
-     Objetivo: <1 frase>
-     Prazo: <data>
+     Goal: <1 sentence>
+     Deadline: <date>
 
-     Cards criados:
-     • <EPIC-KEY> <título> (épico)
-     • <STORY-KEY-1> <título>
+     Cards created:
+     • <EPIC-KEY> <title> (epic)
+     • <STORY-KEY-1> <title>
      ...
 
-     Vou começar por <primeira story>. Dúvidas / ajustes aqui na thread.
+     I'll start with <first story>. Questions / adjustments here in the thread.
      ```
 
-10. **Persistir** em memória: a feature, o épico criado, prazo. Útil pro `/eod` referenciar.
+10. **Persist** to memory: the feature, the epic created, the deadline. Useful for `/eod` to reference.
 
-## Heurísticas de quebra
+## Breakdown heuristics
 
-- Stories devem caber em 1-3 dias cada (se maior, quebrar)
-- Sempre incluir uma story de "testes / observabilidade" se a feature for backend
-- Sempre incluir AC verificáveis (não "funcionar bem")
-- Marcar dependências explícitas — não deixar implícito
+- Stories should fit in 1-3 days each (if larger, break them down)
+- Always include a "tests / observability" story if the feature is backend
+- Always include verifiable AC (not "works well")
+- Mark dependencies explicitly — do not leave them implicit
 
-## Não faça
+## Do not
 
-- ❌ Criar 10 stories sem revisar individualmente com o usuário
-- ❌ Estimar sem ler o código existente (use Read/Grep no repo)
-- ❌ Inventar epic link customfield — descubra via MCP
-- ❌ Postar no Slack antes de criar os cards (sem cards = nada pra referenciar)
+- ❌ Create 10 stories without reviewing each one with the user
+- ❌ Estimate without reading the existing code (use Read/Grep on the repo)
+- ❌ Invent the epic link customfield — discover it via MCP
+- ❌ Post to Slack before creating the cards (no cards = nothing to reference)

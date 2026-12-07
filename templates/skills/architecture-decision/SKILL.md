@@ -1,102 +1,102 @@
 ---
 name: architecture-decision
-description: Template de ADR (Architecture Decision Record) para documentar decisões técnicas com contexto, opções e trade-offs. Use quando tomar decisão de arquitetura.
+description: ADR (Architecture Decision Record) template for documenting technical decisions with context, options and trade-offs. Use when making an architecture decision.
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 
 # Architecture Decision Record (ADR)
 
-Template para documentar decisões de arquitetura de forma estruturada e consultável.
+Template for documenting architecture decisions in a structured, searchable way.
 
-## Quando ativar
+## When to activate
 
-Ative quando o usuário estiver:
-- Tomando uma decisão técnica relevante (banco, framework, pattern)
-- Documentando o porquê de uma escolha
-- Precisando de template ADR
-- Avaliando trade-offs entre opções
+Activate when the user is:
+- Making a relevant technical decision (database, framework, pattern)
+- Documenting the reasoning behind a choice
+- Needing an ADR template
+- Evaluating trade-offs between options
 
-## Template: ADR Completo
+## Template: Full ADR
 
 ```markdown
-# ADR-[NNN]: [Título da decisão]
+# ADR-[NNN]: [Decision title]
 
 **Status:** [Proposed | Accepted | Deprecated | Superseded by ADR-XXX]
-**Data:** YYYY-MM-DD
-**Decisores:** [nomes]
+**Date:** YYYY-MM-DD
+**Decision makers:** [names]
 
-## Contexto
+## Context
 
-[Qual problema estamos resolvendo? Quais são as restrições?]
+[What problem are we solving? What are the constraints?]
 
-## Decisão
+## Decision
 
-[O que decidimos fazer]
+[What we decided to do]
 
-## Opções avaliadas
+## Options considered
 
-### Opção A: [Nome]
-**Prós:**
+### Option A: [Name]
+**Pros:**
 -
 
-**Contras:**
+**Cons:**
 -
 
-**Custo estimado:** [tempo/dinheiro]
+**Estimated cost:** [time/money]
 
-### Opção B: [Nome]
-**Prós:**
+### Option B: [Name]
+**Pros:**
 -
 
-**Contras:**
+**Cons:**
 -
 
-**Custo estimado:** [tempo/dinheiro]
+**Estimated cost:** [time/money]
 
-## Justificativa
+## Rationale
 
-[Por que escolhemos a Opção X sobre as demais]
+[Why we chose Option X over the others]
 
-## Consequências
+## Consequences
 
-**Positivas:**
+**Positive:**
 -
 
-**Negativas:**
+**Negative:**
 -
 
-**Riscos:**
-- [Risco] → [Mitigação]
+**Risks:**
+- [Risk] → [Mitigation]
 
-## Referências
+## References
 
-- [Links para docs, benchmarks, artigos]
+- [Links to docs, benchmarks, articles]
 ```
 
-## Template: ADR Rápido (lightweight)
+## Template: Quick ADR (lightweight)
 
 ```markdown
-# ADR: [Título]
+# ADR: [Title]
 
-**Data:** YYYY-MM-DD | **Status:** Accepted
+**Date:** YYYY-MM-DD | **Status:** Accepted
 
-**Contexto:** [1-2 frases do problema]
+**Context:** [1-2 sentences describing the problem]
 
-**Decisão:** [O que decidimos]
+**Decision:** [What we decided]
 
-**Alternativas descartadas:**
-- [Opção B] — [motivo]
-- [Opção C] — [motivo]
+**Discarded alternatives:**
+- [Option B] — [reason]
+- [Option C] — [reason]
 
-**Consequências:** [O que muda a partir de agora]
+**Consequences:** [What changes from now on]
 ```
 
-## Quando criar um ADR
+## When to create an ADR
 
-- Escolha de banco de dados, ORM, framework
-- Mudança de pattern (monolito → micro, REST → GraphQL)
-- Decisão de infra (cloud provider, containerização)
-- Mudança de estratégia de testes
-- Adoção ou remoção de dependência crítica
-- Qualquer decisão que alguém vai perguntar "por quê?" em 6 meses
+- Choosing a database, ORM or framework
+- Changing a pattern (monolith → microservices, REST → GraphQL)
+- Infrastructure decisions (cloud provider, containerization)
+- Changing the testing strategy
+- Adopting or removing a critical dependency
+- Any decision someone will ask "why?" about in 6 months

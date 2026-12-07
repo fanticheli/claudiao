@@ -1,104 +1,104 @@
 ---
-description: Resumo de fim de dia — atualiza cards Jira mexidos hoje e posta status consolidado no Slack.
-argument-hint: <opcional, contexto extra do dia>
+description: End-of-day summary — updates the Jira cards worked on today and posts a consolidated status to Slack.
+argument-hint: <optional, extra context for the day>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-Você vai fechar o dia do usuário: atualizar cards Jira e postar status no Slack. Fluxo **fanti-flow**.
+You are going to wrap up the user's day: update Jira cards and post a status to Slack. **fanti-flow** flow.
 
-**Input do usuário (contexto extra)**: $ARGUMENTS
+**User input (extra context)**: $ARGUMENTS
 
-## Passos
+## Steps
 
-1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
-2. **Descobrir atividade de hoje** — pra cada repo listado no mapa "Repo local → Project key" da skill, rode em paralelo:
+2. **Discover today's activity** — for each repo listed in the skill's "Local repo → Project key" map, run in parallel:
    ```bash
    cd <repo> && git log --author="$(git config user.email)" \
      --since="midnight" --pretty="%h%x09%s%x09%D" 2>/dev/null
    ```
-   Se o repo não existir ou não tiver commits do dia, ignore silenciosamente.
+   If the repo does not exist or has no commits for the day, ignore it silently.
 
-   Se a skill não tem nenhum repo mapeado, perguntar ao usuário quais repos checar (ou usar CWD se for um repo git).
+   If the skill has no repo mapped, ask the user which repos to check (or use the CWD if it is a git repo).
 
-3. **Extrair issue keys** dos commits (regex `[A-Z]+-\d+` no subject e branch).
+3. **Extract issue keys** from the commits (regex `[A-Z]+-\d+` in the subject and branch).
 
-4. **Para cada issue key encontrada**: leia o card via `mcp__atlassian__getJiraIssue` pra ter título, status, assignee.
+4. **For each issue key found**: read the card via `mcp__atlassian__getJiraIssue` to get the title, status and assignee.
 
-5. **Perguntar o que mais entrou**:
-   - "Fora desses cards, fez mais alguma coisa hoje? (reuniões, decisões, blockers, spikes sem commit)"
-   - "Algum dos cards listados deve ir pra outro status? (ex: In Review, Done)"
-   - "Há algum blocker pra reportar?"
+5. **Ask what else belongs**:
+   - "Besides these cards, did you do anything else today? (meetings, decisions, blockers, spikes without commits)"
+   - "Should any of the listed cards move to another status? (e.g. In Review, Done)"
+   - "Are there any blockers to report?"
 
-6. **Montar updates**:
+6. **Build the updates**:
 
-   **Comentário por card** (formato da skill, idioma definido lá):
+   **Comment per card** (skill format, in the language the user writes in unless the skill defines another):
    ```
-   **Progresso (<data>)**
-   <1-2 frases do que avançou hoje neste card>
+   **Progress (<date>)**
+   <1-2 sentences on what moved forward today on this card>
 
    - Commits: <hashes>
-   - Próximo passo: <...>
-   - Blockers: <nenhum | descrição>
+   - Next step: <...>
+   - Blockers: <none | description>
    ```
 
-   **Mensagem Slack consolidada** (uma só, idioma da skill):
+   **Consolidated Slack message** (a single one, same language rule):
    ```
-   :wave: *EOD <data>*
+   :wave: *EOD <date>*
 
-   *Em andamento*
-   • <KEY> <título> — <linha>
+   *In progress*
+   • <KEY> <title> — <line>
    ...
 
-   *Concluído hoje*
-   • <KEY> <título>
+   *Done today*
+   • <KEY> <title>
 
    *Blockers*
-   • <nenhum | descrição>
+   • <none | description>
    ```
 
-7. **Preview completo**:
+7. **Full preview**:
    ```
-   ━━━ EOD <data> ━━━
+   ━━━ EOD <date> ━━━
 
-   COMENTÁRIOS NO JIRA (<N> cards):
-   --- <KEY-1>: <título>
-   <comentário>
+   JIRA COMMENTS (<N> cards):
+   --- <KEY-1>: <title>
+   <comment>
 
-   --- <KEY-2>: <título>
-   <comentário>
+   --- <KEY-2>: <title>
+   <comment>
    ...
 
-   TRANSITIONS (se houver):
-   <KEY-X>: <de> → <para>
+   TRANSITIONS (if any):
+   <KEY-X>: <from> → <to>
 
-   MENSAGEM SLACK:
+   SLACK MESSAGE:
    <render>
    ━━━━━━━━━━━━━━━━━━
    ```
 
-   Pergunte: "Pode aplicar tudo? (sim / ajustar item X / cancelar)"
+   Ask: "Apply everything? (yes (or sim) / adjust item X (ajustar) / cancel (cancelar))"
 
-   Se o usuário pedir ajuste, refazer apenas a parte ajustada e re-perguntar.
+   If the user asks for an adjustment, redo only the adjusted part and ask again.
 
-8. **Se aprovado**:
-   - Para cada card: `addCommentToJiraIssue` (e `transitionJiraIssue` se houver mudança de status)
-   - Pergunte qual canal Slack (a menos que a skill defina canal default)
-   - `slack_send_message` com a consolidada
-   - Reporte sucessos um a um
+8. **If approved**:
+   - For each card: `addCommentToJiraIssue` (and `transitionJiraIssue` if the status changes)
+   - Ask which Slack channel (unless the skill defines a default channel)
+   - `slack_send_message` with the consolidated message
+   - Report the successes one by one
 
-9. **Persistir aprendizado**: se descobriu um canal Slack usado hoje, salve em memória pra sugerir como primeira opção no próximo EOD.
+9. **Persist what you learned**: if you found a Slack channel used today, save it to memory to suggest as the first option in the next EOD.
 
 ## Edge cases
 
-- **Sem commits hoje**: pergunte se houve trabalho não-código (PRs revisados, reuniões, planejamento). Se sim, postar só no Slack sem mexer no Jira.
-- **Commit sem issue key**: liste e pergunte a qual card associar (ou se cria um novo, ou se ignora).
-- **Card com assignee diferente**: alerte antes de comentar — pode ser que tenha pareado e o assignee não é o usuário.
-- **Status atual já é Done**: não comente "progresso" — comente nota final só se for relevante.
+- **No commits today**: ask whether there was non-code work (PRs reviewed, meetings, planning). If so, post only to Slack without touching Jira.
+- **Commit without an issue key**: list it and ask which card to associate it with (or whether to create a new one, or ignore it).
+- **Card with a different assignee**: warn before commenting — they may have paired and the assignee is not the user.
+- **Current status is already Done**: do not comment "progress" — add a final note only if it is relevant.
 
-## Não faça
+## Do not
 
-- ❌ Postar no Slack sem preview
-- ❌ Assumir canal Slack — sempre perguntar (a menos que skill defina default)
-- ❌ Comentar em card de outra pessoa sem alertar
-- ❌ Esquecer fuso (use data local — o `currentDate` da memória é a fonte)
+- ❌ Post to Slack without a preview
+- ❌ Assume the Slack channel — always ask (unless the skill defines a default)
+- ❌ Comment on someone else's card without warning
+- ❌ Forget the time zone (use the local date — the memory's `currentDate` is the source)

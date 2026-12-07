@@ -1,21 +1,21 @@
 ---
 name: task
-description: Abre uma tarefa de código com escopo, arquivos, padrão a seguir e critério de pronto antes de qualquer edição.
-argument-hint: "<objetivo>"
+description: Opens a coding task with scope, files, pattern to follow and definition of done before any edit.
+argument-hint: "<objective>"
 disable-model-invocation: true
 ---
 
-Tarefa: $ARGUMENTS
+Task: $ARGUMENTS
 
-Antes de editar qualquer arquivo, responda em até 5 linhas:
-1. Objetivo em uma frase.
-2. Arquivos que pretende tocar (caminhos reais, confirmados com busca).
-3. Padrão existente que vai copiar (arquivo de referência).
-4. Critério de pronto: quais comandos de teste, typecheck e lint vão passar, e qual evidência você vai mostrar.
-5. O que fica FORA do escopo.
+Before editing any file, answer in up to 5 lines:
+1. Objective in one sentence.
+2. Files you intend to touch (real paths, confirmed with a search).
+3. Existing pattern you will copy (reference file).
+4. Definition of done: which test, typecheck and lint commands will pass, and what evidence you will show.
+5. What is OUT of scope.
 
-Se faltar alguma dessas informações e ela não puder ser descoberta no código, faça uma única pergunta.
+If any of this information is missing and cannot be discovered in the code, ask a single question.
 
-Se a tarefa tocar mais de 3 arquivos, proponha o plano e espere meu ok antes de editar.
+If the task touches more than 3 files, propose the plan and wait for my ok before editing.
 
-Não faça commit, merge, deploy nem escrita em ambiente remoto sem eu pedir.
+Do not commit, merge, deploy or write to a remote environment unless I ask.

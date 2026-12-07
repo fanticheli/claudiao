@@ -1,126 +1,126 @@
 ---
 name: pm-templates
-description: Templates para gestão de projetos — user stories, ADRs, sprint planning, retrospectivas e roadmaps. Use quando precisar criar artifacts de PM.
+description: Project management templates — user stories, ADRs, sprint planning, retrospectives and roadmaps. Use when you need to create PM artifacts.
 allowed-tools: Read, Write, Edit, AskUserQuestion
 model: sonnet
 ---
 
 # Project Management Templates
 
-Templates de gestão de projetos. Cobrem ciclo completo: refinement → planning
-→ execution → retro → roadmap. Todos em pt-BR, prontos pra colar em
+Project management templates. They cover the full cycle: refinement → planning
+→ execution → retro → roadmap. All ready to paste into
 Jira/Notion/Linear/GitHub.
 
-## Quando ativar
+## When to activate
 
-- Escrevendo user stories ou critérios de aceitação
-- Definindo Definition of Ready / Definition of Done
-- Documentando decisões arquiteturais (ADR)
-- Planejando sprint, quarter ou roadmap
-- Facilitando retrospectiva
-- Quebrando épico em stories
+- Writing user stories or acceptance criteria
+- Defining Definition of Ready / Definition of Done
+- Documenting architecture decisions (ADR)
+- Planning a sprint, quarter or roadmap
+- Facilitating a retrospective
+- Breaking an epic into stories
 
 ---
 
 ## User Story
 
 ```markdown
-## [ID] — [Título curto e específico]
+## [ID] — [Short, specific title]
 
-**Como** [persona específica — não "usuário"],
-**Eu quero** [ação concreta],
-**Para que** [benefício mensurável].
+**As** [specific persona — not "user"],
+**I want** [concrete action],
+**So that** [measurable benefit].
 
-### Contexto
-[Por que agora? Link para feedback, dado, discovery que motivou.]
+### Context
+[Why now? Link to the feedback, data or discovery that motivated it.]
 
-### Critérios de Aceitação (Given-When-Then)
-- [ ] **Dado** [contexto inicial], **quando** [ação do usuário], **então** [resultado observável]
-- [ ] **Dado** [contexto], **quando** [ação], **então** [resultado]
-- [ ] **Dado** [caso de erro], **quando** [ação], **então** [comportamento esperado]
+### Acceptance Criteria (Given-When-Then)
+- [ ] **Given** [initial context], **when** [user action], **then** [observable result]
+- [ ] **Given** [context], **when** [action], **then** [result]
+- [ ] **Given** [error case], **when** [action], **then** [expected behavior]
 
-### Fora de Escopo
-<!-- O que você sabe que vai ser perguntado e a resposta é "não" -->
-- [item que NÃO vai entrar nesta story]
-- [funcionalidade futura mapeada em outra story]
+### Out of Scope
+<!-- What you know you will be asked about and the answer is "no" -->
+- [item that will NOT be part of this story]
+- [future functionality mapped in another story]
 
-### Notas Técnicas
-- Módulos afetados: [lista]
-- Dependências: [outras stories, times, integrações]
-- Riscos: [o que pode dar errado]
+### Technical Notes
+- Affected modules: [list]
+- Dependencies: [other stories, teams, integrations]
+- Risks: [what can go wrong]
 
 ### Definition of Done
-- [ ] Critérios de aceitação atendidos
-- [ ] Testes unitários + integração
-- [ ] Code review aprovado
-- [ ] Documentação atualizada (se API pública mudou)
-- [ ] Deploy em staging validado
-- [ ] Monitoramento/alerta configurado (se fluxo crítico)
-- [ ] Feature flag (se rollout gradual)
+- [ ] Acceptance criteria met
+- [ ] Unit + integration tests
+- [ ] Code review approved
+- [ ] Documentation updated (if public API changed)
+- [ ] Staging deploy validated
+- [ ] Monitoring/alert configured (if critical flow)
+- [ ] Feature flag (if gradual rollout)
 
-### Estimativa
-- Story Points: [X]  (baseado em velocity histórica, não em horas)
+### Estimate
+- Story Points: [X]  (based on historical velocity, not hours)
 - T-Shirt: [S / M / L / XL]
-- Confidence: [alta / média / baixa] — se baixa, faz spike primeiro
+- Confidence: [high / medium / low] — if low, do a spike first
 ```
 
 ---
 
-## Definition of Ready (DoR) — quando uma story entra no sprint
+## Definition of Ready (DoR) — when a story enters the sprint
 
-Antes de aceitar uma story no sprint, validar:
+Before accepting a story into the sprint, validate:
 
 ```markdown
 ## DoR Checklist
 
-- [ ] Problema claro, não apenas solução
-- [ ] Persona específica identificada
-- [ ] Critérios de aceitação escritos em Given-When-Then
-- [ ] Fora de escopo explicitado
-- [ ] Mockup/wireframe se tem UI
-- [ ] Dependências identificadas (outros times, integrações)
-- [ ] Estimada pelo time (planning poker ou consenso)
-- [ ] Sem bloqueios pendentes
-- [ ] Cabe num sprint (se não, quebrar)
+- [ ] Clear problem, not just a solution
+- [ ] Specific persona identified
+- [ ] Acceptance criteria written in Given-When-Then
+- [ ] Out of scope made explicit
+- [ ] Mockup/wireframe if there is UI
+- [ ] Dependencies identified (other teams, integrations)
+- [ ] Estimated by the team (planning poker or consensus)
+- [ ] No pending blockers
+- [ ] Fits in a sprint (if not, split it)
 ```
 
 ---
 
-## Definition of Done (DoD) — quando uma story pode ser fechada
+## Definition of Done (DoD) — when a story can be closed
 
 ```markdown
 ## DoD — [Story]
 
-### Implementação
-- [ ] Código na branch `main` (ou trunk)
-- [ ] Sem TODOs/FIXMEs sem issue vinculada
-- [ ] TypeScript strict sem `any`
+### Implementation
+- [ ] Code on the `main` branch (or trunk)
+- [ ] No TODOs/FIXMEs without a linked issue
+- [ ] TypeScript strict without `any`
 
-### Testes
-- [ ] Unit tests cobrindo happy path + edge cases
-- [ ] Integration test se fluxo cruza módulos
-- [ ] E2E se user-facing crítico
-- [ ] Cobertura mantida ou aumentada
+### Tests
+- [ ] Unit tests covering happy path + edge cases
+- [ ] Integration test if the flow crosses modules
+- [ ] E2E if critical and user-facing
+- [ ] Coverage maintained or increased
 
-### Qualidade
-- [ ] Code review aprovado por ≥1 revisor
-- [ ] Lint + typecheck + build passam no CI
-- [ ] Performance medida (se hot path)
+### Quality
+- [ ] Code review approved by ≥1 reviewer
+- [ ] Lint + typecheck + build pass in CI
+- [ ] Performance measured (if hot path)
 
 ### Deploy
-- [ ] Merged e deployado em staging
-- [ ] Smoke test manual em staging
-- [ ] Feature flag configurada (se rollout gradual)
+- [ ] Merged and deployed to staging
+- [ ] Manual smoke test in staging
+- [ ] Feature flag configured (if gradual rollout)
 
-### Observabilidade
-- [ ] Logs estruturados
-- [ ] Métrica de negócio instrumentada (se fluxo crítico)
-- [ ] Alerta configurado
+### Observability
+- [ ] Structured logs
+- [ ] Business metric instrumented (if critical flow)
+- [ ] Alert configured
 
-### Documentação
-- [ ] README/docs atualizados
-- [ ] Changelog com entrada
-- [ ] Stakeholders notificados (se user-facing)
+### Documentation
+- [ ] README/docs updated
+- [ ] Changelog entry
+- [ ] Stakeholders notified (if user-facing)
 ```
 
 ---
@@ -128,56 +128,56 @@ Antes de aceitar uma story no sprint, validar:
 ## ADR (Architecture Decision Record)
 
 ```markdown
-# ADR-NNN: [Título da Decisão]
+# ADR-NNN: [Decision Title]
 
 **Status:** Proposed | Accepted | Deprecated | Superseded by ADR-YYY
-**Data:** YYYY-MM-DD
-**Decisores:** [nomes]
+**Date:** YYYY-MM-DD
+**Decision makers:** [names]
 
-## Contexto
-[Qual problema estamos resolvendo? Quais constraints (time, budget, tech,
-regulatório) existem? Por que agora?]
+## Context
+[What problem are we solving? What constraints (time, budget, tech,
+regulatory) exist? Why now?]
 
-## Decisão
-[O que decidimos fazer em 1-2 frases claras.]
+## Decision
+[What we decided to do, in 1-2 clear sentences.]
 
-## Alternativas Consideradas
+## Alternatives Considered
 
-### Opção A: [nome] ✅ (escolhida)
-- Prós: ...
-- Contras: ...
-- Custo estimado: [tempo / $ / complexidade]
+### Option A: [name] ✅ (chosen)
+- Pros: ...
+- Cons: ...
+- Estimated cost: [time / $ / complexity]
 
-### Opção B: [nome]
-- Prós: ...
-- Contras: ...
-- Motivo da rejeição: ...
+### Option B: [name]
+- Pros: ...
+- Cons: ...
+- Reason for rejection: ...
 
-### Opção C: [nome]
-- Prós: ...
-- Contras: ...
-- Motivo da rejeição: ...
+### Option C: [name]
+- Pros: ...
+- Cons: ...
+- Reason for rejection: ...
 
-## Consequências
+## Consequences
 
-### Positivas
-- [benefício concreto]
+### Positive
+- [concrete benefit]
 
-### Negativas
-- [trade-off aceito]
+### Negative
+- [accepted trade-off]
 
-### Riscos e Mitigações
-| Risco | Probabilidade | Impacto | Mitigação |
+### Risks and Mitigations
+| Risk | Probability | Impact | Mitigation |
 |-------|--------------|---------|-----------|
 |       |              |         |           |
 
-## Gatilhos para Revisitar
-- Se [volume > X], avaliar Opção B
-- Se [time crescer pra N devs], reconsiderar
-- Em [data], revisar decisão
+## Triggers to Revisit
+- If [volume > X], evaluate Option B
+- If [team grows to N devs], reconsider
+- On [date], review the decision
 
-## Referências
-- [Link para benchmark, artigo, issue, discussion]
+## References
+- [Link to benchmark, article, issue, discussion]
 ```
 
 ---
@@ -185,151 +185,151 @@ regulatório) existem? Por que agora?]
 ## Sprint Planning
 
 ```markdown
-## Sprint [N] — [YYYY-MM-DD] a [YYYY-MM-DD]
+## Sprint [N] — [YYYY-MM-DD] to [YYYY-MM-DD]
 
 ### Sprint Goal
-<!-- UMA frase que orienta decisões durante o sprint -->
+<!-- ONE sentence that guides decisions during the sprint -->
 
-### Capacidade
-- Devs: [N] pessoas
-- Dias úteis: [N] (descontando feriados, férias)
-- Velocity média (últimos 3 sprints): [X] SP
-- Capacidade estimada: [X] SP (80% da velocity pra deixar buffer)
+### Capacity
+- Devs: [N] people
+- Working days: [N] (excluding holidays, vacations)
+- Average velocity (last 3 sprints): [X] SP
+- Estimated capacity: [X] SP (80% of velocity to leave a buffer)
 
-### Backlog do Sprint
+### Sprint Backlog
 
-| ID | Story | SP | Responsável | Prioridade | Status |
-|----|-------|----|-------------|------------|--------|
-|    |       |    |             | P0/P1/P2   |        |
+| ID | Story | SP | Owner | Priority | Status |
+|----|-------|----|-------|----------|--------|
+|    |       |    |       | P0/P1/P2 |        |
 
-**Total comprometido:** [X] SP / [Y] SP capacidade
+**Total committed:** [X] SP / [Y] SP capacity
 
-### Riscos e Dependências Conhecidas
-- [risco externo]
-- [dependência de outro time]
+### Known Risks and Dependencies
+- [external risk]
+- [dependency on another team]
 
-### Carryover do Sprint Anterior
-- [item não concluído] — **motivo:** [...]
-- [item não concluído] — **motivo:** [...]
+### Carryover from Previous Sprint
+- [unfinished item] — **reason:** [...]
+- [unfinished item] — **reason:** [...]
 
-### Fora do Sprint (backlog priorizado se sobrar tempo)
-- [story opcional]
+### Outside the Sprint (prioritized backlog if time remains)
+- [optional story]
 ```
 
 ---
 
-## Retrospectiva
+## Retrospective
 
 ```markdown
 ## Retro Sprint [N] — [YYYY-MM-DD]
 
-### Sprint Goal foi atingido?
-- [Sim / Parcialmente / Não] — [razão]
+### Was the Sprint Goal achieved?
+- [Yes / Partially / No] — [reason]
 
-### Métricas do Sprint
-- Velocity: [X] SP (planejado) → [Y] SP (entregue)
-- Cycle time médio: [X] dias por story
-- Carryover: [N] stories → [motivo agregado]
-- Escaped defects: [N] bugs encontrados em prod após merge
-- Deploy frequency: [N] deploys na semana
+### Sprint Metrics
+- Velocity: [X] SP (planned) → [Y] SP (delivered)
+- Average cycle time: [X] days per story
+- Carryover: [N] stories → [aggregated reason]
+- Escaped defects: [N] bugs found in prod after merge
+- Deploy frequency: [N] deploys in the week
 
-### O que foi bem 🟢
-- [item concreto, não "trabalho em time"]
+### What went well 🟢
+- [concrete item, not "teamwork"]
 
-### O que pode melhorar 🟡
-- [item específico com evidência]
+### What can improve 🟡
+- [specific item with evidence]
 
-### O que precisa mudar 🔴
-- [problema recorrente que merece action]
+### What needs to change 🔴
+- [recurring problem that deserves an action]
 
-### Action Items (máx 3, acionáveis)
+### Action Items (max 3, actionable)
 
-| Ação | Dono | Prazo | Critério de sucesso |
-|------|------|-------|---------------------|
-|      |      |       |                     |
+| Action | Owner | Deadline | Success criterion |
+|--------|-------|----------|-------------------|
+|        |       |          |                   |
 
-### Follow-up da retro anterior
-- [Action item do sprint passado] — [Status: done / in progress / dropped]
+### Follow-up from the previous retro
+- [Action item from the last sprint] — [Status: done / in progress / dropped]
 ```
 
 ---
 
-## Épico → Stories Breakdown
+## Epic → Stories Breakdown
 
-Template pra quebrar épico grande em stories executáveis:
+Template for breaking a large epic into executable stories:
 
 ```markdown
-## Épico: [Nome]
+## Epic: [Name]
 
-### Objetivo de negócio
-[Outcome mensurável — métrica + target + prazo]
+### Business objective
+[Measurable outcome — metric + target + deadline]
 
 ### User flow
-1. [Passo do usuário]
-2. [Passo do usuário]
+1. [User step]
+2. [User step]
 3. ...
 
-### Stories (ordem de entrega)
+### Stories (delivery order)
 
-#### Sprint 1 — Base
-- [ ] Story 1.1: [nome] — [SP]
-- [ ] Story 1.2: [nome] — [SP]
+#### Sprint 1 — Foundation
+- [ ] Story 1.1: [name] — [SP]
+- [ ] Story 1.2: [name] — [SP]
 
-#### Sprint 2 — MVP funcional
-- [ ] Story 2.1: [nome] — [SP]
-- [ ] Story 2.2: [nome] — [SP]
+#### Sprint 2 — Functional MVP
+- [ ] Story 2.1: [name] — [SP]
+- [ ] Story 2.2: [name] — [SP]
 
 #### Sprint 3 — Polish + GA
-- [ ] Story 3.1: [nome] — [SP]
-- [ ] Story 3.2: [nome] — [SP]
+- [ ] Story 3.1: [name] — [SP]
+- [ ] Story 3.2: [name] — [SP]
 
-### Critério de "épico pronto"
-- [ ] Métrica X atingiu target Y
-- [ ] Todas as stories P0 fechadas
-- [ ] Feedback de ≥N usuários coletado
+### "Epic done" criteria
+- [ ] Metric X reached target Y
+- [ ] All P0 stories closed
+- [ ] Feedback from ≥N users collected
 
-### Stories explicitamente fora do escopo (v2)
-- [feature futura 1]
-- [feature futura 2]
+### Stories explicitly out of scope (v2)
+- [future feature 1]
+- [future feature 2]
 ```
 
 ---
 
-## Roadmap Trimestral (Now-Next-Later)
+## Quarterly Roadmap (Now-Next-Later)
 
 ```markdown
-## Roadmap Q[N] YYYY — [Tema do trimestre]
+## Roadmap Q[N] YYYY — [Quarter theme]
 
-### Now (em execução — este sprint/próximo)
-- [Épico A] — P0 — [outcome esperado]
-- [Épico B] — P1 — [outcome esperado]
+### Now (in execution — this sprint/next)
+- [Epic A] — P0 — [expected outcome]
+- [Epic B] — P1 — [expected outcome]
 
-### Next (próximos 2-6 semanas — committed)
-- [Épico C] — [outcome]
-- [Épico D] — [outcome]
+### Next (next 2-6 weeks — committed)
+- [Epic C] — [outcome]
+- [Epic D] — [outcome]
 
-### Later (após 6 semanas — direcional, não committed)
-- [Épico E]
-- [Épico F]
+### Later (after 6 weeks — directional, not committed)
+- [Epic E]
+- [Epic F]
 
-### Explicitly NOT doing (diz não às coisas óbvias)
-- [coisa que stakeholders pedem mas a gente rejeita]
-- [coisa que parece importante mas não é]
+### Explicitly NOT doing (say no to the obvious things)
+- [thing stakeholders ask for but we reject]
+- [thing that seems important but is not]
 
-### Gatilhos de re-priorização
-- Se [métrica] não mover em [prazo], revisa Now
-- Se [competidor] lançar [feature], revisa Next
+### Re-prioritization triggers
+- If [metric] does not move in [timeframe], review Now
+- If [competitor] launches [feature], review Next
 ```
 
 ---
 
-## Antipatterns em PM
+## PM Antipatterns
 
-| Antipattern | Problema | Solução |
+| Antipattern | Problem | Solution |
 |---|---|---|
-| Story "Melhorar performance" | Vago, não tem DoR | Métrica + baseline + target concreto |
-| DoR fluido ("a gente vai vendo") | Stories entram sem critério, viram carryover | Checklist obrigatório antes de aceitar |
-| Roadmap trimestral detalhado em tasks | Vira planejamento, não direção | Now-Next-Later com outcomes, não tasks |
-| Retro sem action items | Retro vira desabafo | Máx 3 actions com dono + prazo |
-| Velocity como metrica de perf | Gera gaming ("vou estimar tudo como 13") | Velocity é planning tool, não KPI |
-| Carryover "zero tolerance" | Time esconde blocked | Carryover é informação — entenda a causa |
+| "Improve performance" story | Vague, has no DoR | Metric + baseline + concrete target |
+| Fluid DoR ("we'll figure it out") | Stories enter without criteria, become carryover | Mandatory checklist before accepting |
+| Quarterly roadmap detailed in tasks | Becomes planning, not direction | Now-Next-Later with outcomes, not tasks |
+| Retro without action items | Retro becomes venting | Max 3 actions with owner + deadline |
+| Velocity as a performance metric | Encourages gaming ("I'll estimate everything as 13") | Velocity is a planning tool, not a KPI |
+| "Zero tolerance" carryover | Team hides blocked work | Carryover is information — understand the cause |
