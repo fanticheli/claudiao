@@ -60,7 +60,7 @@ describe('review gate over real git trees', () => {
     repo.write('src/queue.service.ts', code(60));
     const result = s.openPr();
     assert.match(result.deny, /queue\.service\.ts/);
-    assert.match(result.deny, /PR bloqueado/);
+    assert.match(result.deny, /PR blocked/);
   });
 
   test('uncommitted changes made before this turn still go into the PR and need review', () => {
@@ -137,7 +137,7 @@ describe('review gate over real git trees', () => {
     s.prompt();
     repo.write('src/queue.service.ts', code(60));
     assert.equal(s.launchReviewer('revise src/queue.service.ts'), null);
-    assert.match(s.openPr().deny, /ainda rodando/);
+    assert.match(s.openPr().deny, /still running/);
     assert.equal(s.reviewerStop(), null);
     assert.equal(s.openPr(), null);
   });
@@ -158,7 +158,7 @@ describe('review gate over real git trees', () => {
     repo.write('src/queue.service.ts', code(60));
     s.launchReviewer('revise queue.service.ts');
     s.otherSubagentStop();
-    assert.match(s.openPr().deny, /ainda rodando/);
+    assert.match(s.openPr().deny, /still running/);
   });
 
   test('changes during the review invalidate it', () => {
@@ -166,7 +166,7 @@ describe('review gate over real git trees', () => {
     repo.write('src/queue.service.ts', code(60));
     s.launchReviewer('revise queue.service.ts');
     repo.write('src/queue.service.ts', code(90));
-    assert.match(s.reviewerStop().message, /NÃO conta/);
+    assert.match(s.reviewerStop().message, /does NOT count/);
     assert.ok(s.openPr()?.deny);
   });
 
@@ -177,7 +177,7 @@ describe('review gate over real git trees', () => {
     s.reviewerStop();
     assert.equal(s.openPr(), null);
     repo.write('src/queue.service.ts', code(100));
-    assert.match(s.openPr().deny, /PR bloqueado/);
+    assert.match(s.openPr().deny, /PR blocked/);
     s.launchReviewer('queue.service.ts');
     s.reviewerStop();
     assert.equal(s.openPr(), null);
@@ -190,7 +190,7 @@ describe('review gate over real git trees', () => {
     s.prompt('e aí?');
     s.prompt('terminou?');
     s.prompt('??');
-    assert.match(s.openPr().deny, /ainda rodando/);
+    assert.match(s.openPr().deny, /still running/);
     s.reviewerStop();
     assert.equal(s.openPr(), null);
   });
@@ -274,7 +274,7 @@ describe('reviewer read-only guard', () => {
     const state = emptyState();
     const payload = { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf /tmp/x' }, cwd: tmpdir() };
     assert.equal(handle(payload, state), null);
-    assert.match(reviewerGuard({ ...payload, agent_type: REVIEWER }).deny, /somente leitura/);
+    assert.match(reviewerGuard({ ...payload, agent_type: REVIEWER }).deny, /read-only/);
     assert.equal(handle({ ...payload, agent_type: 'general-purpose' }, state), null);
   });
 });

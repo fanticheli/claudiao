@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const CREDENTIAL_URL = /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s:/@"'<>]+:([^\s@/"']+)@/gi;
 const PLACEHOLDER_PASSWORD = /^(\$\{?[A-Za-z_]|<[^>]*>$|\*+$|\[REDACTED\]$)/i;
-export const BLOCK_MESSAGE = 'Credencial detectada no prompt. Use claudiao-db (ou outra forma de carregar a credencial no ambiente) em vez de colar a senha.\n';
+export const BLOCK_MESSAGE = 'Credential detected in the prompt. Use claudiao-db (or another way to load the credential into the environment) instead of pasting the password.\n';
 
 export function hasCredentialUrl(prompt) {
   for (const match of String(prompt).matchAll(CREDENTIAL_URL)) {

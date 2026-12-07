@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // claudiao-managed hook — UI review reminder
-// Triggers: lembra /ui-review-checklist ao editar componentes de frontend
-// Cross-platform (Node.js). NÃO bloqueia. Só lembra.
+// Triggers: reminds /ui-review-checklist when editing frontend components
+// Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';
 
@@ -18,7 +18,7 @@ if (typeof filePath !== 'string' || filePath.length === 0) process.exit(0);
 const pattern = /\.(tsx|jsx|vue|svelte)$|\/components?\/|\/pages?\/|\/views?\//i;
 if (!pattern.test(filePath)) process.exit(0);
 
-const message = `[claudiao] Componente de UI em edição (${filePath}). Antes de abrir PR, considere /ui-review-checklist: hierarquia visual, acessibilidade (labels, focus, contraste), responsividade (320px+), estados (loading/empty/error), touch targets 44px.`;
+const message = `[claudiao] UI component being edited (${filePath}). Before opening a PR, consider /ui-review-checklist: visual hierarchy, accessibility (labels, focus, contrast), responsiveness (320px+), states (loading/empty/error), 44px touch targets.`;
 
 process.stdout.write(
   JSON.stringify({

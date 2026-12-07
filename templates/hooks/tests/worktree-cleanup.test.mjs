@@ -53,7 +53,7 @@ describe('worktree cleanup lifecycle', () => {
     const command = `git worktree add -b ${name} ${path} HEAD`;
     git(repo, 'worktree', 'add', '-q', '-b', name, path, 'HEAD');
     const output = handlePostToolUse({ tool_name: 'Bash', session_id: 's1', cwd: repo, tool_input: { command } });
-    assert.match(output.hookSpecificOutput.additionalContext, /Registrado/);
+    assert.match(output.hookSpecificOutput.additionalContext, /Registered/);
     return path;
   };
 

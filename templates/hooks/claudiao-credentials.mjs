@@ -21,22 +21,22 @@ const INJECTED_PROMPT = /^\s*<(task-notification|system-reminder|local-command|b
 const VALUE = `(?:'([^']*)'|"((?:[^"\\\\]|\\\\.)*)"|([^\\s'"\`;|&()]+))`;
 
 const TOKEN_PATTERNS = [
-  { name: 'chave AWS', pattern: /\bAKIA[0-9A-Z]{16}\b/ },
-  { name: 'token GitHub', pattern: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/ },
-  { name: 'token GitLab', pattern: /\bglpat-[A-Za-z0-9_-]{20,}/ },
-  { name: 'token Vault', pattern: /\bhvs\.[A-Za-z0-9]{20,}\b/ },
-  { name: 'token Slack', pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
-  { name: 'chave Anthropic', pattern: /\bsk-ant-[A-Za-z0-9-]{20,}\b/ },
+  { name: 'AWS key', pattern: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: 'GitHub token', pattern: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/ },
+  { name: 'GitLab token', pattern: /\bglpat-[A-Za-z0-9_-]{20,}/ },
+  { name: 'Vault token', pattern: /\bhvs\.[A-Za-z0-9]{20,}\b/ },
+  { name: 'Slack token', pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
+  { name: 'Anthropic key', pattern: /\bsk-ant-[A-Za-z0-9-]{20,}\b/ },
 ];
 
 const VALUE_PATTERNS = [
   {
-    name: 'senha em variável',
+    name: 'password in a variable',
     pattern: new RegExp(`\\b(\\w*(?:PASSWORD|PASSWD|SECRET|API_KEY|AUTH_TOKEN|ACCESS_TOKEN|_TOKEN)\\w*)=${VALUE}`, 'gi'),
     extract: (match) => (NON_SECRET_NAME.test(match[1]) ? [] : [quotedValue(match, 2)]),
   },
   {
-    name: 'senha em flag',
+    name: 'password in a flag',
     pattern: new RegExp(`(?:^|\\s)--([\\w-]*(?:password|passwd|secret|token|api-key|apikey))(?:=|\\s+)${VALUE}`, 'gi'),
     extract: (match) => {
       const candidate = quotedValue(match, 2);
@@ -44,17 +44,17 @@ const VALUE_PATTERNS = [
     },
   },
   {
-    name: 'senha em -p do mysql',
+    name: 'password in mysql -p',
     pattern: new RegExp(`\\b(?:mysql|mysqldump|mysqladmin|mariadb)\\b[^\\n]*?\\s-p${VALUE}`, 'g'),
     extract: (match) => [quotedValue(match, 1)],
   },
   {
-    name: 'senha do redis-cli',
+    name: 'redis-cli password',
     pattern: new RegExp(`\\bredis-cli\\b[^\\n]*?\\s(?:-a|--pass)\\s+${VALUE}`, 'g'),
     extract: (match) => [quotedValue(match, 1)],
   },
   {
-    name: 'usuário:senha em -u',
+    name: 'user:password in -u',
     pattern: new RegExp(`\\b(?:curl|wget|http)\\b[^\\n]*?\\s(?:-u|--user)(?:\\s+|=)${VALUE}`, 'g'),
     extract: (match) => {
       const candidate = quotedValue(match, 1);
@@ -64,27 +64,27 @@ const VALUE_PATTERNS = [
     },
   },
   {
-    name: 'token em header',
+    name: 'token in a header',
     pattern: /\b(?:authorization:\s*(?:bearer|token|basic)|x-api-key:|private-token:|api-key:)\s*([A-Za-z0-9._~+\/=:-]{8,})/gi,
     extract: (match) => [{ value: match[1], literal: true }],
   },
   {
-    name: 'segredo no aws configure',
+    name: 'secret in aws configure',
     pattern: new RegExp(`\\baws\\s+configure\\s+set\\s+(?:aws_secret_access_key|aws_session_token)\\s+${VALUE}`, 'gi'),
     extract: (match) => [quotedValue(match, 1)],
   },
   {
-    name: 'senha em JSON',
+    name: 'password in JSON',
     pattern: /"([\w-]{1,60})"\s*:\s*"((?:[^"\\]|\\.){8,})"/g,
     extract: (match) => (SECRET_KEY_NAME.test(match[1]) && !NON_SECRET_NAME.test(match[1]) ? [{ value: match[2], literal: true }] : []),
   },
   {
-    name: 'senha no formato da CLI',
+    name: 'password in CLI format',
     pattern: /^\s*(?:password|secret_key)\s{2,}(\S{8,})\s*$/gim,
     extract: (match) => [{ value: match[1], literal: true }],
   },
   {
-    name: 'usuário:senha em URL',
+    name: 'user:password in a URL',
     pattern: /\b(?:postgres(?:ql)?|redshift|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|https?|ssh|git|s?ftp):\/\/([^:\/\s@'"`]+):([^\s'"`\/]*)@[^@\s'"`\/]+/gi,
     extract: (match) => [{ user: match[1], value: match[2] }],
   },
@@ -173,7 +173,7 @@ export function decide(payload) {
     return {
       hookSpecificOutput: {
         hookEventName: 'UserPromptSubmit',
-        additionalContext: `[standards] A mensagem do usuário contém credencial (${kinds.join(', ')}). NÃO use essa credencial em comandos, arquivos ou respostas, e não a repita. Para banco de prod use o caminho read-only sancionado do projeto. Se for lease do Vault, recomende revogar ao final. Se não houver caminho sem a credencial, peça para o usuário rodar o comando com ! no prompt.`,
+        additionalContext: `[standards] The user message contains a credential (${kinds.join(', ')}). Do NOT use this credential in commands, files or answers, and do not repeat it. For a production database, use the project's sanctioned read-only path. If it is a Vault lease, recommend revoking it at the end. If there is no path without the credential, ask the user to run the command with ! in the prompt.`,
       },
     };
   }
@@ -184,7 +184,7 @@ export function decide(payload) {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         permissionDecision: 'deny',
-        permissionDecisionReason: `[standards] BLOQUEADO: credencial inline no comando (${kinds.join(', ')}). Aprovar isso grava o segredo em settings.local.json e no transcript. Use o caminho read-only sancionado do projeto para banco de prod, $(vault ...)/variável de ambiente já carregada ou ~/.pgpass. Não bloqueia: valor curto (<6), usuário igual à senha, dummy/fake/example e senhas padrão de container (postgres, mysecretpassword...). Para outros casos, peça para o usuário rodar com ! no prompt.`,
+        permissionDecisionReason: `[standards] BLOCKED: inline credential in the command (${kinds.join(', ')}). Approving this writes the secret to settings.local.json and the transcript. Use the project's sanctioned read-only path for a production database, $(vault ...) or an environment variable already loaded, or ~/.pgpass. Not blocked: short values (<6), user equal to password, dummy/fake/example and default container passwords (postgres, mysecretpassword...). For other cases, ask the user to run it with ! in the prompt.`,
       },
     };
   }

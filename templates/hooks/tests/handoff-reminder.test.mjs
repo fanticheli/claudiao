@@ -51,7 +51,7 @@ describe('handoff reminder', () => {
     const payload = { session_id: 's1', cwd: repo, transcript_path: writeTranscript(sandbox, MIN_TRANSCRIPT_BYTES, [join(repo, 'src', 'a.ts')]) };
     const output = decide(payload, env);
     assert.equal(output.decision, 'block');
-    assert.match(output.reason, /^Crie .*session-handoff\.md/);
+    assert.match(output.reason, /^Create .*session-handoff\.md/);
     assert.equal(output.systemMessage, CLEAR_REMINDER);
     assert.equal(decide(payload, env), null);
   });

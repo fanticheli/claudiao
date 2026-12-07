@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // claudiao-managed hook — conventional commits reminder
-// Triggers: valida formato da mensagem ao rodar `git commit -m ...`
-// Cross-platform (Node.js). NÃO bloqueia. Só lembra.
+// Triggers: checks the message format on `git commit -m ...`
+// Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';
 
@@ -30,7 +30,7 @@ if (!msg) process.exit(0);
 const conventional = /^(feat|fix|chore|refactor|docs|test|ci|perf|style|build|revert)(\([^)]+\))?!?:\s+.+$/;
 if (conventional.test(msg)) process.exit(0);
 
-const message = `[claudiao] Commit message não parece conventional. Esperado: 'type(scope): description' em inglês, imperativo, lowercase. Exemplos: 'feat(auth): add OAuth2 login', 'fix(orders): resolve race condition'.`;
+const message = `[claudiao] Commit message does not look conventional. Expected: 'type(scope): description' in English, imperative, lowercase. Examples: 'feat(auth): add OAuth2 login', 'fix(orders): resolve race condition'.`;
 
 process.stdout.write(
   JSON.stringify({

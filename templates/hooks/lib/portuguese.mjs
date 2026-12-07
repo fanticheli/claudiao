@@ -105,14 +105,14 @@ function proseTokens(text) {
 export function portugueseProseEvidence(text) {
   const evidence = [];
   const accented = text.match(/[ãõçáéíóúâêôàÃÕÇÁÉÍÓÚÂÊÔÀ]/g);
-  if (accented) evidence.push(`acentos (${[...new Set(accented)].join('')})`);
+  if (accented) evidence.push(`accents (${[...new Set(accented)].join('')})`);
 
   const tokens = proseTokens(text);
   const functionWords = tokens.filter((token) => COMMIT_FUNCTION_WORDS.has(token));
-  if (functionWords.length >= 2) evidence.push(`palavras em português (${[...new Set(functionWords)].join(', ')})`);
+  if (functionWords.length >= 2) evidence.push(`Portuguese words (${[...new Set(functionWords)].join(', ')})`);
 
   const verbs = tokens.filter((token) => COMMIT_LEADING_VERBS.has(token));
-  if (verbs.length > 0) evidence.push(`verbos em português (${[...new Set(verbs)].join(', ')})`);
+  if (verbs.length > 0) evidence.push(`Portuguese verbs (${[...new Set(verbs)].join(', ')})`);
 
   return evidence;
 }

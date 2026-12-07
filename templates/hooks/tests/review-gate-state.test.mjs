@@ -51,7 +51,7 @@ describe('internal errors when opening a PR are visible', () => {
     const state = emptyState();
     state.pending = 'broken';
     const result = handle({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'gh pr create --fill' } }, state);
-    assert.match(result.message, /Erro interno/);
+    assert.match(result.message, /Internal error/);
   });
 });
 

@@ -56,7 +56,7 @@ export function run(payload) {
   );
   if (result.error || result.status === 0) return { code: 0 };
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-  return { code: 2, message: `[quality] tsc --noEmit falhou em ${projectRoot}:\n${tail(output)}\n` };
+  return { code: 2, message: `[quality] tsc --noEmit failed in ${projectRoot}:\n${tail(output)}\n` };
 }
 
 function main() {

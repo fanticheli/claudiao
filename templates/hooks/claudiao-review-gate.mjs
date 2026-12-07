@@ -32,32 +32,32 @@ const COMMAND_START = String.raw`(?:^|[;&|({\n]\s*|\b(?:xargs|sudo|env|nice|nohu
 const GIT_PREFIX = String.raw`\bgit\s+(?:(?:-c\s+\S+|-C\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+)\s+)*`;
 const SAFE_TARGET = String.raw`(?!\/dev\/|\/tmp\/|&\d|\$\{?TMPDIR)`;
 const READ_ONLY_VIOLATIONS = [
-  [new RegExp(String.raw`(^|[^<>&\d])(\d|&)?>>?\|?\s*${SAFE_TARGET}[^\s;|&)]+`), 'redirecionamento para arquivo fora de /tmp'],
-  [new RegExp(String.raw`\btee\s+(?:-\w+\s+)*${SAFE_TARGET}[^\s;|&)]+`), 'tee para arquivo fora de /tmp'],
-  [/\b(sed|perl)\b[^\n;|&]*\s(-[a-zA-Z]*i(\b|\.)|--in-place)/, 'edição in-place'],
-  [new RegExp(`${COMMAND_START}(touch|patch|rm|rmdir|mv|cp|ln|chmod|chown|truncate|dd|shred|unlink)(?=\\s|$|[;&|)}])`), 'comando que altera arquivos'],
-  [/(>>?\|?|\btee\s+(?:-\w+\s+)*)\s*[^\s;|&)]*\.\.\//, 'caminho com .. em escrita'],
-  [new RegExp(String.raw`${COMMAND_START}mkdir\s+(?:-\w+\s+)*(?!-|\/tmp\/|\$\{?TMPDIR)\S`), 'mkdir fora de /tmp'],
-  [new RegExp(String.raw`${GIT_PREFIX}(add|commit|checkout|switch|reset|am|restore|push|pull|fetch|clean|rebase|merge|cherry-pick|revert|rm|mv|gc|prune|update-ref|update-index)\b`), 'git com efeito colateral'],
+  [new RegExp(String.raw`(^|[^<>&\d])(\d|&)?>>?\|?\s*${SAFE_TARGET}[^\s;|&)]+`), 'redirect to a file outside /tmp'],
+  [new RegExp(String.raw`\btee\s+(?:-\w+\s+)*${SAFE_TARGET}[^\s;|&)]+`), 'tee to a file outside /tmp'],
+  [/\b(sed|perl)\b[^\n;|&]*\s(-[a-zA-Z]*i(\b|\.)|--in-place)/, 'in-place edit'],
+  [new RegExp(`${COMMAND_START}(touch|patch|rm|rmdir|mv|cp|ln|chmod|chown|truncate|dd|shred|unlink)(?=\\s|$|[;&|)}])`), 'command that changes files'],
+  [/(>>?\|?|\btee\s+(?:-\w+\s+)*)\s*[^\s;|&)]*\.\.\//, 'path with .. in a write'],
+  [new RegExp(String.raw`${COMMAND_START}mkdir\s+(?:-\w+\s+)*(?!-|\/tmp\/|\$\{?TMPDIR)\S`), 'mkdir outside /tmp'],
+  [new RegExp(String.raw`${GIT_PREFIX}(add|commit|checkout|switch|reset|am|restore|push|pull|fetch|clean|rebase|merge|cherry-pick|revert|rm|mv|gc|prune|update-ref|update-index)\b`), 'git with side effects'],
   [new RegExp(String.raw`${GIT_PREFIX}apply\b(?![^\n;|&]*--(check|stat|numstat|summary))`), 'git apply'],
-  [/\b(npm|pnpm|yarn|bun)\s+(install|i|ci|add|remove|uninstall|publish|update|upgrade|link|version)\b/, 'instalação de pacotes'],
-  [/\b(npm|pnpm|yarn|bun)\s+(run\s+)?(?![\w:-]*check)[\w:-]*(format|fix|write|migrate|seed|deploy|release|publish)[\w:-]*\b/, 'script que escreve'],
-  [/\b(pip3?|uv\s+pip|uv\s+add|poetry)\s+(install|add|remove|uninstall)\b/, 'instalação de pacotes'],
-  [/\bprettier\b[^\n;|&]*\s(--write|-w)\b/, 'formatter com escrita'],
-  [/\beslint\b[^\n;|&]*\s--fix\b/, 'formatter com escrita'],
-  [/\bruff\s+format\b(?![^\n;|&]*--(check|diff))|\bruff\s+check\b[^\n;|&]*--fix\b/, 'formatter com escrita'],
-  [/\bblack\b(?![^\n;|&]*--(check|diff))\s+\S/, 'formatter com escrita'],
-  [/\bgofmt\b[^\n;|&]*\s-w\b|\bbiome\b[^\n;|&]*\s--(write|apply)\b/, 'formatter com escrita'],
-  [/\b(jest|vitest)\b[^\n;|&]*\s(-u|--updateSnapshot|--update)\b/, 'atualização de snapshot'],
-  [/\bfind\b[^\n;|&]*\s(-delete|-exec\s+\S*(rm|mv|sed|tee))\b/, 'find com escrita'],
+  [/\b(npm|pnpm|yarn|bun)\s+(install|i|ci|add|remove|uninstall|publish|update|upgrade|link|version)\b/, 'package installation'],
+  [/\b(npm|pnpm|yarn|bun)\s+(run\s+)?(?![\w:-]*check)[\w:-]*(format|fix|write|migrate|seed|deploy|release|publish)[\w:-]*\b/, 'script that writes'],
+  [/\b(pip3?|uv\s+pip|uv\s+add|poetry)\s+(install|add|remove|uninstall)\b/, 'package installation'],
+  [/\bprettier\b[^\n;|&]*\s(--write|-w)\b/, 'formatter that writes'],
+  [/\beslint\b[^\n;|&]*\s--fix\b/, 'formatter that writes'],
+  [/\bruff\s+format\b(?![^\n;|&]*--(check|diff))|\bruff\s+check\b[^\n;|&]*--fix\b/, 'formatter that writes'],
+  [/\bblack\b(?![^\n;|&]*--(check|diff))\s+\S/, 'formatter that writes'],
+  [/\bgofmt\b[^\n;|&]*\s-w\b|\bbiome\b[^\n;|&]*\s--(write|apply)\b/, 'formatter that writes'],
+  [/\b(jest|vitest)\b[^\n;|&]*\s(-u|--updateSnapshot|--update)\b/, 'snapshot update'],
+  [/\bfind\b[^\n;|&]*\s(-delete|-exec\s+\S*(rm|mv|sed|tee))\b/, 'find that writes'],
   [/\b(bash|sh|zsh|dash)\s+-\w*c\b/, 'shell aninhado'],
-  [/\b(python3?|node|deno|bun|ruby|perl)\s+(-\w+\s+)*-(c|e|p)\b/, 'código inline'],
-  [/\bcurl\b[^\n;|&]*\s(-o|-O|--output|--remote-name)\b|\bwget\b/, 'download para arquivo'],
-  [/\bdbt\s+(run|seed|build|snapshot|run-operation)\b|\bprisma\s+(migrate|db\s+(push|seed|execute))\b/, 'escrita em banco'],
-  [/\bgh\s+(pr\s+(merge|close|create|edit|comment|review|ready)|issue\s+(create|close|edit|comment)|release\s+(create|delete)|repo\s+(create|delete|edit)|api\s+[^\n;|&]*-X\s*(POST|PUT|PATCH|DELETE))\b/, 'escrita no GitHub'],
-  [/\b(pulumi|psql|mongosh|mysql|redis-cli|kubectl\s+(apply|delete|edit|patch|scale)|docker\s+(run|rm|exec|compose\s+(up|down))|terraform\s+(apply|destroy|import))\b/, 'comando com efeito externo'],
-  [/\bvault\s+(write|delete|kv\s+(put|delete|patch))\b/, 'escrita no Vault'],
-  [/\baws\s+(?:--\S+\s+\S+\s+)*[\w-]+\s+(put|create|delete|update|modify|start(?!-query)|stop(?!-query)|terminate|remove|attach|detach|reboot|restore|invoke|publish|send)-[\w-]+/, 'escrita na AWS'],
+  [/\b(python3?|node|deno|bun|ruby|perl)\s+(-\w+\s+)*-(c|e|p)\b/, 'inline code'],
+  [/\bcurl\b[^\n;|&]*\s(-o|-O|--output|--remote-name)\b|\bwget\b/, 'download to a file'],
+  [/\bdbt\s+(run|seed|build|snapshot|run-operation)\b|\bprisma\s+(migrate|db\s+(push|seed|execute))\b/, 'database write'],
+  [/\bgh\s+(pr\s+(merge|close|create|edit|comment|review|ready)|issue\s+(create|close|edit|comment)|release\s+(create|delete)|repo\s+(create|delete|edit)|api\s+[^\n;|&]*-X\s*(POST|PUT|PATCH|DELETE))\b/, 'GitHub write'],
+  [/\b(pulumi|psql|mongosh|mysql|redis-cli|kubectl\s+(apply|delete|edit|patch|scale)|docker\s+(run|rm|exec|compose\s+(up|down))|terraform\s+(apply|destroy|import))\b/, 'command with external effects'],
+  [/\bvault\s+(write|delete|kv\s+(put|delete|patch))\b/, 'Vault write'],
+  [/\baws\s+(?:--\S+\s+\S+\s+)*[\w-]+\s+(put|create|delete|update|modify|start(?!-query)|stop(?!-query)|terminate|remove|attach|detach|reboot|restore|invoke|publish|send)-[\w-]+/, 'AWS write'],
 ];
 
 const GIT_MULTIPURPOSE = new RegExp(String.raw`${GIT_PREFIX}(stash|worktree|submodule|tag|branch|config|remote|notes)\b([^\n;|&)]*)`, 'g');
@@ -117,7 +117,7 @@ function gitSubcommandIsRead(subcommand, args) {
 
 function gitMultipurposeViolation(shell) {
   for (const match of shell.matchAll(GIT_MULTIPURPOSE)) {
-    if (!gitSubcommandIsRead(match[1], gitArguments(match[2]))) return `git ${match[1]} com efeito colateral`;
+    if (!gitSubcommandIsRead(match[1], gitArguments(match[2]))) return `git ${match[1]} with side effects`;
   }
   return null;
 }
@@ -320,7 +320,7 @@ export function maskQuotedAndHeredocs(command) {
 }
 
 export function readOnlyViolation(toolName, toolInput) {
-  if (WRITE_TOOLS.has(toolName)) return `${toolName} não é permitido`;
+  if (WRITE_TOOLS.has(toolName)) return `${toolName} is not allowed`;
   if (toolName !== 'Bash') return null;
   const shell = maskQuotedAndHeredocs(toolInput?.command ?? '');
   const hit = READ_ONLY_VIOLATIONS.find(([pattern]) => pattern.test(shell));
@@ -404,7 +404,7 @@ export function onPreToolUse(payload, state, now) {
       const prompt = String(input.prompt ?? '');
       const missing = files.filter((file) => !prompt.includes(basename(file.path)));
       if (missing.length > 0) {
-        return { deny: `[review-gate] O prompt do ${REVIEWER} precisa citar os arquivos alterados. Faltam: ${[...new Set(missing.map((file) => displayPath(file.path)))].join(', ')}` };
+        return { deny: `[review-gate] The ${REVIEWER} prompt must cite the changed files. Missing: ${[...new Set(missing.map((file) => displayPath(file.path)))].join(', ')}` };
       }
     }
     state.pending.push({ trees, launchedAt: now });
@@ -452,12 +452,12 @@ function pullRequestDecision(payload, state, now) {
   if (state.skip) return null;
   state.pending = state.pending.filter((launch) => now - launch.launchedAt < PENDING_EXPIRY_MS);
   if (state.pending.length > 0) {
-    return { deny: '[review-gate] Revisão independente ainda rodando. Espere o resultado, trate os achados e só então abra o PR.' };
+    return { deny: '[review-gate] Independent review still running. Wait for the result, handle the findings and only then open the PR.' };
   }
   const known = pullRequestRoots(payload, state, now);
   state.lastPullRequestRoots = known;
   const { files, unverifiable, reviewed } = reviewableChanges(state, now, known.length > 0 ? known : Object.keys(state.repos));
-  const warning = unverifiable.length > 0 ? `[review-gate] Não consegui verificar ${unverifiable.map(displayPath).join(', ')} (git lento ou indisponível); essas mudanças NÃO foram checadas pelo gate.` : null;
+  const warning = unverifiable.length > 0 ? `[review-gate] Could not verify ${unverifiable.map(displayPath).join(', ')} (git slow or unavailable); these changes were NOT checked by the gate.` : null;
   const changedLines = files.reduce((sum, file) => sum + file.lines, 0);
   if (changedLines < MIN_CHANGED_LINES()) return warning ? { message: warning } : null;
   const listed = [...new Set(files.map((file) => displayPath(file.path)))];
@@ -474,8 +474,8 @@ export function onSubagentStop(payload, state, now) {
     if (!current || changedFiles(root, tree, current).length > 0) changed.push(root);
   }
   if (changed.length > 0) {
-    const recovery = changed.map((root) => `git -C ${root} diff ${launch.trees[root]}  (restaurar: git -C ${root} restore --source=${launch.trees[root]} --worktree -- <arquivo>)`).join('\n');
-    return { message: `[review-gate] Arquivos revisáveis mudaram durante a revisão (${changed.map(displayPath).join(', ')}), pelo revisor ou por edições em paralelo. Essa revisão NÃO conta.\nEstado de antes da revisão, pra conferir ou recuperar:\n${recovery}` };
+    const recovery = changed.map((root) => `git -C ${root} diff ${launch.trees[root]}  (restore: git -C ${root} restore --source=${launch.trees[root]} --worktree -- <file>)`).join('\n');
+    return { message: `[review-gate] Reviewable files changed during the review (${changed.map(displayPath).join(', ')}), by the reviewer or by parallel edits. This review does NOT count.\nState before the review, to check or recover:\n${recovery}` };
   }
   for (const [root, tree] of Object.entries(launch.trees)) {
     if (state.repos[root]) state.repos[root].reviewed = tree;
@@ -484,38 +484,38 @@ export function onSubagentStop(payload, state, now) {
 }
 
 function reviewerModel(changedLines) {
-  return changedLines >= OPUS_MIN_LINES ? ' com model "opus" (PR grande)' : '';
+  return changedLines >= OPUS_MIN_LINES ? ' with model "opus" (large PR)' : '';
 }
 
 function incrementalReviewReason(files, changedLines, reviewed) {
   const deltas = Object.entries(reviewed).map(([root, tree]) => `git -C ${root} diff ${tree}`).join('\n');
   return [
-    `[review-gate] PR bloqueado: ${changedLines} linhas alteradas depois da última revisão independente.`,
-    `Arquivos alterados desde a revisão: ${files.join(', ')}`,
-    'Diff desde a revisão:',
+    `[review-gate] PR blocked: ${changedLines} lines changed since the last independent review.`,
+    `Files changed since the review: ${files.join(', ')}`,
+    'Diff since the review:',
     deltas,
     '',
-    'Antes de abrir o PR, obrigatoriamente:',
-    `1. Chame o Agent com subagent_type "${REVIEWER}"${reviewerModel(changedLines)} para uma REVISÃO INCREMENTAL. O prompt deve citar esses arquivos, o comando de diff acima, os achados blocker/major da revisão anterior e o que você fez com cada um.`,
-    '2. O revisor confere só se os achados anteriores foram resolvidos e se o diff desde a revisão introduz blocker/major. O restante do PR já foi revisado.',
-    '3. Não edite nada enquanto a revisão roda, senão ela é invalidada.',
-    '4. Para cada achado blocker/major: corrija, ou refute com prova concreta.',
-    'Se o usuário não quiser revisão, ele termina a mensagem com "sem review".',
+    'Before opening the PR, you must:',
+    `1. Call the Agent tool with subagent_type "${REVIEWER}"${reviewerModel(changedLines)} for an INCREMENTAL REVIEW. The prompt must cite these files, the diff command above, the blocker/major findings of the previous review and what you did with each one.`,
+    '2. The reviewer only checks whether the previous findings were resolved and whether the diff since the review introduces blocker/major issues. The rest of the PR was already reviewed.',
+    '3. Do not edit anything while the review runs, or it is invalidated.',
+    '4. For each blocker/major finding: fix it, or refute it with concrete evidence.',
+    'If the user does not want a review, they end their message with "skip review".',
   ].join('\n');
 }
 
 function blockReason(files, changedLines) {
   return [
-    `[review-gate] PR bloqueado: ${changedLines} linhas alteradas (git diff real) sem revisão independente.`,
+    `[review-gate] PR blocked: ${changedLines} lines changed (real git diff) without an independent review.`,
     `Arquivos: ${files.join(', ')}`,
     '',
-    'Antes de abrir o PR, obrigatoriamente:',
-    `1. Chame o Agent com subagent_type "${REVIEWER}"${reviewerModel(changedLines)}. O prompt deve citar esses arquivos, o pedido original do usuário (literal) e o que você diz que fez. Não passe opinião sobre a qualidade. Testes ficam com a CI: não rode antes do PR.`,
-    '2. O revisor precisa responder: o PR entrega o que foi pedido nesta sessão? Segue os padrões do projeto? Tem gambiarra, over engineering ou mudança que ninguém pediu?',
-    '3. Não edite nada enquanto a revisão roda, senão ela é invalidada.',
-    '4. Para cada achado blocker/major: corrija, ou refute com prova concreta.',
-    '5. No corpo do PR e na resposta final, inclua a seção "Revisão independente": veredito, achados e o destino de cada um.',
-    'Se o usuário não quiser revisão, ele termina a mensagem com "sem review".',
+    'Before opening the PR, you must:',
+    `1. Call the Agent tool with subagent_type "${REVIEWER}"${reviewerModel(changedLines)}. The prompt must cite these files, the user's original request (verbatim) and what you say you did. Do not give an opinion on quality. Tests belong to CI: do not run them before the PR.`,
+    '2. The reviewer must answer: does the PR deliver what was asked in this session? Does it follow the project patterns? Does it have hacks, over-engineering or changes nobody asked for?',
+    '3. Do not edit anything while the review runs, or it is invalidated.',
+    '4. For each blocker/major finding: fix it, or refute it with concrete evidence.',
+    '5. In the PR body and the final answer, include an "Independent review" section: verdict, findings and what happened to each one.',
+    'If the user does not want a review, they end their message with "skip review".',
   ].join('\n');
 }
 
@@ -619,7 +619,7 @@ export function handle(payload, state, now = Date.now()) {
     return handler(payload, state, now);
   } catch (error) {
     if (!isPullRequestCommand(payload)) return null;
-    return { message: `[review-gate] Erro interno (${error instanceof Error ? error.message : String(error)}); o gate NÃO verificou este PR.` };
+    return { message: `[review-gate] Internal error (${error instanceof Error ? error.message : String(error)}); the gate did NOT check this PR.` };
   }
 }
 
@@ -632,7 +632,7 @@ export function render(result) {
 
 export function reviewerGuard(payload) {
   const violation = readOnlyViolation(payload.tool_name, payload.tool_input ?? {});
-  return violation ? { deny: `[review-guard] Bloqueado (${violation}): o ${REVIEWER} é somente leitura.` } : null;
+  return violation ? { deny: `[review-guard] Blocked (${violation}): ${REVIEWER} is read-only.` } : null;
 }
 
 function emit(output) {
@@ -661,13 +661,13 @@ function main() {
     release = null;
   }
   if (!release) {
-    if (guarded) emit({ systemMessage: '[review-gate] Estado ocupado por outro hook; o gate não verificou este PR.' });
+    if (guarded) emit({ systemMessage: '[review-gate] State locked by another hook; the gate did not check this PR.' });
     return;
   }
   try {
     const state = loadState(payload.session_id);
     if (!state) {
-      if (guarded) emit({ systemMessage: '[review-gate] Estado corrompido; o gate não verificou este PR.' });
+      if (guarded) emit({ systemMessage: '[review-gate] Corrupted state; the gate did not check this PR.' });
       return;
     }
     const before = JSON.stringify(state);
@@ -675,7 +675,7 @@ function main() {
     if (JSON.stringify(state) !== before) saveState(payload.session_id, state);
     emit(output);
   } catch {
-    if (guarded) emit({ systemMessage: '[review-gate] Erro interno; o gate não verificou este PR.' });
+    if (guarded) emit({ systemMessage: '[review-gate] Internal error; the gate did not check this PR.' });
   } finally {
     try {
       release();

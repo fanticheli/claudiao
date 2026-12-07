@@ -104,7 +104,7 @@ describe('round 3 finding 4: a stuck pending review expires', () => {
     d.prompt();
     writeFileSync(join(repo, 'src', 'a.ts'), code(80));
     d.launch('a.ts');
-    assert.match(d.openPr().deny, /ainda rodando/);
+    assert.match(d.openPr().deny, /still running/);
     d.clock.now += 31 * 60 * 1000;
     d.prompt('voltei');
     writeFileSync(join(repo, 'src', 'a.ts'), code(500));
@@ -119,7 +119,7 @@ describe('round 3 finding 5: unreachable git is reported, not silent, and not re
     d.prompt();
     rmSync(join(repo, '.git'), { recursive: true, force: true });
     const result = d.openPr();
-    assert.match(result.message, /Não consegui verificar/);
+    assert.match(result.message, /Could not verify/);
     assert.ok(d.state.unavailable[repo]);
   });
 });
@@ -226,7 +226,7 @@ describe('round 3 finding 11: parallel reviewers', () => {
     d.launch('a.ts');
     d.launch('a.ts');
     d.reviewerStop();
-    assert.match(d.openPr().deny, /ainda rodando/);
+    assert.match(d.openPr().deny, /still running/);
     d.reviewerStop();
     assert.equal(d.openPr(), null);
   });

@@ -108,23 +108,23 @@ const problems = [];
 
 const stem = basename(filePath).replace(/\.[^/]*$/, '');
 if (isPortugueseIdentifier(stem)) {
-  const detail = hasNonAscii(stem) ? 'caractere não-ASCII' : portugueseWordsInIdentifier(stem).join(', ');
-  problems.push(`nome de arquivo "${basename(filePath)}" (${detail})`);
+  const detail = hasNonAscii(stem) ? 'non-ASCII character' : portugueseWordsInIdentifier(stem).join(', ');
+  problems.push(`file name "${basename(filePath)}" (${detail})`);
 }
 
 for (const name of declaredNames(input.content, language)) {
   if (!isPortugueseIdentifier(name)) continue;
-  const detail = hasNonAscii(name) ? 'caractere não-ASCII' : portugueseWordsInIdentifier(name).join(', ');
+  const detail = hasNonAscii(name) ? 'non-ASCII character' : portugueseWordsInIdentifier(name).join(', ');
   problems.push(`identificador "${name}" (${detail})`);
 }
 
 if (problems.length === 0) process.exit(0);
 
 const reason = [
-  `[standards] BLOQUEADO: arquivo NOVO com nomes em português (${filePath}).`,
-  'Regra global (~/.claude/rules/code-standards.md): todo arquivo NOVO nasce 100% em inglês (nome do arquivo, variáveis, funções, classes, types, colunas), em qualquer projeto. Alterações em arquivos existentes não são bloqueadas.',
-  `Detectado:\n${problems.slice(0, 8).map((problem) => `  - ${problem}`).join('\n')}`,
-  'Renomeie para inglês (ex.: buscarCandidato -> findCandidate, vaga -> jobOpening, triagem -> screening). Nomes que já existem no banco/API externa podem ser referenciados como estão (ex.: prisma.triagem); só o que você declara precisa estar em inglês. Texto de UI/copy dentro de strings pode continuar em pt-BR.',
+  `[standards] BLOCKED: NEW file with names in Portuguese (${filePath}).`,
+  'Global rule (~/.claude/rules/code-standards.md): every NEW file is born 100% in English (file name, variables, functions, classes, types, columns), in any project. Changes to existing files are not blocked.',
+  `Detected:\n${problems.slice(0, 8).map((problem) => `  - ${problem}`).join('\n')}`,
+  'Rename to English (e.g. buscarCandidato -> findCandidate, vaga -> jobOpening, triagem -> screening). Names that already exist in the database or an external API can be referenced as they are (e.g. prisma.triagem); only what you declare must be in English. UI text/copy inside strings can stay in the product language.',
 ].join('\n');
 
 process.stdout.write(JSON.stringify({

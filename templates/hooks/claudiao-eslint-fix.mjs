@@ -46,7 +46,7 @@ export function run(payload) {
   if (result.error) return { code: 0 };
   if (result.status === 0) return { code: 0 };
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-  return { code: 2, message: `[quality] eslint encontrou problemas em ${file}:\n${tail(output)}\n` };
+  return { code: 2, message: `[quality] eslint found problems in ${file}:\n${tail(output)}\n` };
 }
 
 function main() {

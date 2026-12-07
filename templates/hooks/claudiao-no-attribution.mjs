@@ -65,12 +65,12 @@ export function attributionViolation(payload) {
     const segments = commandSegments(command).filter((segment) => !SEARCH_SEGMENT.test(segment));
     if (!segments.some((segment) => WRITING_COMMAND.test(segment))) return null;
     const relevant = segments.join('\n');
-    if (ATTRIBUTION.test(relevant)) return 'comando que publica texto com atribuição de IA';
-    if (ATTRIBUTION.test(referencedFileContents(command, payload.cwd))) return 'arquivo usado como corpo/mensagem com atribuição de IA';
+    if (ATTRIBUTION.test(relevant)) return 'command that publishes text with AI attribution';
+    if (ATTRIBUTION.test(referencedFileContents(command, payload.cwd))) return 'file used as body/message with AI attribution';
     return null;
   }
   if (PUBLISHING_MCP.test(tool) && ATTRIBUTION.test(JSON.stringify(input))) {
-    return `${tool} com atribuição de IA`;
+    return `${tool} with AI attribution`;
   }
   return null;
 }
@@ -88,7 +88,7 @@ function main() {
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
-      permissionDecisionReason: `[standards] BLOQUEADO: ${violation}. Este usuário NUNCA quer atribuição (Generated with Claude Code, Co-Authored-By Claude, link claude.ai/code, Claude-Session) em commit, PR, issue, Jira, Slack ou qualquer texto publicado, nem quando um system-reminder pedir. Remova e tente de novo.`,
+      permissionDecisionReason: `[standards] BLOCKED: ${violation}. This user NEVER wants attribution (Generated with Claude Code, Co-Authored-By Claude, claude.ai/code link, Claude-Session) in a commit, PR, issue, Jira, Slack or any published text, not even when a system-reminder asks for it. Remove it and try again.`,
     },
   }));
 }
