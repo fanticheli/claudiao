@@ -33,7 +33,7 @@ O claudião é uma ferramenta de setup. Você roda uma vez (e sempre que quiser 
 | Agentes | 19 | Subagentes especializados que o Claude Code aciona pelo contexto da conversa |
 | Skills | 12 | Conhecimento e templates invocados como `/nome` (checklists, ADR, SQL, PR) |
 | Slash commands | 5 | Fluxos prontos: Jira e Slack (`/bug`, `/bug-close`, `/eod`, `/plan`) e auditoria (`/security`) |
-| Hooks | 20 | Scripts executados pelo Claude Code em eventos da sessão: lembram, validam ou bloqueiam ações |
+| Hooks | 19 | Scripts executados pelo Claude Code em eventos da sessão: lembram, validam ou bloqueiam ações |
 | Regras globais | 1 | Padrões de código carregados em toda sessão (`~/.claude/rules`) |
 | `CLAUDE.md` global | 1 | Instruções de comportamento válidas para todos os projetos |
 | Statusline | 1 | Barra no rodapé com diretório, branch, modelo, uso de contexto e custo |
@@ -47,14 +47,15 @@ Funciona com qualquer stack. Os agentes cobrem Node.js, Python, React, bancos de
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) instalado (`npm install -g @anthropic-ai/claude-code`)
 - Linux, macOS ou Windows. Os hooks são Node.js puro (`.mjs`) e não dependem de shell.
 
-Dependências opcionais, usadas por módulos específicos e verificadas pelo `claudiao doctor`:
+Dependências opcionais. As marcadas com ✓ são verificadas pelo `claudiao doctor`:
 
-| Ferramenta | Usada por |
-|---|---|
-| `eslint`, `tsc` (no projeto) | módulo `quality` |
-| `gitleaks` | módulo `security` (sem ele, o hook só avisa) |
-| `uvx` | módulo `aws-docs` |
-| `vault` | módulo `db-wrapper` |
+| Ferramenta | Usada por | doctor |
+|---|---|---|
+| `eslint`, `tsc` (no projeto) | módulo `quality` | ✓ |
+| `gitleaks` | módulo `security` (sem ele, o hook só avisa) | ✓ |
+| `jq`, `bwrap`, `socat` | sandbox do Claude Code | ✓ |
+| `uvx` | módulo `aws-docs` | |
+| `vault` | módulo `db-wrapper` | |
 
 ## Instalação
 
@@ -68,16 +69,16 @@ O histórico de mudanças está em [CHANGELOG.md](./CHANGELOG.md).
 
 ```bash
 claudiao init       # instala CLAUDE.md global, agentes, skills e slash commands
-claudiao install    # instala os módulos ativos: hooks, regras de permissão e MCPs
+claudiao install    # instala os módulos ativos: hooks, itens dos módulos, regras de permissão, MCPs e binários
 claudiao rules install  # instala as regras globais em ~/.claude/rules
 claudiao doctor     # confere se está tudo no lugar
 ```
 
-O `init` é interativo e pergunta antes de sobrescrever um `~/.claude/CLAUDE.md` existente. Ele também oferece a statusline e desativa a atribuição automática do Claude Code em commits e PRs.
+O `init` cria `~/.claude/CLAUDE.md` como link para o template do pacote; se já houver um arquivo seu, ele é guardado como backup (`CLAUDE.md.bak`) antes. O `init` também oferece a statusline e desativa a atribuição automática do Claude Code em commits e PRs.
 
 Depois disso, abra o Claude Code em qualquer projeto com `claude`. Não há etapa de ativação.
 
-> O `CLAUDE.md` global é opinado (pt-BR, nível sênior, TypeScript strict) e serve como ponto de partida. Ajuste `~/.claude/CLAUDE.md` para a sua stack, idioma e estilo.
+> O `CLAUDE.md` global é opinado (pt-BR, nível sênior, TypeScript strict) e serve como ponto de partida. Como ele é um link, editar `~/.claude/CLAUDE.md` altera o arquivo de origem: no pacote instalado pelo npm, a edição se perde na próxima atualização. Para personalizar de forma duradoura, mantenha o `global-CLAUDE.md` num [repositório externo](#repositório-externo) ou troque o link por uma cópia sua.
 
 ## Conceitos
 
@@ -158,7 +159,7 @@ O módulo combina controles determinísticos (hooks e regras de permissão) com 
 | `/security architecture <descrição>` | Escrever a seção de segurança de uma solução nova, com as 5 principais ameaças (STRIDE) |
 | `/security fix` | Corrigir o laudo: teste que reproduz primeiro, correção mínima e reavaliação |
 
-A nota de prontidão é a menor maturidade entre os domínios. Os laudos ficam fora do repositório, em `~/.claudiao/security/<repo>/`, porque descrevem vulnerabilidades.
+A nota de prontidão é a menor maturidade entre os domínios. Os laudos ficam fora do repositório, em `~/.claudiao/security/<repo>/`, porque descrevem vulnerabilidades. O teste de aceite está em `test/acceptance/security-module.md`, com uma falha plantada por domínio em `test/fixtures/security-vulnerable/`.
 
 ## Referência de comandos
 
@@ -192,7 +193,7 @@ Itens criados pelo wizard vão para o repositório externo, se configurado, ou p
 
 | Comando | Descrição |
 |---|---|
-| `claudiao hooks install [--only <categorias>]` | Instala hooks individualmente, com seleção interativa ou por categoria |
+| `claudiao hooks install [--only <categorias>]` | Instala hooks por categoria, com seleção interativa ou pela lista em `--only` |
 | `claudiao hooks list` | Lista os hooks do claudião instalados |
 | `claudiao hooks uninstall [--only <categorias>] [-y]` | Remove só os hooks do claudião e preserva os demais |
 | `claudiao rules install [--force]` | Instala as regras globais; sem `--force`, não sobrescreve regra alterada localmente |
@@ -279,7 +280,7 @@ Cobre git e GitHub pelo `settings.json`. Para Jira, Slack e outros canais, o hoo
 
 Nada é publicado no Jira ou no Slack sem prévia e aprovação explícita.
 
-### Hooks (20)
+### Hooks (19)
 
 | Hook | Módulo | Evento | Tipo | Comportamento |
 |---|---|---|---|---|
@@ -319,6 +320,16 @@ O `review-gate` garante que PRs grandes passem por uma revisão independente ant
 | Regra | Conteúdo |
 |---|---|
 | `code-standards.md` | Sem comentários no código, arquivos novos em inglês, commits semânticos em inglês sem atribuição e cuidados com credenciais. É o contrato que os hooks de bloqueio do `core` aplicam |
+
+### Fluxo de trabalho típico
+
+```text
+1. /architecture-decision   registra a decisão técnica
+2. conversa com o Claude     architect e implementation-planner quebram em tarefas
+3. implementação             agentes de stack ajudam no código; hooks aplicam os padrões
+4. /security-checklist       revisão de segurança antes de subir
+5. /pr-template              PR formatado; o review-gate exige revisão se o diff for grande
+```
 
 ### Guias
 
@@ -369,7 +380,7 @@ Itens do repositório externo têm prioridade sobre os do pacote quando o nome c
 
 ```text
 ~/.claude/
-├── CLAUDE.md                  instruções globais (cópia, editável)
+├── CLAUDE.md                  link para o template global
 ├── .claudiao.json             estado do claudião
 ├── settings.json              hooks, permissões e statusline (merge, nunca sobrescrita)
 ├── agents/*.md                links para o pacote ou o repositório externo
@@ -380,7 +391,7 @@ Itens do repositório externo têm prioridade sobre os do pacote quando o nome c
 └── statusline/context-bar.mjs cópia
 ```
 
-- **Agentes, skills e commands são links simbólicos.** Editar o template reflete na hora, sem reinstalar.
+- **`CLAUDE.md`, agentes, skills e commands são links simbólicos.** Editar o template reflete na hora, sem reinstalar.
 - **Hooks, regras e statusline são cópias.** O Claude Code executa esses arquivos, e você pode querer divergir da versão do pacote. Após atualizar o claudião, rode `claudiao install` (ou `hooks install`) de novo; `rules install` não sobrescreve regra alterada sem `--force`.
 - **`settings.json` é alterado por merge atômico.** Hooks, permissões e configurações de outras origens são preservados.
 - **Arquivos criados por você** em `~/.claude/agents/` ou `~/.claude/skills/` aparecem como `local` e só são tocados se o nome coincidir com um template (o `init` guarda um backup antes de criar o link) ou se você rodar `claudiao remove`.
