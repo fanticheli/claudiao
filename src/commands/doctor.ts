@@ -2,8 +2,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 import chalk from 'chalk';
-import { CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_MD, CONFIG_FILE, getExternalRepoPath, getAgentsSource, getGlobalMdSource } from '../lib/paths.js';
-import { inspectGlobalMd } from '../lib/global-md.js';
+import { CLAUDE_DIR, CLAUDE_AGENTS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_MD, CONFIG_FILE, STABLE_GLOBAL_MD, STABLE_GLOBAL_MD_IMPORT, getExternalRepoPath, getAgentsSource, getGlobalMdSource } from '../lib/paths.js';
+import { inspectGlobalMd, inspectStableCopy } from '../lib/global-md.js';
 import { RULES_DIR } from '../lib/rules.js';
 import { isSymlink, getSymlinkTarget, isSymlinkBroken, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { banner, success, warn, error, heading, dim, raw, debug } from '../lib/format.js';
@@ -58,7 +58,7 @@ export function doctor(): void {
 
   // 3. CLAUDE.md global
   const globalMdSource = getGlobalMdSource();
-  const globalMd = globalMdSource ? inspectGlobalMd(CLAUDE_MD, globalMdSource) : null;
+  const globalMd = globalMdSource ? inspectGlobalMd(CLAUDE_MD, STABLE_GLOBAL_MD, globalMdSource) : null;
   if (globalMd === null || globalMd.kind === 'missing') {
     if (hasInstalledRules()) {
       success(`Global rules in ${RULES_DIR} (global CLAUDE.md not used)`);
@@ -83,11 +83,15 @@ export function doctor(): void {
     dim('Run: claudiao init (offers to add the import line at the top)');
   } else if (!globalMd.resolves) {
     error(`Global CLAUDE.md imports a template that does not exist: ${globalMd.importPath}`);
-    dim('Run: claudiao update (points the import at the current package)');
+    dim(`Run: claudiao update (points the import at ${STABLE_GLOBAL_MD_IMPORT})`);
     issues++;
   } else if (!globalMd.current) {
-    warn(`Global CLAUDE.md imports an older template: ${globalMd.importPath}`);
-    dim('Run: claudiao update (points the import at the current package)');
+    warn(`Global CLAUDE.md imports the template outside the stable path, so it breaks when the Node version changes: ${globalMd.importPath}`);
+    dim(`Run: claudiao update (points the import at ${STABLE_GLOBAL_MD_IMPORT})`);
+    issues++;
+  } else if (globalMdSource && inspectStableCopy(STABLE_GLOBAL_MD, globalMdSource) !== 'current') {
+    warn(`${STABLE_GLOBAL_MD_IMPORT} differs from the package template`);
+    dim('Run: claudiao update (refreshes the copy)');
     issues++;
   } else {
     success(`Global CLAUDE.md imports the template ${chalk.dim('→ ' + globalMd.importPath)}`);

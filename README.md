@@ -76,11 +76,11 @@ claudiao rules install  # installs the global rules in ~/.claude/rules
 claudiao doctor         # checks that everything is in place
 ```
 
-`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template (`@<path>/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
+`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template through a stable copy (`@~/.claude/claudiao/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
 
 After that, open Claude Code in any project with `claude`. There is no activation step.
 
-> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` only refreshes the import line when the package moves. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
+> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` refreshes the stable copy from the package. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
 >
 > Up to 1.x, `~/.claude/CLAUDE.md` was a link to the package template, so editing it changed the package. `claudiao update` and `claudiao init` convert that link into your own file and save the previous content as `CLAUDE.md.bak`; move any personal edit from the backup into `## Personal rules`.
 
@@ -405,7 +405,7 @@ Items in the external repository take priority over the package ones when the na
 └── statusline/context-bar.mjs copy
 ```
 
-- **`CLAUDE.md` is your file.** It imports the package template with `@<path>`, so template changes take effect without reinstalling and your `## Personal rules` survive updates.
+- **`CLAUDE.md` is your file.** It imports `~/.claude/claudiao/global-CLAUDE.md`, a copy of the package template that `init` and `update` refresh. The copy lives outside the Node prefix, so the import keeps working when you switch Node versions, and your `## Personal rules` survive updates.
 - **Agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
 - **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, `claudiao update` lists the copies that differ from the package and `claudiao update --force` replaces them (rules are saved to `.bak` first); `claudiao install` writes the ones that are missing.
 - **`settings.json` is changed with an atomic merge.** Hooks, permissions and settings from other sources are kept.
@@ -433,6 +433,7 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 | An agent or skill does not show up in Claude Code | Broken link or disabled item | `claudiao doctor`, then `claudiao enable list` |
 | A hook behaves like an old version | Hooks are copies | `claudiao install` |
 | A local rule or hook was not updated | Copies are not replaced on their own | `claudiao update` lists them; `claudiao update --force` replaces them (rules go to `.bak` first) |
+| After switching Node versions (nvm, volta, fnm) or the npm prefix, Claude Code ignores the global template | An import still points at the old package path | `claudiao update` (points the import at `~/.claude/claudiao/global-CLAUDE.md`) |
 | The statusline was not installed | There was already a statusline from another source | `claudiao statusline install --force` |
 
 ## Uninstalling
