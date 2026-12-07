@@ -1,0 +1,14 @@
+{
+  "id": "ts-bugfix-pagination",
+  "kind": "bugfix",
+  "lang": "typescript",
+  "commit": false,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "Users report that page 1 of the results shows the second page and the last page is sometimes missing. Pages in `paginate` (src/paginate.ts) are meant to be 1-based. Fix it."
+}

@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run src && npm run test:hooks && npm run test:skill",
     "test:hooks": "node --test templates/hooks/tests/*.test.mjs",
-    "test:skill": "python3 templates/skills/session-insights/scripts/test-extract-episodes.py"
+    "test:skill": "python3 templates/skills/session-insights/scripts/test-extract-episodes.py",
+    "bench": "npm run build && node bench/run.mjs",
+    "bench:selftest": "node bench/selftest.mjs",
+    "bench:report": "node bench/report.mjs"
   },
   "keywords": [
     "claude",

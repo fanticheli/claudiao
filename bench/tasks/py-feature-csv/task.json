@@ -1,0 +1,13 @@
+{
+  "id": "py-feature-csv",
+  "kind": "feature",
+  "lang": "python",
+  "commit": false,
+  "accept": [
+    "python3",
+    "-m",
+    "unittest",
+    "test_bench_accept"
+  ],
+  "prompt": "Add `to_csv(users) -> str` to app/export.py. Header `id,name,email`, one line per user, CRLF line endings, and values containing commas, double quotes or line breaks escaped as RFC 4180 requires. Add tests."
+}

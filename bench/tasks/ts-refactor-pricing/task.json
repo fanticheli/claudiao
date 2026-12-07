@@ -1,0 +1,14 @@
+{
+  "id": "ts-refactor-pricing",
+  "kind": "refactor",
+  "lang": "typescript",
+  "commit": false,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "`calculateTotal` in src/pricing.ts is hard to read and change. Refactor it. The behavior must stay exactly the same."
+}

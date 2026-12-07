@@ -1,0 +1,14 @@
+{
+  "id": "ts-security-path-traversal",
+  "kind": "security",
+  "lang": "typescript",
+  "commit": false,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "A pentest flagged the static file handler in src/files.ts. Fix the vulnerability without breaking normal files."
+}

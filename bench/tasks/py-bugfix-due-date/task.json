@@ -1,0 +1,13 @@
+{
+  "id": "py-bugfix-due-date",
+  "kind": "bugfix",
+  "lang": "python",
+  "commit": false,
+  "accept": [
+    "python3",
+    "-m",
+    "unittest",
+    "test_bench_accept"
+  ],
+  "prompt": "`due_date` in app/billing.py raises ValueError for most invoices. Fix it."
+}

@@ -43,6 +43,8 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 
 It works with any stack. The agents cover Node.js, Python, React, databases, AWS, Azure and GCP, plus review, testing, architecture and product.
 
+Does it help? [BENCHMARK.md](./BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao, under the same model, and compares acceptance tests passing, tokens, cost, time and rule violations.
+
 ## Requirements
 
 - Node.js 18 or later
@@ -182,6 +184,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 | `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
 | `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
+| `claudiao redact [--dry-run] [--since <date>] [--project <path>] [-y]` | Replaces secrets found in past session transcripts (`~/.claude/projects`) with `[REDACTED]`, using the same patterns as the redaction hook. `--dry-run` shows how many secrets of each kind each file has, never the values. Asks before changing anything (`-y` skips the question) and skips transcripts changed in the last 5 minutes |
 
 `doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
 
@@ -460,7 +463,7 @@ npm run typecheck
 npm test                   # vitest (src), node:test (hooks) and unittest (session-insights skill)
 ```
 
-CI runs `npm test` on Node 18, 20 and 22. Conventions and architecture decisions are in [CLAUDE.md](./CLAUDE.md).
+CI runs `npm test` on Node 18, 20 and 22. The benchmark lives in `bench/` and is not part of the published package; see [BENCHMARK.md](./BENCHMARK.md). Conventions and architecture decisions are in [CLAUDE.md](./CLAUDE.md).
 
 ## License
 
