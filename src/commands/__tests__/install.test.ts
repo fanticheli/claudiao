@@ -1,0 +1,129 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+
+const TEMPLATES = join(__dirname, '..', '..', '..', 'templates');
+let tmpRoot = '';
+const claudeDir = () => join(tmpRoot, 'claude');
+
+vi.mock('../../lib/paths.js', () => ({
+  get CLAUDE_DIR() { return claudeDir(); },
+  get CLAUDE_AGENTS_DIR() { return join(claudeDir(), 'agents'); },
+  get CLAUDE_SKILLS_DIR() { return join(claudeDir(), 'skills'); },
+  get CLAUDE_COMMANDS_DIR() { return join(claudeDir(), 'commands'); },
+  get CLAUDE_BIN_DIR() { return join(claudeDir(), 'bin'); },
+  get CONFIG_FILE() { return join(claudeDir(), '.claudiao.json'); },
+  get USER_BIN_DIR() { return join(tmpRoot, 'local-bin'); },
+  get LOCAL_CONFIG_FILE() { return join(tmpRoot, 'claudiao', 'local.json'); },
+  getTemplatesPath: () => TEMPLATES,
+  getAgentsSource: () => join(TEMPLATES, 'agents'),
+  getSkillsSource: () => join(TEMPLATES, 'skills'),
+  getCommandsSource: () => join(TEMPLATES, 'commands'),
+}));
+
+interface RunnerCall { command: string; args: string[] }
+
+function fakeRunner(installed: Set<string>, calls: RunnerCall[]) {
+  return (command: string, args: string[]) => {
+    calls.push({ command, args });
+    if (args[1] === 'get') return { status: installed.has(args[2]) ? 0 : 1, stdout: '' };
+    if (args[1] === 'add') {
+      installed.add(args[4]);
+      return { status: 0, stdout: '' };
+    }
+    return { status: 1, stdout: '' };
+  };
+}
+
+function snapshot(dir: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current)) {
+      const path = join(current, entry);
+      const stat = lstatSync(path);
+      const key = relative(dir, path);
+      if (stat.isSymbolicLink()) result[key] = `-> ${readlinkSync(path)}`;
+      else if (stat.isDirectory()) walk(path);
+      else result[key] = `${stat.mode.toString(8)} ${readFileSync(path, 'utf-8')}`;
+    }
+  };
+  walk(dir);
+  return result;
+}
+
+beforeEach(() => {
+  tmpRoot = mkdtempSync(join(tmpdir(), 'claudiao-install-'));
+  mkdirSync(join(claudeDir(), 'commands'), { recursive: true });
+  mkdirSync(join(tmpRoot, 'local-bin'));
+  writeFileSync(join(claudeDir(), 'settings.json'), JSON.stringify({
+    model: 'opus',
+    hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: '/x/sql-write-guard.mjs', timeout: 5 }] }] },
+  }, null, 2));
+  writeFileSync(join(claudeDir(), 'commands', 'bug.md'), '---\ndescription: local copy\n---\nlocal\n');
+  vi.resetModules();
+});
+
+afterEach(() => {
+  rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+describe('claudiao install', () => {
+  it('produces zero diff on the second run', async () => {
+    const { install } = await import('../install.js');
+    const installed = new Set<string>();
+    const calls: RunnerCall[] = [];
+    await install({ modules: 'core,quality,security,jira-slack,db-wrapper,aws-docs', runner: fakeRunner(installed, calls) });
+    const afterFirst = snapshot(tmpRoot);
+    expect(Object.keys(afterFirst)).toEqual(expect.arrayContaining([
+      'claude/hooks/claudiao-eslint-fix.mjs',
+      'claude/hooks/claudiao-redact-secrets.py',
+      'claude/bin/claudiao-db.mjs',
+      'local-bin/claudiao-db',
+      'claude/commands/eod.md',
+      'claude/.claudiao.json',
+    ]));
+    expect(afterFirst['claude/settings.json']).toContain('claudiao-worktree-cleanup.mjs');
+    expect(afterFirst['claude/settings.json']).toContain('Read(**/.env*)');
+
+    vi.resetModules();
+    const again = await import('../install.js');
+    await again.install({ runner: fakeRunner(installed, calls) });
+    expect(snapshot(tmpRoot)).toEqual(afterFirst);
+    expect(calls.filter((call) => call.args[1] === 'add').map((call) => call.args[4])).toEqual(['context7', 'aws-docs']);
+  });
+
+  it('keeps foreign hooks, settings and local files untouched', async () => {
+    const { install } = await import('../install.js');
+    await install({ modules: 'core,jira-slack', runner: fakeRunner(new Set(), []) });
+    const settings = JSON.parse(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8'));
+    expect(settings.model).toBe('opus');
+    expect(settings.hooks.PreToolUse[0].hooks[0].command).toBe('/x/sql-write-guard.mjs');
+    expect(readFileSync(join(claudeDir(), 'commands', 'bug.md'), 'utf-8')).toContain('local copy');
+    expect(lstatSync(join(claudeDir(), 'commands', 'eod.md')).isSymbolicLink()).toBe(true);
+  });
+
+  it('writes nothing in dry-run', async () => {
+    const before = snapshot(tmpRoot);
+    const { install } = await import('../install.js');
+    await install({ dryRun: true, runner: fakeRunner(new Set(), []) });
+    expect(snapshot(tmpRoot)).toEqual(before);
+  });
+
+  it('unlinks package items of a module that was turned off', async () => {
+    const { install } = await import('../install.js');
+    await install({ modules: 'core,jira-slack', runner: fakeRunner(new Set(['context7']), []) });
+    vi.resetModules();
+    const again = await import('../install.js');
+    await again.install({ modules: 'core', runner: fakeRunner(new Set(['context7']), []) });
+    expect(readdirSync(join(claudeDir(), 'commands'))).toEqual(['bug.md']);
+  });
+
+  it('makes doctor report the installed modules as in sync with the package', async () => {
+    const { printSetupReport } = await import('../doctor-setup.js');
+    expect(printSetupReport(tmpRoot)).toBeGreaterThan(0);
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(), []) });
+    expect(printSetupReport(tmpRoot)).toBe(0);
+  });
+});

@@ -7,6 +7,7 @@ import { listAgents, listSkills, listCommands } from './commands/list.js';
 import { doctor } from './commands/doctor.js';
 import { removeAgent, removeSkill, removeCommand } from './commands/remove.js';
 import { update } from './commands/update.js';
+import { install } from './commands/install.js';
 import { installPlugin } from './commands/install-plugin.js';
 import { installHooks, uninstallHooks, listHooks } from './commands/hooks.js';
 import { installStatusline, uninstallStatusline, listStatusline } from './commands/statusline.js';
@@ -111,11 +112,17 @@ list
 // ============================================================
 program
   .command('install')
-  .description('[REMOVIDO v1.4.0] Use `claude /plugin install <nome>` (nativo do Claude Code)')
-  .argument('[type]', 'Tipo (ignorado — comando removido)')
-  .argument('[name]', 'Nome (ignorado — comando removido)')
-  .action((_type?: string, _name?: string) => {
-    installPlugin();
+  .description('Instala os módulos do .claudiao.json (core, quality, security, jira-slack, db-wrapper, aws-docs) de forma idempotente')
+  .argument('[legacyType]', 'Removido na v1.4.0: plugins ficam com `claude /plugin install`')
+  .argument('[legacyName]', 'Removido na v1.4.0')
+  .option('--modules <lista>', 'Define os módulos ativos (CSV) e grava no .claudiao.json')
+  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .action(async (legacyType: string | undefined, _legacyName: string | undefined, options: { modules?: string; dryRun?: boolean }) => {
+    if (legacyType) {
+      installPlugin();
+      return;
+    }
+    await install(options);
   });
 
 // ============================================================

@@ -10,7 +10,7 @@ Você vai criar um card de bug no Jira seguindo o fluxo **fanti-flow**.
 
 ## Passos
 
-1. **Carregar config**: leia `~/.claude/skills/fanti-flow-config/SKILL.md`. Use os templates e padrões dele.
+1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
 
 2. **Identificar projeto Jira** seguindo a ordem definida na skill:
    - Flag `--project=KEY` no input?

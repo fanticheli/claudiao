@@ -1,0 +1,128 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { PACKAGE_ROOT } from '../paths.js';
+import { planSetup, applyDenyRules, categoriesForModules } from '../setup.js';
+import { MODULES, SECURITY_DENY_RULES, defaultModules, resolveActiveModules, belongsToActiveModule } from '../modules.js';
+import type { SettingsJson } from '../hooks.js';
+
+const HOOKS_DIR = '/home/user/.claude/hooks';
+
+function userSettings(): SettingsJson {
+  return {
+    model: 'opus',
+    permissions: { allow: ['Bash(ls:*)'], deny: ['Read(**/.env)'] },
+    hooks: {
+      PreToolUse: [
+        { matcher: 'Bash', hooks: [{ type: 'command', command: '/home/user/.claude/hooks/sql-write-guard.mjs', timeout: 5 }] },
+        {
+          matcher: 'Edit|Write|MultiEdit|NotebookEdit|Bash|Agent|Task',
+          hooks: [{ type: 'command', command: `${HOOKS_DIR}/claudiao-review-gate.mjs`, timeout: 15 }],
+        },
+      ],
+      SessionEnd: [{ hooks: [{ type: 'command', command: 'python3 /home/user/.claude/scripts/redact-secrets.py --hook', timeout: 60 }] }],
+    },
+  };
+}
+
+describe('planSetup', () => {
+  it('produces zero diff when run twice', () => {
+    const first = planSetup({ settings: userSettings(), config: {}, activeModules: defaultModules(), hooksDir: HOOKS_DIR });
+    const second = planSetup({ settings: first.settings, config: first.config, activeModules: defaultModules(), hooksDir: HOOKS_DIR });
+    expect(JSON.stringify(second.settings)).toBe(JSON.stringify(first.settings));
+    expect(JSON.stringify(second.config)).toBe(JSON.stringify(first.config));
+  });
+
+  it('keeps everything that is not claudiao-* intact', () => {
+    const { settings } = planSetup({ settings: userSettings(), config: {}, activeModules: defaultModules(), hooksDir: HOOKS_DIR });
+    expect(settings.model).toBe('opus');
+    expect((settings.permissions as { allow: string[] }).allow).toEqual(['Bash(ls:*)']);
+    const commands = Object.values(settings.hooks ?? {}).flatMap((list) => (list ?? []).flatMap((m) => m.hooks.map((h) => h.command)));
+    expect(commands).toContain('/home/user/.claude/hooks/sql-write-guard.mjs');
+    expect(commands).toContain('python3 /home/user/.claude/scripts/redact-secrets.py --hook');
+  });
+
+  it('preserves a timeout the user already tuned on a claudiao hook', () => {
+    const settings = userSettings();
+    settings.hooks!.PreToolUse![1].hooks[0].timeout = 30;
+    const result = planSetup({ settings, config: {}, activeModules: ['core'], hooksDir: HOOKS_DIR });
+    const gate = result.settings.hooks!.PreToolUse!.flatMap((m) => m.hooks).find((h) => h.command.endsWith('claudiao-review-gate.mjs'));
+    expect(gate?.timeout).toBe(30);
+  });
+
+  it('registers every hook of the active modules on their events', () => {
+    const { settings } = planSetup({ settings: {}, config: {}, activeModules: ['quality'], hooksDir: HOOKS_DIR });
+    expect(settings.hooks?.PostToolUse?.[0]).toMatchObject({ matcher: 'Edit|Write|MultiEdit' });
+    expect(settings.hooks?.Stop?.[0].hooks[0]).toMatchObject({ command: `${HOOKS_DIR}/claudiao-typecheck.mjs`, timeout: 180 });
+  });
+
+  it('removes hooks of a module that was turned off, and only them', () => {
+    const withQuality = planSetup({ settings: userSettings(), config: {}, activeModules: ['core', 'quality'], hooksDir: HOOKS_DIR });
+    const withoutQuality = planSetup({ settings: withQuality.settings, config: withQuality.config, activeModules: ['core'], hooksDir: HOOKS_DIR });
+    const commands = Object.values(withoutQuality.settings.hooks ?? {}).flatMap((list) => (list ?? []).flatMap((m) => m.hooks.map((h) => h.command)));
+    expect(commands.some((c) => c.includes('claudiao-eslint-fix'))).toBe(false);
+    expect(commands.some((c) => c.includes('claudiao-review-gate'))).toBe(true);
+    expect(commands).toContain('/home/user/.claude/hooks/sql-write-guard.mjs');
+  });
+
+  it('records which deny rules it added and keeps rules the user already had', () => {
+    const { settings, config } = planSetup({ settings: userSettings(), config: {}, activeModules: ['security'], hooksDir: HOOKS_DIR });
+    const deny = (settings.permissions as { deny: string[] }).deny;
+    expect(deny[0]).toBe('Read(**/.env)');
+    for (const rule of SECURITY_DENY_RULES) expect(deny).toContain(rule);
+    expect(config.managed?.deny).toEqual([...SECURITY_DENY_RULES].sort());
+  });
+});
+
+describe('applyDenyRules', () => {
+  it('removes only the rules it manages when they are no longer required', () => {
+    const settings: SettingsJson = { permissions: { deny: ['Read(**/.env)', 'Bash(env)'] } };
+    const result = applyDenyRules(settings, [], ['Bash(env)']);
+    expect((result.settings.permissions as { deny: string[] }).deny).toEqual(['Read(**/.env)']);
+    expect(result.managed).toEqual([]);
+  });
+
+  it('does not take ownership of a rule the user wrote before', () => {
+    const settings: SettingsJson = { permissions: { deny: ['Bash(env)'] } };
+    const result = applyDenyRules(settings, ['Bash(env)'], []);
+    expect(result.managed).toEqual([]);
+    const removal = applyDenyRules(result.settings, [], result.managed);
+    expect((removal.settings.permissions as { deny: string[] }).deny).toEqual(['Bash(env)']);
+  });
+});
+
+describe('modules', () => {
+  it('falls back to the default modules and drops unknown ids', () => {
+    expect(resolveActiveModules(undefined)).toEqual(['core', 'quality', 'security']);
+    expect(resolveActiveModules(['aws-docs', 'nope', 'core'])).toEqual(['core', 'aws-docs']);
+  });
+
+  it('assigns unclaimed items to core and claimed items to their module', () => {
+    expect(belongsToActiveModule('commands', 'bug', ['core'])).toBe(false);
+    expect(belongsToActiveModule('commands', 'bug', ['core', 'jira-slack'])).toBe(true);
+    expect(belongsToActiveModule('agents', 'nodejs-specialist', ['core'])).toBe(true);
+  });
+
+  it('installs the security auditor, command and skill only with the security module', () => {
+    for (const [kind, name] of [['agents', 'security-auditor'], ['commands', 'security'], ['skills', 'security-checklist']] as const) {
+      expect(belongsToActiveModule(kind, name, ['core', 'quality'])).toBe(false);
+      expect(belongsToActiveModule(kind, name, ['core', 'quality', 'security'])).toBe(true);
+    }
+  });
+
+  it('points every agent, command and skill a module claims to a bundled template', () => {
+    const templates = join(PACKAGE_ROOT, 'templates');
+    const missing = MODULES.flatMap((module) => [
+      ...module.agents.filter((name) => !existsSync(join(templates, 'agents', `${name}.md`))),
+      ...module.commands.filter((name) => !existsSync(join(templates, 'commands', `${name}.md`))),
+      ...module.skills.filter((name) => !existsSync(join(templates, 'skills', name, 'SKILL.md'))),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('maps every module hook id to a real hook category', () => {
+    const ids = categoriesForModules(['core', 'quality', 'security']).map((c) => c.id);
+    expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup']));
+    expect(ids).toHaveLength(15);
+  });
+});

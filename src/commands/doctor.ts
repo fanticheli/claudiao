@@ -20,6 +20,7 @@ import {
 } from '../lib/statusline.js';
 import { readSettings } from '../lib/hooks.js';
 import { getAttributionState } from '../lib/attribution.js';
+import { printSetupReport } from './doctor-setup.js';
 
 const CLAUDE_CODE_MANAGED_SKILL_DIRS = new Set(['synced']);
 
@@ -340,6 +341,8 @@ export function doctor(): void {
   } else {
     dim('Atribuicao do Claude Code ativa (padrao). Desative com: claudiao attribution off');
   }
+
+  issues += printSetupReport();
 
   // Summary (bold colored header preserved via raw — dim/success/warn all
   // prefix content so we use raw to keep exact output)

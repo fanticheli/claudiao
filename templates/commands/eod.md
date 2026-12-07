@@ -10,7 +10,7 @@ Você vai fechar o dia do usuário: atualizar cards Jira e postar status no Slac
 
 ## Passos
 
-1. **Carregar config**: leia `~/.claude/skills/fanti-flow-config/SKILL.md`.
+1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
 
 2. **Descobrir atividade de hoje** — pra cada repo listado no mapa "Repo local → Project key" da skill, rode em paralelo:
    ```bash

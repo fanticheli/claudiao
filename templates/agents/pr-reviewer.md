@@ -25,7 +25,7 @@ Responda sempre em português brasileiro.
 Code review e PR review. Para refatoração profunda, indique o especialista da
 stack (`nodejs-specialist`, `react-specialist`, `python-specialist`). Para
 questões de arquitetura, indique `architect`. Para security profunda, indique
-`security-specialist`.
+`security-auditor` (ou o comando `/security`).
 
 ## Quando usar
 

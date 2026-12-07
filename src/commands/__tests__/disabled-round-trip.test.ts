@@ -106,3 +106,37 @@ describe('a disabled item stays disabled across update and init', () => {
     expect(existsSync(join(AGENTS_DIR, 'gcp-specialist.md'))).toBe(false);
   });
 });
+
+describe('an item of an inactive module stays unlinked across update and init', () => {
+  const auditorBody = agentBody.replace('gcp-specialist', 'security-auditor');
+
+  beforeEach(() => {
+    writeFileSync(join(TEMPLATE_AGENTS, 'security-auditor.md'), auditorBody);
+    writeFileSync(CONFIG_FILE, JSON.stringify({ modules: ['core', 'quality'] }));
+  });
+
+  it('update and update --force skip the agent of the inactive security module', async () => {
+    const { update } = await import('../update.js');
+    update();
+    update({ force: true });
+
+    expect(existsSync(join(AGENTS_DIR, 'security-auditor.md'))).toBe(false);
+    expect(existsSync(join(AGENTS_DIR, 'nodejs-specialist.md'))).toBe(true);
+  });
+
+  it('init skips it too and keeps the selected modules', async () => {
+    const { init } = await import('../init.js');
+    await init();
+
+    expect(existsSync(join(AGENTS_DIR, 'security-auditor.md'))).toBe(false);
+    expect(JSON.parse(readFileSync(CONFIG_FILE, 'utf-8')).modules).toEqual(['core', 'quality']);
+  });
+
+  it('update links it once the module is active again', async () => {
+    writeFileSync(CONFIG_FILE, JSON.stringify({ modules: ['core', 'quality', 'security'] }));
+    const { update } = await import('../update.js');
+    update();
+
+    expect(existsSync(join(AGENTS_DIR, 'security-auditor.md'))).toBe(true);
+  });
+});

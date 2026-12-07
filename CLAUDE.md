@@ -69,6 +69,9 @@ O hook lê o payload de `fd 0`, e sem o guard qualquer `import` das suas funçõ
 ### Parsing de comando shell é compartilhado
 `templates/hooks/lib/shell.mjs` expõe `unquotedSegments` (divide em `&&`, `||`, `|`, `;` e newline respeitando aspas) e `commandSegments` (remove wrappers como `sudo`, `timeout`, `xargs`, `then`, parênteses e atribuições, e entra em `bash -c`/`eval`). Hook que decide por comando deve usar `commandSegments`, senão escapa por wrapper — foi assim que `PR_URL=$(gh pr create)` furou o gate.
 
+### Módulos e valores locais
+`src/lib/modules.ts` mapeia cada módulo para hooks, comandos, skills, regras de deny, MCPs e binários. Item sem módulo pertence ao `core`. `src/lib/setup.ts` calcula o settings final de forma pura (testável e idempotente) e `src/commands/install.ts` faz o IO, gravando só quando o conteúdo muda. Valores de máquina/empresa nunca entram em `templates/`: vão para `~/.claudiao/local.json`, lido em tempo de execução pelos comandos e pelo `claudiao-db`.
+
 ### Conteúdo publicado no npm é genérico
 `templates/` vai no pacote público: nada de nome de pessoa, host de banco, usuário de Vault, ticket real ou caminho de máquina. `files` exclui `templates/hooks/tests` e `templates/**/__pycache__`.
 
@@ -76,7 +79,7 @@ O hook lê o payload de `fd 0`, e sem o guard qualquer `import` das suas funçõ
 `readSettings()` (leniente, para `list`/`doctor`) × `readSettingsForWrite()` (estrita, obrigatória em read→modify→write, para nunca apagar config de outros plugins). `writeSettings()` é atômica (tmp + rename).
 
 ### Gestão de plugins foi removida (v1.5.0)
-Plugins são responsabilidade do sistema nativo (`claude /plugin`). `claudiao install` é só stub de deprecação.
+Plugins são responsabilidade do sistema nativo (`claude /plugin`). `claudiao install <tipo> <nome>` ainda mostra a mensagem de deprecação; `claudiao install` sem argumentos é o instalador por módulos (v1.12.0).
 
 ## Convenções
 

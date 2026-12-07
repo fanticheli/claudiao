@@ -1,0 +1,8 @@
+title = "claudiao"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixture vulnerável de propósito do teste de aceite do módulo security"
+paths = ['''^test/fixtures/security-vulnerable/''']
