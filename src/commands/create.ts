@@ -16,21 +16,21 @@ import { banner, success, error, warn, heading, info, raw } from '../lib/format.
 
 export async function createAgent(description?: string): Promise<void> {
   banner();
-  heading('Criar novo agente');
+  heading('Create a new agent');
 
   const answers = await inquirer.prompt([
     {
       type: 'input',
       name: 'description',
-      message: 'Descreva o agente (o que ele faz, em que e especialista):',
+      message: 'Describe the agent (what it does, what it specializes in):',
       default: description,
       when: !description,
-      validate: (v: string) => v.length > 10 || 'Descreva com pelo menos 10 caracteres',
+      validate: (v: string) => v.length > 10 || 'Use at least 10 characters',
     },
     {
       type: 'input',
       name: 'name',
-      message: 'Nome do agente (kebab-case):',
+      message: 'Agent name (kebab-case):',
       default: (ans: Record<string, string>) => {
         const desc = description || ans.description || '';
         // Extract a reasonable name from description
@@ -46,7 +46,7 @@ export async function createAgent(description?: string): Promise<void> {
     {
       type: 'input',
       name: 'title',
-      message: 'Titulo do agente (ex: Go Specialist Agent):',
+      message: 'Agent title (e.g. Go Specialist Agent):',
       default: (ans: Record<string, string>) => {
         return ans.name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + ' Agent';
       },
@@ -54,22 +54,22 @@ export async function createAgent(description?: string): Promise<void> {
     {
       type: 'input',
       name: 'intro',
-      message: 'Frase de introducao (quem e o agente):',
+      message: 'Intro sentence (who the agent is):',
       default: (ans: Record<string, string>) => {
         const desc = description || ans.description;
-        return `Voce e um engenheiro senior especializado. ${desc}`;
+        return `You are a specialized senior engineer. ${desc}`;
       },
     },
     {
       type: 'input',
       name: 'scope',
-      message: 'Escopo (o que o agente responde e o que NAO responde):',
-      default: 'Responda APENAS sobre o dominio descrito acima. Para questoes fora do escopo, indique o agente apropriado.',
+      message: 'Scope (what the agent answers and what it does NOT answer):',
+      default: 'Answer ONLY about the domain described above. For out-of-scope questions, point to the appropriate agent.',
     },
     {
       type: 'checkbox',
       name: 'tools',
-      message: 'Ferramentas disponiveis:',
+      message: 'Available tools:',
       choices: [
         { name: 'Read', checked: true },
         { name: 'Write', checked: true },
@@ -83,7 +83,7 @@ export async function createAgent(description?: string): Promise<void> {
     {
       type: 'list',
       name: 'category',
-      message: 'Categoria:',
+      message: 'Category:',
       choices: [
         { name: 'Desenvolvimento', value: 'dev' },
         { name: 'Cloud & Infra', value: 'cloud' },
@@ -98,30 +98,30 @@ export async function createAgent(description?: string): Promise<void> {
       name: 'model',
       message: 'Modelo:',
       choices: [
-        { name: 'opus (melhor raciocinio — recomendado pra agentes)', value: 'opus' },
-        { name: 'sonnet (mais rapido e barato)', value: 'sonnet' },
+        { name: 'opus (best reasoning, recommended for agents)', value: 'opus' },
+        { name: 'sonnet (faster and cheaper)', value: 'sonnet' },
       ],
       default: 'opus',
     },
     {
       type: 'input',
       name: 'whenToUse',
-      message: 'Quando usar (separe cenarios com ;):',
-      default: 'Quando o usuario perguntar sobre o dominio deste agente',
+      message: 'When to use (separate scenarios with ;):',
+      default: 'When the user asks about this agent\'s domain',
       filter: (v: string) => v.split(';').map((s: string) => s.trim()).filter(Boolean),
     },
     {
       type: 'input',
       name: 'principles',
-      message: 'Principios do agente (separe com ;):',
-      default: 'Qualidade acima de velocidade; Respeitar padroes existentes do projeto; Sugerir testes pra toda mudanca',
+      message: 'Agent principles (separate with ;):',
+      default: 'Quality over speed; Follow the existing project patterns; Suggest tests for every change',
       filter: (v: string) => v.split(';').map((s: string) => s.trim()).filter(Boolean),
     },
     {
       type: 'input',
       name: 'antiPatterns',
-      message: 'Anti-patterns que sempre flagra (separe com ;):',
-      default: 'Codigo sem testes; Secrets hardcoded; Error handling generico',
+      message: 'Anti-patterns it always flags (separate with ;):',
+      default: 'Code without tests; Hardcoded secrets; Generic error handling',
       filter: (v: string) => v.split(';').map((s: string) => s.trim()).filter(Boolean),
     },
   ]);
@@ -150,59 +150,59 @@ export async function createAgent(description?: string): Promise<void> {
     const { overwrite } = await inquirer.prompt([{
       type: 'confirm',
       name: 'overwrite',
-      message: `Agente ${answers.name} ja existe. Sobrescrever?`,
+      message: `Agent ${answers.name} already exists. Overwrite?`,
       default: false,
     }]);
     if (!overwrite) {
-      error('Cancelado.');
+      error('Cancelled.');
       return;
     }
   }
 
   writeFileSync(agentFilePath, agentContent);
-  success(`Agente salvo em ${chalk.dim(agentFilePath)}`);
+  success(`Agent saved at ${chalk.dim(agentFilePath)}`);
 
   const validation = validateAgentFrontmatter(agentFilePath);
   if (hasErrors(validation)) {
     const errs = validation.issues.filter((i) => i.severity === 'error');
-    error(`Frontmatter invalido: ${errs.map((i) => i.message).join('; ')}`);
-    error('Arquivo salvo mas nao foi linkado. Corrija o frontmatter e rode `claudiao update`.');
+    error(`Invalid frontmatter: ${errs.map((i) => i.message).join('; ')}`);
+    error('File saved but not linked. Fix the frontmatter and run `claudiao update`.');
     process.exitCode = 1;
     return;
   }
   if (hasWarnings(validation)) {
     const warns = validation.issues.filter((i) => i.severity === 'warn');
-    warn(`Avisos de frontmatter: ${warns.map((i) => i.message).join('; ')}`);
+    warn(`Frontmatter warnings: ${warns.map((i) => i.message).join('; ')}`);
   }
 
   // Create symlink
   ensureDir(CLAUDE_AGENTS_DIR);
   const target = join(CLAUDE_AGENTS_DIR, `${answers.name}.md`);
   createSymlink(agentFilePath, target);
-  success(`Symlink criado em ~/.claude/agents/${answers.name}.md`);
+  success(`Symlink created at ~/.claude/agents/${answers.name}.md`);
 
   raw('');
-  info(`Agente ${chalk.bold(answers.name)} pronto! Abra o Claude Code e ele sera invocado automaticamente.`);
+  info(`Agent ${chalk.bold(answers.name)} is ready! Open Claude Code and it will be invoked automatically.`);
   raw('');
 }
 
 export async function createSkill(description?: string): Promise<void> {
   banner();
-  heading('Criar nova skill');
+  heading('Create a new skill');
 
   const answers = await inquirer.prompt([
     {
       type: 'input',
       name: 'description',
-      message: 'Descreva a skill (o que ela faz, que template/checklist fornece):',
+      message: 'Describe the skill (what it does, which template/checklist it provides):',
       default: description,
       when: !description,
-      validate: (v: string) => v.length > 10 || 'Descreva com pelo menos 10 caracteres',
+      validate: (v: string) => v.length > 10 || 'Use at least 10 characters',
     },
     {
       type: 'input',
       name: 'name',
-      message: 'Nome da skill (kebab-case, sera o slash command):',
+      message: 'Skill name (kebab-case, it becomes the slash command):',
       default: (ans: Record<string, string>) => {
         const desc = description || ans.description || '';
         const words = desc.toLowerCase()
@@ -217,7 +217,7 @@ export async function createSkill(description?: string): Promise<void> {
     {
       type: 'input',
       name: 'title',
-      message: 'Titulo da skill:',
+      message: 'Skill title:',
       default: (ans: Record<string, string>) => {
         return ans.name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       },
@@ -225,7 +225,7 @@ export async function createSkill(description?: string): Promise<void> {
     {
       type: 'checkbox',
       name: 'tools',
-      message: 'Ferramentas disponiveis:',
+      message: 'Available tools:',
       choices: [
         { name: 'Read', checked: true },
         { name: 'Write', checked: true },
@@ -238,14 +238,14 @@ export async function createSkill(description?: string): Promise<void> {
     {
       type: 'input',
       name: 'whenToActivate',
-      message: 'Quando ativar (separe cenarios com ;):',
-      default: 'Quando o usuario pedir o template; Quando precisar do checklist',
+      message: 'When to activate (separate scenarios with ;):',
+      default: 'When the user asks for the template; When the checklist is needed',
       filter: (v: string) => v.split(';').map((s: string) => s.trim()).filter(Boolean),
     },
     {
       type: 'editor',
       name: 'templateContent',
-      message: 'Conteudo do template/checklist (abre editor):',
+      message: 'Template/checklist content (opens an editor):',
       default: '```markdown\n# Template\n\n- [ ] Item 1\n- [ ] Item 2\n- [ ] Item 3\n```',
     },
   ]);
@@ -272,38 +272,38 @@ export async function createSkill(description?: string): Promise<void> {
     const { overwrite } = await inquirer.prompt([{
       type: 'confirm',
       name: 'overwrite',
-      message: `Skill ${answers.name} ja existe. Sobrescrever?`,
+      message: `Skill ${answers.name} already exists. Overwrite?`,
       default: false,
     }]);
     if (!overwrite) {
-      error('Cancelado.');
+      error('Cancelled.');
       return;
     }
   }
 
   writeFileSync(skillFilePath, skillContent);
-  success(`Skill salva em ${chalk.dim(skillFilePath)}`);
+  success(`Skill saved at ${chalk.dim(skillFilePath)}`);
 
   const validation = validateSkillFrontmatter(skillFilePath);
   if (hasErrors(validation)) {
     const errs = validation.issues.filter((i) => i.severity === 'error');
-    error(`Frontmatter invalido: ${errs.map((i) => i.message).join('; ')}`);
-    error('Arquivo salvo mas nao foi linkado. Corrija o frontmatter e rode `claudiao update`.');
+    error(`Invalid frontmatter: ${errs.map((i) => i.message).join('; ')}`);
+    error('File saved but not linked. Fix the frontmatter and run `claudiao update`.');
     process.exitCode = 1;
     return;
   }
   if (hasWarnings(validation)) {
     const warns = validation.issues.filter((i) => i.severity === 'warn');
-    warn(`Avisos de frontmatter: ${warns.map((i) => i.message).join('; ')}`);
+    warn(`Frontmatter warnings: ${warns.map((i) => i.message).join('; ')}`);
   }
 
   // Create symlink
   ensureDir(CLAUDE_SKILLS_DIR);
   const skillTarget = join(CLAUDE_SKILLS_DIR, answers.name);
   createSymlink(skillDir, skillTarget);
-  success(`Symlink criado em ~/.claude/skills/${answers.name}`);
+  success(`Symlink created at ~/.claude/skills/${answers.name}`);
 
   raw('');
-  info(`Skill pronta! Use ${chalk.yellow('/' + answers.name)} no Claude Code.`);
+  info(`Skill ready! Use ${chalk.yellow('/' + answers.name)} in Claude Code.`);
   raw('');
 }

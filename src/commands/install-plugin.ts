@@ -2,13 +2,13 @@ import chalk from 'chalk';
 import { output } from '../lib/format.js';
 
 export function installPlugin(_name?: string): void {
-  output.warn(`O comando 'claudiao install plugin' foi removido na v1.4.0.`);
+  output.warn(`The 'claudiao install plugin' command was removed in v1.4.0.`);
   output.raw('');
-  output.info('O claudiao agora foca apenas em gerenciar os próprios agents, skills e hooks.');
-  output.info('Pra instalar plugins do Claude Code (superpowers, claude-mem, etc.), use:');
+  output.info('claudiao now only manages its own agents, skills and hooks.');
+  output.info('To install Claude Code plugins (superpowers, claude-mem, etc.), use:');
   output.raw('');
-  output.raw(`  ${chalk.cyan('claude /plugin install <nome-do-plugin>')}`);
+  output.raw(`  ${chalk.cyan('claude /plugin install <plugin-name>')}`);
   output.raw('');
-  output.info('Documentação oficial: https://docs.claude.com/en/docs/claude-code/plugins');
+  output.info('Official documentation: https://docs.claude.com/en/docs/claude-code/plugins');
   process.exit(1);
 }

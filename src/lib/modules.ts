@@ -40,7 +40,7 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Padrões de código, review gate, brevidade, handoff, limpeza de worktree e Context7',
+    description: 'Code standards, review gate, brevity, handoff, worktree cleanup and Context7',
     enabledByDefault: true,
     hooks: ['no-comments', 'english-code', 'commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
     agents: [],
@@ -52,7 +52,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     id: 'quality',
-    description: 'eslint --fix no arquivo editado e tsc --noEmit no fim do turno',
+    description: 'eslint --fix on the edited file and tsc --noEmit at the end of the turn',
     enabledByDefault: true,
     hooks: ['eslint-fix', 'typecheck'],
     agents: [],
@@ -64,7 +64,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     id: 'security',
-    description: 'Deny de arquivos sensíveis, gitleaks antes do commit, guarda de credencial, redação de segredos e auditoria com /security',
+    description: 'Deny rules for sensitive files, gitleaks before commit, credential guards, secret redaction and /security audits',
     enabledByDefault: true,
     hooks: ['security', 'credentials', 'prompt-credential-guard', 'redact-secrets', 'gitleaks'],
     agents: ['security-auditor'],
@@ -76,7 +76,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     id: 'jira-slack',
-    description: 'Comandos /bug, /bug-close, /eod e /plan lendo projeto e canais de ~/.claudiao/local.json',
+    description: '/bug, /bug-close, /eod and /plan commands reading projects and channels from ~/.claudiao/local.json',
     enabledByDefault: false,
     hooks: [],
     agents: [],
@@ -88,7 +88,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     id: 'db-wrapper',
-    description: 'claudiao-db: abre o Claude com credencial temporária do Vault, lendo bancos de ~/.claudiao/local.json',
+    description: 'claudiao-db: opens Claude with a temporary Vault credential, reading databases from ~/.claudiao/local.json',
     enabledByDefault: false,
     hooks: [],
     agents: [],
@@ -100,7 +100,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     id: 'aws-docs',
-    description: 'MCP da documentação da AWS com versão fixada',
+    description: 'AWS documentation MCP with a pinned version',
     enabledByDefault: false,
     hooks: [],
     agents: [],
@@ -130,7 +130,7 @@ export function resolveActiveModules(configured: unknown): ModuleId[] {
 
 export function findModule(id: ModuleId): ModuleDefinition {
   const found = MODULES.find((module) => module.id === id);
-  if (!found) throw new Error(`Módulo desconhecido: ${id}`);
+  if (!found) throw new Error(`Unknown module: ${id}`);
   return found;
 }
 

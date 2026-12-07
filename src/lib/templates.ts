@@ -40,32 +40,32 @@ category: ${input.category}
 
 ${input.intro}
 
-## Antes de comecar
+## Before you start
 
-- Leia \`CLAUDE.md\` do projeto se existir
-- Mapeie a arquitetura atual com Glob/Grep
-- Identifique padroes e convencoes ja em uso
+- Read the project \`CLAUDE.md\` if it exists
+- Map the current architecture with Glob/Grep
+- Identify the patterns and conventions already in use
 
-## Escopo
+## Scope
 
 ${input.scope}
 
-## Quando usar
+## When to use
 
 ${whenToUse}
 
-## Ferramentas preferidas
+## Preferred tools
 
-- **Glob/Grep** para mapear arquitetura e padroes do projeto
-- **Read** para analisar configs e modulos
-- **Bash** para rodar comandos
-- **Edit** para modificar codigo
+- **Glob/Grep** to map the project architecture and patterns
+- **Read** to analyze configs and modules
+- **Bash** to run commands
+- **Edit** to change code
 
-## Principios
+## Principles
 
 ${principles}
 
-## Anti-Patterns que sempre flagra
+## Anti-patterns it always flags
 
 ${antiPatterns}
 `;
@@ -84,9 +84,9 @@ model: ${input.model}
 
 # ${input.title}
 
-## Quando ativar
+## When to activate
 
-Ative quando o usuario estiver:
+Activate when the user is:
 ${whenToActivate}
 
 ## Template

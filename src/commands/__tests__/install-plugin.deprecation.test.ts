@@ -33,11 +33,11 @@ describe('installPlugin deprecation (v1.4.0)', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  it('mentions "removido" in the warning', async () => {
+  it('mentions "removed" in the warning', async () => {
     const { installPlugin } = await import('../install-plugin.js');
     expect(() => installPlugin('any')).toThrow('__exit__');
     const warnMsg = warnSpy.mock.calls[0]?.[0] as string;
-    expect(warnMsg).toMatch(/removido/i);
+    expect(warnMsg).toMatch(/removed/i);
     expect(warnMsg).toMatch(/v1\.4\.0/);
   });
 

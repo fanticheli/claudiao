@@ -30,7 +30,7 @@ export function enableItem(type: ItemType, name: string, options?: { dryRun?: bo
   heading(`Reativar ${type}: ${name}`);
 
   if (!VALID_NAME.test(name)) {
-    error(`Nome invalido: "${name}". Use letras minusculas, numeros e hifen.`);
+    error(`Invalid name: "${name}". Use lowercase letters, numbers and hyphens.`);
     return;
   }
 
@@ -38,38 +38,38 @@ export function enableItem(type: ItemType, name: string, options?: { dryRun?: bo
   const hasSource = Boolean(paths) && existsSync(paths!.source);
 
   if (!hasSource && !isDisabled(KIND[type], name)) {
-    error(`${type} "${name}" nao existe nos templates.`);
-    dim(`Rode \`claudiao list ${KIND[type]}\` pra ver os disponiveis.`);
+    error(`${type} "${name}" does not exist in the templates.`);
+    dim(`Run \`claudiao list ${KIND[type]}\` to see what is available.`);
     return;
   }
 
   if (options?.dryRun) {
-    info(`[dry-run] Tiraria ${name} da lista de desativados`);
-    if (hasSource) info(`[dry-run] Linkaria em ${paths!.target}`);
+    info(`[dry-run] Would remove ${name} from the disabled list`);
+    if (hasSource) info(`[dry-run] Would link at ${paths!.target}`);
     return;
   }
 
-  if (!enable(KIND[type], name)) warn(`${name} nao estava na lista de desativados.`);
+  if (!enable(KIND[type], name)) warn(`${name} was not in the disabled list.`);
 
   if (!hasSource) {
-    warn(`${name} saiu da lista, mas o fonte nao existe mais nos templates.`);
+    warn(`${name} left the list, but its source no longer exists in the templates.`);
     raw('');
     return;
   }
 
   if (existsSync(paths!.target)) {
-    info(`${name} ja esta instalado.`);
+    info(`${name} is already installed.`);
   } else {
     ensureDir(type === 'skill' ? CLAUDE_SKILLS_DIR : type === 'agent' ? CLAUDE_AGENTS_DIR : CLAUDE_COMMANDS_DIR);
     createSymlink(paths!.source, paths!.target);
-    success(`${name} reativado e linkado.`);
+    success(`${name} re-enabled and linked.`);
   }
   raw('');
 }
 
 export function listDisabled(): void {
   banner();
-  heading('Desativados (nao recriados por update/init)');
+  heading('Disabled (not recreated by update/init)');
 
   let total = 0;
   for (const kind of ['agents', 'skills', 'commands'] as DisabledKind[]) {
@@ -79,7 +79,7 @@ export function listDisabled(): void {
     raw(`  ${chalk.bold(kind)}: ${names.join(', ')}`);
   }
 
-  if (total === 0) info('Nada desativado.');
+  if (total === 0) info('Nothing disabled.');
   raw('');
-  dim('Desativar: `claudiao remove agent|skill|command <nome>`. Reativar: `claudiao enable agent|skill|command <nome>`.');
+  dim('Disable: `claudiao remove agent|skill|command <name>`. Re-enable: `claudiao enable agent|skill|command <name>`.');
 }

@@ -16,11 +16,11 @@ import { banner, success, warn, error, info, heading, dim, separator, raw } from
 
 export async function installHooks(options?: { only?: string; dryRun?: boolean }): Promise<void> {
   banner();
-  heading('Instalando hooks do claudiao');
+  heading('Installing claudiao hooks');
 
   const dryRun = options?.dryRun ?? false;
   if (dryRun) {
-    info('[dry-run] Nenhuma alteração será feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
@@ -30,7 +30,7 @@ export async function installHooks(options?: { only?: string; dryRun?: boolean }
   if (!dryRun) {
     const migrated = migrateClaudiaoHookMatchers();
     if (migrated > 0) {
-      dim(`Migrados ${migrated} hook(s) com matchers desatualizados de versões anteriores.`);
+      dim(`Migrated ${migrated} hook(s) with outdated matchers from previous versions.`);
     }
   }
 
@@ -39,26 +39,26 @@ export async function installHooks(options?: { only?: string; dryRun?: boolean }
   if (options?.only) {
     const parsed = parseOnlyFlag(options.only);
     if (!parsed.ok) {
-      error(`Categorias desconhecidas: ${parsed.invalid.join(', ')}`);
-      dim(`Disponíveis: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
+      error(`Unknown categories: ${parsed.invalid.join(', ')}`);
+      dim(`Available: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
       process.exit(1);
     }
     if (parsed.categories.length === 0) {
-      error('Nenhuma categoria informada em --only.');
+      error('No category given in --only.');
       process.exit(1);
     }
     selected = parsed.categories;
   } else {
     // Interactive: multi-select
-    raw(chalk.dim('  Hooks lembram de invocar skills em momentos críticos.'));
-    raw(chalk.dim('  São lembretes não-bloqueantes injetados no contexto do Claude.'));
+    raw(chalk.dim('  Hooks remind, validate or block at key moments of the session.'));
+    raw(chalk.dim('  Their messages are injected into Claude\'s context.'));
     raw('');
 
     const { picked } = await inquirer.prompt<{ picked: string[] }>([
       {
         type: 'checkbox',
         name: 'picked',
-        message: 'Selecione hooks pra instalar (espaço pra marcar, enter pra confirmar):',
+        message: 'Select hooks to install (space to toggle, enter to confirm):',
         choices: HOOK_CATEGORIES.map((c) => ({
           name: `${chalk.bold(c.name)} ${chalk.dim('— ' + c.description)}`,
           value: c.id,
@@ -68,14 +68,14 @@ export async function installHooks(options?: { only?: string; dryRun?: boolean }
     ]);
 
     if (picked.length === 0) {
-      warn('Nenhum hook selecionado. Abortando.');
+      warn('No hook selected. Aborting.');
       return;
     }
 
     selected = HOOK_CATEGORIES.filter((c) => picked.includes(c.id));
   }
 
-  // Mostra o que vai ser feito
+  // Shows what will be done
   raw('');
   for (const cat of selected) {
     info(`${chalk.bold(cat.name)} — ${chalk.dim(cat.description)}`);
@@ -83,46 +83,46 @@ export async function installHooks(options?: { only?: string; dryRun?: boolean }
   raw('');
 
   if (dryRun) {
-    info(`[dry-run] Copiaria ${selected.length} script(s) pra ~/.claude/hooks/`);
-    info(`[dry-run] Faria merge em ${SETTINGS_FILE}`);
+    info(`[dry-run] Would copy ${selected.length} script(s) to ~/.claude/hooks/`);
+    info(`[dry-run] Would merge into ${SETTINGS_FILE}`);
     return;
   }
 
   // Copy scripts
   const copied = copyHookScripts(selected);
-  success(`${copied.length} script(s) copiado(s) pra ~/.claude/hooks/`);
+  success(`${copied.length} script(s) copied to ~/.claude/hooks/`);
 
   // Merge into settings.json
   const settings = mergeHooksIntoSettings(selected);
   writeSettings(settings);
-  success(`Hooks registrados em ${SETTINGS_FILE}`);
+  success(`Hooks registered in ${SETTINGS_FILE}`);
 
   separator();
-  raw(chalk.green.bold('  Hooks do claudiao ativos.'));
+  raw(chalk.green.bold('  claudiao hooks active.'));
   separator();
 
-  raw(chalk.bold('  Próximos passos:'));
-  raw(`  ${chalk.cyan('1.')} Abra uma nova sessão do Claude Code (os hooks carregam no SessionStart)`);
-  raw(`  ${chalk.cyan('2.')} Edite um endpoint/componente/migration — o lembrete aparece automaticamente`);
-  raw(`  ${chalk.cyan('3.')} Rode ${chalk.yellow('claudiao hooks list')} pra ver o que está ativo`);
-  raw(`  ${chalk.cyan('4.')} Rode ${chalk.yellow('claudiao hooks uninstall')} pra remover`);
+  raw(chalk.bold('  Next steps:'));
+  raw(`  ${chalk.cyan('1.')} Open a new Claude Code session (hooks load on SessionStart)`);
+  raw(`  ${chalk.cyan('2.')} Edit an endpoint, component or migration and the reminder shows up automatically`);
+  raw(`  ${chalk.cyan('3.')} Run ${chalk.yellow('claudiao hooks list')} to see what is active`);
+  raw(`  ${chalk.cyan('4.')} Run ${chalk.yellow('claudiao hooks uninstall')} to remove them`);
   raw('');
 }
 
 export async function uninstallHooks(options?: { yes?: boolean; only?: string }): Promise<void> {
   banner();
-  heading('Removendo hooks do claudiao');
+  heading('Removing claudiao hooks');
 
   let filterIds: string[] | undefined;
   if (options?.only) {
     const parsed = parseOnlyFlag(options.only);
     if (!parsed.ok) {
-      error(`Categorias desconhecidas: ${parsed.invalid.join(', ')}`);
-      dim(`Disponíveis: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
+      error(`Unknown categories: ${parsed.invalid.join(', ')}`);
+      dim(`Available: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
       process.exit(1);
     }
     if (parsed.categories.length === 0) {
-      error('Nenhuma categoria informada em --only.');
+      error('No category given in --only.');
       process.exit(1);
     }
     filterIds = parsed.categories.map((c) => c.id);
@@ -130,7 +130,7 @@ export async function uninstallHooks(options?: { yes?: boolean; only?: string })
 
   const installed = listInstalledHooks();
   if (installed.length === 0) {
-    info('Nenhum hook do claudiao instalado. Nada a remover.');
+    info('No claudiao hooks installed. Nothing to remove.');
     return;
   }
 
@@ -139,21 +139,21 @@ export async function uninstallHooks(options?: { yes?: boolean; only?: string })
     : installed;
 
   if (targeted.length === 0) {
-    info('Nenhum hook correspondente a --only instalado. Nada a remover.');
+    info('No installed hooks match --only. Nothing to remove.');
     return;
   }
 
-  raw(chalk.dim(`  ${targeted.length} hook(s) do claudiao a remover:`));
+  raw(chalk.dim(`  ${targeted.length} claudiao hook(s) to remove:`));
   for (const h of targeted) {
     const matcherLabel = h.matcher.length > 0 ? h.matcher : '(none)';
-    raw(`    - ${h.event} / matcher=${chalk.dim(matcherLabel)} / categoria=${chalk.yellow(h.category ?? '?')}`);
+    raw(`    - ${h.event} / matcher=${chalk.dim(matcherLabel)} / category=${chalk.yellow(h.category ?? '?')}`);
   }
   raw('');
 
   if (!options?.yes) {
     const message = filterIds
-      ? `Remover hooks das categorias [${filterIds.join(', ')}]? (scripts em ~/.claude/hooks/ não são apagados)`
-      : 'Remover todos os hooks do claudiao? (scripts em ~/.claude/hooks/ não são apagados)';
+      ? `Remove hooks of categories [${filterIds.join(', ')}]? (scripts in ~/.claude/hooks/ are not deleted)`
+      : 'Remove all claudiao hooks? (scripts in ~/.claude/hooks/ are not deleted)';
     const { confirm } = await inquirer.prompt<{ confirm: boolean }>([
       {
         type: 'confirm',
@@ -163,7 +163,7 @@ export async function uninstallHooks(options?: { yes?: boolean; only?: string })
       },
     ]);
     if (!confirm) {
-      warn('Cancelado.');
+      warn('Cancelled.');
       return;
     }
   }
@@ -171,30 +171,30 @@ export async function uninstallHooks(options?: { yes?: boolean; only?: string })
   const { removedCount, categoriesRemoved } = removeClaudiaoHooks(filterIds);
 
   if (removedCount === 0) {
-    info('Nada foi removido.');
+    info('Nothing was removed.');
     return;
   }
 
-  success(`${removedCount} hook(s) removido(s) de settings.json`);
+  success(`${removedCount} hook(s) removed from settings.json`);
   if (categoriesRemoved.length > 0) {
-    dim(`Categorias: ${categoriesRemoved.join(', ')}`);
+    dim(`Categories: ${categoriesRemoved.join(', ')}`);
   }
-  dim('Os scripts em ~/.claude/hooks/ foram mantidos (remova manualmente se quiser).');
+  dim('The scripts in ~/.claude/hooks/ were kept (remove them manually if you want).');
   raw('');
 }
 
 export function listHooks(): void {
   banner();
-  heading('Hooks do claudiao instalados');
+  heading('Installed claudiao hooks');
 
   const installed = listInstalledHooks();
 
   if (installed.length === 0) {
-    info('Nenhum hook do claudiao instalado.');
+    info('No claudiao hooks installed.');
     raw('');
-    dim(`Instale com: ${chalk.yellow('claudiao hooks install')}`);
+    dim(`Install with: ${chalk.yellow('claudiao hooks install')}`);
     raw('');
-    raw(chalk.bold('  Categorias disponíveis:'));
+    raw(chalk.bold('  Available categories:'));
     for (const cat of HOOK_CATEGORIES) {
       raw(`    ${chalk.yellow(cat.id.padEnd(12))}${chalk.dim(cat.description)}`);
     }
@@ -219,11 +219,11 @@ export function listHooks(): void {
     raw('');
   }
 
-  raw(chalk.bold('  Categorias não instaladas:'));
+  raw(chalk.bold('  Categories not installed:'));
   const installedIds = new Set(installed.map((h) => h.category));
   const available = HOOK_CATEGORIES.filter((c) => !installedIds.has(c.id));
   if (available.length === 0) {
-    dim('(todas instaladas)');
+    dim('(all installed)');
   } else {
     for (const cat of available) {
       raw(`    ${chalk.dim('○')} ${chalk.yellow(cat.id.padEnd(12))}${chalk.dim(cat.description)}`);

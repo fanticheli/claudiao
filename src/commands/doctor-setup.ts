@@ -12,12 +12,12 @@ import {
 import { heading, success, warn, dim } from '../lib/format.js';
 
 const DEPENDENCY_PURPOSE: Record<string, string> = {
-  eslint: 'módulo quality (eslint --fix)',
-  tsc: 'módulo quality (typecheck)',
-  gitleaks: 'módulo security (varredura antes do commit)',
+  eslint: 'quality module (eslint --fix)',
+  tsc: 'quality module (typecheck)',
+  gitleaks: 'security module (scan before commit)',
   jq: 'scripts auxiliares',
-  bwrap: 'sandbox nativo do Claude Code (bubblewrap)',
-  socat: 'sandbox nativo do Claude Code',
+  bwrap: 'Claude Code native sandbox (bubblewrap)',
+  socat: 'Claude Code native sandbox',
 };
 
 export function printSetupReport(cwd: string = process.cwd()): number {
@@ -25,47 +25,47 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   const config = readConfig() as SetupConfig;
   const active = resolveActiveModules(config.modules);
 
-  heading('Módulos');
+  heading('Modules');
   for (const module of MODULES) {
-    const state = active.includes(module.id) ? 'ativo' : 'inativo';
+    const state = active.includes(module.id) ? 'active' : 'inactive';
     dim(`${module.id.padEnd(11)} ${state.padEnd(8)} ${module.description}`);
   }
 
-  heading('Dependências');
+  heading('Dependencies');
   const dependencies = dependencyStatus(cwd);
   for (const [name, present] of Object.entries(dependencies)) {
-    if (present) success(`${name} encontrado`);
+    if (present) success(`${name} found`);
     else warn(`${name} ausente: ${DEPENDENCY_PURPOSE[name] ?? ''}`);
   }
 
-  heading('Instalado x pacote');
+  heading('Installed vs package');
   const settings = readSettings();
   const drift = hookDrift(categoriesForModules(active), join(getTemplatesPath(), 'hooks'), HOOKS_DIR, settings);
   const pending = drift.filter((item) => item.state !== 'ok');
-  if (pending.length === 0) success('Hooks dos módulos ativos iguais ao pacote e registrados');
+  if (pending.length === 0) success('Hooks of the active modules match the package and are registered');
   for (const item of pending) {
     warn(`${item.script}: ${item.state}`);
     issues++;
   }
-  if (pending.length > 0) dim('Rode: claudiao install');
-  for (const script of unknownClaudiaoHooks(settings)) dim(`${script}: hook claudiao-* registrado que o pacote não conhece (mantido como está)`);
+  if (pending.length > 0) dim('Run: claudiao install');
+  for (const script of unknownClaudiaoHooks(settings)) dim(`${script}: registered claudiao-* hook unknown to the package (left as is)`);
 
-  heading('Worktrees órfãos');
+  heading('Orphan worktrees');
   const roots = repoRoots(readLocalConfig());
   if (roots.length === 0) {
-    dim('Sem repoRoots em ~/.claudiao/local.json: varredura pulada');
+    dim('No repoRoots in ~/.claudiao/local.json: scan skipped');
   } else {
     const orphans = orphanWorktrees(roots);
-    if (orphans.length === 0) success('Nenhum worktree órfão');
+    if (orphans.length === 0) success('No orphan worktrees');
     for (const orphan of orphans) warn(`${orphan.path} [${orphan.branch}] ${orphan.reason === 'prunable' ? 'pasta sumiu (git worktree prune)' : 'mergeado e limpo'}`);
     issues += orphans.length;
   }
 
-  heading('Contexto fixo (CLAUDE.md carregados a partir da pasta atual)');
+  heading('Fixed context (CLAUDE.md files loaded from the current folder)');
   const memory = measureMemoryFiles(memoryFilesFor(cwd, CLAUDE_DIR, homedir()));
   const total = memory.reduce((sum, file) => sum + file.tokens, 0);
   for (const file of memory) dim(`~${String(file.tokens).padStart(6)} tokens  ${file.path.replace(homedir(), '~')}`);
-  dim(`~${total} tokens no total (estimativa: caracteres / 4)`);
+  dim(`~${total} tokens in total (estimate: characters / 4)`);
 
   return issues;
 }

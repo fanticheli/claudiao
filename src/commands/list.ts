@@ -8,17 +8,17 @@ import { banner, heading, table, info, raw, debug } from '../lib/format.js';
 
 export function listAgents(): void {
   banner();
-  heading('Agentes instalados');
+  heading('Installed agents');
 
   if (!existsSync(CLAUDE_AGENTS_DIR)) {
-    info('Nenhum agente instalado. Rode `claudiao init` ou `claudiao create agent`.');
+    info('No agents installed. Run `claudiao init` or `claudiao create agent`.');
     return;
   }
 
   const files = readdirSync(CLAUDE_AGENTS_DIR).filter(f => f.endsWith('.md'));
 
   if (files.length === 0) {
-    info('Nenhum agente instalado.');
+    info('No agents installed.');
     return;
   }
 
@@ -40,7 +40,7 @@ export function listAgents(): void {
       debug(`list parseAgentFile(${file}) failed: ${err instanceof Error ? err.message : String(err)}`);
       return {
         name: file.replace('.md', ''),
-        description: chalk.dim('(erro ao ler frontmatter)'),
+        description: chalk.dim('(error reading frontmatter)'),
         category: 'other',
         source,
         status: 'installed' as const,
@@ -83,16 +83,16 @@ export function listAgents(): void {
     }
   }
 
-  info(`${files.length} agentes instalados no total`);
+  info(`${files.length} agents installed in total`);
   raw('');
 }
 
 export function listSkills(): void {
   banner();
-  heading('Skills instaladas');
+  heading('Installed skills');
 
   if (!existsSync(CLAUDE_SKILLS_DIR)) {
-    info('Nenhuma skill instalada. Rode `claudiao init` ou `claudiao create skill`.');
+    info('No skills installed. Run `claudiao init` or `claudiao create skill`.');
     return;
   }
 
@@ -100,7 +100,7 @@ export function listSkills(): void {
     .filter(d => d.isDirectory() || d.isSymbolicLink());
 
   if (dirs.length === 0) {
-    info('Nenhuma skill instalada.');
+    info('No skills installed.');
     return;
   }
 
@@ -131,23 +131,23 @@ export function listSkills(): void {
 
   table(rows);
   raw('');
-  info(`${dirs.length} skills instaladas. Use digitando o comando no Claude Code.`);
+  info(`${dirs.length} skills installed. Use them by typing the command in Claude Code.`);
   raw('');
 }
 
 export function listCommands(): void {
   banner();
-  heading('Slash commands instalados');
+  heading('Installed slash commands');
 
   if (!existsSync(CLAUDE_COMMANDS_DIR)) {
-    info('Nenhum slash command instalado. Rode `claudiao init` ou adicione commands/ no repo externo.');
+    info('No slash commands installed. Run `claudiao init` or add commands/ to the external repo.');
     return;
   }
 
   const files = readdirSync(CLAUDE_COMMANDS_DIR).filter(f => f.endsWith('.md'));
 
   if (files.length === 0) {
-    info('Nenhum slash command instalado.');
+    info('No slash commands installed.');
     return;
   }
 
@@ -167,7 +167,7 @@ export function listCommands(): void {
       debug(`list parseCommandFile(${file}) failed: ${err instanceof Error ? err.message : String(err)}`);
       return {
         name: '/' + file.replace('.md', ''),
-        description: chalk.dim('(erro ao ler frontmatter)'),
+        description: chalk.dim('(error reading frontmatter)'),
         source,
       };
     }
@@ -175,7 +175,7 @@ export function listCommands(): void {
 
   table(rows);
   raw('');
-  info(`${files.length} slash commands instalados. Use digitando o comando no Claude Code.`);
+  info(`${files.length} slash commands installed. Use them by typing the command in Claude Code.`);
   raw('');
 }
 

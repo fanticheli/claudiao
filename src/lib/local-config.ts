@@ -18,7 +18,7 @@ export function expandHome(path: string): string {
 export function parseLocalConfig(raw: string): LocalConfig {
   const parsed: unknown = JSON.parse(raw);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('local.json precisa ser um objeto JSON');
+    throw new Error('local.json must be a JSON object');
   }
   return parsed as LocalConfig;
 }

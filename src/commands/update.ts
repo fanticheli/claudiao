@@ -24,7 +24,7 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
   banner();
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteracao sera feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
@@ -32,30 +32,30 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
 
   // Git pull if external repo
   if (repoPath) {
-    heading('Atualizando repositorio...');
+    heading('Updating repository...');
     dryRunnable({ dryRun }, () => {
       try {
         const result = execSync('git pull', { cwd: repoPath, encoding: 'utf-8' });
         if (result.includes('Already up to date')) {
-          info('Repositorio ja esta atualizado');
+          info('Repository is already up to date');
         } else {
-          success('Git pull concluido');
+          success('Git pull done');
           dim(result.trim());
         }
       } catch (err) {
         // expected: external repoPath may point to a local clone without
         // remote, or the remote may be unreachable. We warn and continue so
         // the rest of the update flow (relink/orphan cleanup) still runs.
-        warn('Falha no git pull (pode ser um diretorio local sem remote)');
+        warn('git pull failed (it may be a local directory without a remote)');
         debug(`git pull error: ${err instanceof Error ? err.message : String(err)}`);
       }
-    }, `Executaria git pull em ${repoPath}`);
+    }, `Would run git pull in ${repoPath}`);
   }
 
   // Re-link new agents
   const agentsSource = getAgentsSource();
   if (agentsSource && existsSync(agentsSource)) {
-    heading(force ? 'Re-linkando todos os agentes...' : 'Verificando novos agentes...');
+    heading(force ? 'Relinking all agents...' : 'Checking for new agents...');
     ensureDir(CLAUDE_AGENTS_DIR);
 
     const disabledAgents = disabledNames('agents');
@@ -74,7 +74,7 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
       const validation = validateAgentFrontmatter(source);
       if (hasErrors(validation)) {
         const errs = validation.issues.filter((i) => i.severity === 'error');
-        error(`${file}: frontmatter invalido (${errs.map((i) => i.message).join('; ')})`);
+        error(`${file}: invalid frontmatter (${errs.map((i) => i.message).join('; ')})`);
         invalidCount++;
         continue;
       }
@@ -84,36 +84,36 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
 
       if (!existsSync(target)) {
         if (dryRun) {
-          info(`[dry-run] Linkaria novo agente: ${file.replace('.md', '')}`);
+          info(`[dry-run] Would link new agent: ${file.replace('.md', '')}`);
         } else {
           createSymlink(source, target);
           if (warnings.length > 0) {
-            warn(`Novo agente ${file.replace('.md', '')}: ${warnings.map((i) => i.message).join('; ')}`);
+            warn(`New agent ${file.replace('.md', '')}: ${warnings.map((i) => i.message).join('; ')}`);
           } else {
-            success(`Novo agente: ${file.replace('.md', '')}`);
+            success(`New agent: ${file.replace('.md', '')}`);
           }
         }
         newAgents++;
       } else if (force) {
         if (dryRun) {
-          info(`[dry-run] Re-linkaria: ${file.replace('.md', '')}`);
+          info(`[dry-run] Would relink: ${file.replace('.md', '')}`);
         } else {
           createSymlink(source, target);
-          info(`Re-linkado: ${file.replace('.md', '')}`);
+          info(`Relinked: ${file.replace('.md', '')}`);
         }
         relinkedAgents++;
       }
     }
 
     if (newAgents === 0 && relinkedAgents === 0) {
-      info('Nenhum agente novo');
+      info('No new agents');
     }
   }
 
   // Re-link new skills
   const skillsSource = getSkillsSource();
   if (skillsSource && existsSync(skillsSource)) {
-    heading(force ? 'Re-linkando todas as skills...' : 'Verificando novas skills...');
+    heading(force ? 'Relinking all skills...' : 'Checking for new skills...');
     ensureDir(CLAUDE_SKILLS_DIR);
 
     const disabledSkills = disabledNames('skills');
@@ -135,7 +135,7 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
         const validation = validateSkillFrontmatter(skillMd);
         if (hasErrors(validation)) {
           const errs = validation.issues.filter((i) => i.severity === 'error');
-          error(`/${dir}: frontmatter invalido (${errs.map((i) => i.message).join('; ')})`);
+          error(`/${dir}: invalid frontmatter (${errs.map((i) => i.message).join('; ')})`);
           invalidCount++;
           continue;
         }
@@ -143,32 +143,32 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
 
       if (!existsSync(target)) {
         if (dryRun) {
-          info(`[dry-run] Linkaria nova skill: /${dir}`);
+          info(`[dry-run] Would link new skill: /${dir}`);
         } else {
           createSymlink(source, target);
-          success(`Nova skill: /${dir}`);
+          success(`New skill: /${dir}`);
         }
         newSkills++;
       } else if (force) {
         if (dryRun) {
-          info(`[dry-run] Re-linkaria: /${dir}`);
+          info(`[dry-run] Would relink: /${dir}`);
         } else {
           createSymlink(source, target);
-          info(`Re-linkada: /${dir}`);
+          info(`Relinked: /${dir}`);
         }
         relinkedSkills++;
       }
     }
 
     if (newSkills === 0 && relinkedSkills === 0) {
-      info('Nenhuma skill nova');
+      info('No new skills');
     }
   }
 
   // Re-link new slash commands
   const commandsSource = getCommandsSource();
   if (commandsSource && existsSync(commandsSource)) {
-    heading(force ? 'Re-linkando todos os slash commands...' : 'Verificando novos slash commands...');
+    heading(force ? 'Relinking all slash commands...' : 'Checking for new slash commands...');
     ensureDir(CLAUDE_COMMANDS_DIR);
 
     const disabledCommands = disabledNames('commands');
@@ -187,37 +187,37 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
       const validation = validateCommandFrontmatter(source);
       if (hasErrors(validation)) {
         const errs = validation.issues.filter((i) => i.severity === 'error');
-        error(`${file}: frontmatter invalido (${errs.map((i) => i.message).join('; ')})`);
+        error(`${file}: invalid frontmatter (${errs.map((i) => i.message).join('; ')})`);
         invalidCount++;
         continue;
       }
 
       if (!existsSync(target)) {
         if (dryRun) {
-          info(`[dry-run] Linkaria novo command: /${file.replace('.md', '')}`);
+          info(`[dry-run] Would link new command: /${file.replace('.md', '')}`);
         } else {
           createSymlink(source, target);
-          success(`Novo command: /${file.replace('.md', '')}`);
+          success(`New command: /${file.replace('.md', '')}`);
         }
         newCommands++;
       } else if (force) {
         if (dryRun) {
-          info(`[dry-run] Re-linkaria: /${file.replace('.md', '')}`);
+          info(`[dry-run] Would relink: /${file.replace('.md', '')}`);
         } else {
           createSymlink(source, target);
-          info(`Re-linkado: /${file.replace('.md', '')}`);
+          info(`Relinked: /${file.replace('.md', '')}`);
         }
         relinkedCommands++;
       }
     }
 
     if (newCommands === 0 && relinkedCommands === 0) {
-      info('Nenhum command novo');
+      info('No new commands');
     }
   }
 
   // Clean orphan symlinks
-  heading('Verificando symlinks orfaos...');
+  heading('Checking for orphan symlinks...');
   let orphans = 0;
 
   for (const dir of [CLAUDE_AGENTS_DIR, CLAUDE_COMMANDS_DIR]) {
@@ -229,10 +229,10 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
         const resolvedTarget = target ? resolve(dirname(filePath), target) : null;
         if (resolvedTarget && !existsSync(resolvedTarget)) {
           if (dryRun) {
-            warn(`[dry-run] Removeria symlink orfao: ${file}`);
+            warn(`[dry-run] Would remove orphan symlink: ${file}`);
           } else {
             rmSync(filePath);
-            warn(`Symlink orfao removido: ${file}`);
+            warn(`Orphan symlink removed: ${file}`);
           }
           orphans++;
         }
@@ -241,7 +241,7 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
   }
 
   if (orphans === 0) {
-    info('Nenhum symlink orfao');
+    info('No orphan symlinks');
   }
 
   // Sync version in config file (fixes BUG-001: version was hardcoded)
@@ -259,13 +259,13 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
         // best-effort. Subsequent `init`/`update` rewrites the file fresh.
         debug(`skipped version sync: ${err instanceof Error ? err.message : String(err)}`);
       }
-    }, `Sincronizaria version em .claudiao.json com ${getPackageVersion()}`);
+    }, `Would sync the version in .claudiao.json with ${getPackageVersion()}`);
   }
 
   raw('');
-  success('Atualizacao concluida!');
+  success('Update complete!');
   if (invalidCount > 0) {
-    warn(`${invalidCount} item(s) pulados por frontmatter invalido. Rode ${chalk.yellow('claudiao doctor')} pra detalhes.`);
+    warn(`${invalidCount} item(s) skipped due to invalid frontmatter. Run ${chalk.yellow('claudiao doctor')} for details.`);
     process.exitCode = 1;
   }
   raw('');

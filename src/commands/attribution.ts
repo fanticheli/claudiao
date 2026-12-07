@@ -9,44 +9,44 @@ import {
 import { banner, success, info, heading, dim, raw } from '../lib/format.js';
 
 const STATE_LABEL: Record<AttributionState, string> = {
-  disabled: chalk.green('desativada'),
-  enabled: chalk.yellow('ativada (padrão do Claude Code)'),
-  partial: chalk.yellow('parcial'),
+  disabled: chalk.green('disabled'),
+  enabled: chalk.yellow('enabled (Claude Code default)'),
+  partial: chalk.yellow('partial'),
 };
 
 export async function attributionOff(): Promise<void> {
   banner();
-  heading('Desativando atribuição do Claude Code');
-  dim('Remove "🤖 Generated with Claude Code" nos PRs e "Co-Authored-By: Claude" nos commits');
+  heading('Disabling Claude Code attribution');
+  dim('Removes "🤖 Generated with Claude Code" from PRs and "Co-Authored-By: Claude" from commits');
   raw('');
 
   const result = disableAttribution();
   if (result.changed) {
-    success('Atribuição desativada em ~/.claude/settings.json');
+    success('Attribution disabled in ~/.claude/settings.json');
     dim('attribution.commit = "", attribution.pr = "", includeCoAuthoredBy = false');
   } else {
-    info('Atribuição já estava desativada');
+    info('Attribution was already disabled');
   }
   raw('');
-  dim('Jira, Slack e docs são cobertos pela regra no CLAUDE.md global, não por esta config.');
+  dim('Jira, Slack and docs are covered by the rule in the global CLAUDE.md, not by this setting.');
 }
 
 export async function attributionOn(): Promise<void> {
   banner();
-  heading('Reativando atribuição do Claude Code');
+  heading('Re-enabling Claude Code attribution');
   raw('');
 
   const result = enableAttribution();
   if (result.changed) {
-    success('Atribuição reativada (removidas as chaves do settings.json)');
+    success('Attribution re-enabled (keys removed from settings.json)');
   } else {
-    info('Atribuição já estava no padrão do Claude Code');
+    info('Attribution was already at the Claude Code default');
   }
 }
 
 export function attributionStatus(): void {
   banner();
-  heading('Status da atribuição do Claude Code');
+  heading('Claude Code attribution status');
   raw('');
 
   const state = getAttributionState(readSettings());
@@ -55,6 +55,6 @@ export function attributionStatus(): void {
   raw('');
 
   if (state !== 'disabled') {
-    dim('Rode `claudiao attribution off` para desativar.');
+    dim('Run `claudiao attribution off` to disable it.');
   }
 }

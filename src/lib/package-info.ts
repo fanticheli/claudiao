@@ -19,7 +19,7 @@ function readPackageJson(): PackageJson {
 export function getPackageVersion(): string {
   const pkg = readPackageJson();
   if (!pkg.version) {
-    throw new Error('package.json sem campo `version`');
+    throw new Error('package.json has no `version` field');
   }
   return pkg.version;
 }

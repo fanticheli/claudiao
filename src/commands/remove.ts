@@ -10,53 +10,53 @@ import { disable, DisabledKind } from '../lib/disabled.js';
 
 function registerDisabled(kind: DisabledKind, singular: string, name: string): void {
   if (disable(kind, name)) {
-    dim(`Registrado como desativado: \`claudiao update\` nao vai recriar. Reative com \`claudiao enable ${singular} ${name}\`.`);
+    dim(`Recorded as disabled: \`claudiao update\` will not recreate it. Re-enable it with \`claudiao enable ${singular} ${name}\`.`);
   }
 }
 
 export async function removeAgent(name: string, options?: { dryRun?: boolean }): Promise<void> {
   const dryRun = options?.dryRun ?? false;
   banner();
-  heading(`Remover agente: ${name}`);
+  heading(`Remove agent: ${name}`);
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteracao sera feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
   const symlinkPath = join(CLAUDE_AGENTS_DIR, `${name}.md`);
 
   if (!existsSync(symlinkPath)) {
-    error(`Agente "${name}" nao encontrado em ~/.claude/agents/`);
-    dim('Rode `claudiao list agents` pra ver os disponiveis.');
+    error(`Agent "${name}" not found in ~/.claude/agents/`);
+    dim('Run `claudiao list agents` to see what is available.');
     return;
   }
 
   const { confirm } = await inquirer.prompt([{
     type: 'confirm',
     name: 'confirm',
-    message: `Remover agente "${name}"?`,
+    message: `Remove agent "${name}"?`,
     default: false,
   }]);
 
   if (!confirm) {
-    raw(chalk.dim('  Cancelado.'));
+    raw(chalk.dim('  Cancelled.'));
     return;
   }
 
   const isLink = isSymlink(symlinkPath);
   const dryRemoveMsg = isLink
-    ? `Removeria symlink: ~/.claude/agents/${name}.md`
-    : `Removeria arquivo: ~/.claude/agents/${name}.md`;
+    ? `Would remove symlink: ~/.claude/agents/${name}.md`
+    : `Would remove file: ~/.claude/agents/${name}.md`;
 
   dryRunnable({ dryRun }, () => {
     const removed = removeSymlink(symlinkPath);
     if (removed) {
-      success(`Symlink removido: ~/.claude/agents/${name}.md`);
+      success(`Symlink removed: ~/.claude/agents/${name}.md`);
       registerDisabled('agents', 'agent', name);
     } else {
       rmSync(symlinkPath);
-      success(`Arquivo removido: ~/.claude/agents/${name}.md`);
+      success(`File removed: ~/.claude/agents/${name}.md`);
       registerDisabled('agents', 'agent', name);
     }
   }, dryRemoveMsg);
@@ -67,18 +67,18 @@ export async function removeAgent(name: string, options?: { dryRun?: boolean }):
     const sourcePath = join(savePath, `${name}.md`);
     if (existsSync(sourcePath)) {
       if (dryRun) {
-        info(`[dry-run] Perguntaria se quer remover fonte: ${sourcePath}`);
+        info(`[dry-run] Would ask whether to remove the source: ${sourcePath}`);
       } else {
         const { removeSource } = await inquirer.prompt([{
           type: 'confirm',
           name: 'removeSource',
-          message: 'Remover tambem o arquivo fonte do repositorio?',
+          message: 'Also remove the source file from the repository?',
           default: false,
         }]);
 
         if (removeSource) {
           rmSync(sourcePath);
-          success(`Fonte removido: ${sourcePath}`);
+          success(`Source removed: ${sourcePath}`);
         }
       }
     }
@@ -90,46 +90,46 @@ export async function removeAgent(name: string, options?: { dryRun?: boolean }):
 export async function removeCommand(name: string, options?: { dryRun?: boolean }): Promise<void> {
   const dryRun = options?.dryRun ?? false;
   banner();
-  heading(`Remover slash command: /${name}`);
+  heading(`Remove slash command: /${name}`);
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteracao sera feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
   const symlinkPath = join(CLAUDE_COMMANDS_DIR, `${name}.md`);
 
   if (!existsSync(symlinkPath)) {
-    error(`Command "/${name}" nao encontrado em ~/.claude/commands/`);
-    dim('Rode `claudiao list commands` pra ver os disponiveis.');
+    error(`Command "/${name}" not found in ~/.claude/commands/`);
+    dim('Run `claudiao list commands` to see what is available.');
     return;
   }
 
   const { confirm } = await inquirer.prompt([{
     type: 'confirm',
     name: 'confirm',
-    message: `Remover command "/${name}"?`,
+    message: `Remove command "/${name}"?`,
     default: false,
   }]);
 
   if (!confirm) {
-    raw(chalk.dim('  Cancelado.'));
+    raw(chalk.dim('  Cancelled.'));
     return;
   }
 
   const isLink = isSymlink(symlinkPath);
   const dryRemoveMsg = isLink
-    ? `Removeria symlink: ~/.claude/commands/${name}.md`
-    : `Removeria arquivo: ~/.claude/commands/${name}.md`;
+    ? `Would remove symlink: ~/.claude/commands/${name}.md`
+    : `Would remove file: ~/.claude/commands/${name}.md`;
 
   dryRunnable({ dryRun }, () => {
     const removed = removeSymlink(symlinkPath);
     if (removed) {
-      success(`Symlink removido: ~/.claude/commands/${name}.md`);
+      success(`Symlink removed: ~/.claude/commands/${name}.md`);
       registerDisabled('commands', 'command', name);
     } else {
       rmSync(symlinkPath);
-      success(`Arquivo removido: ~/.claude/commands/${name}.md`);
+      success(`File removed: ~/.claude/commands/${name}.md`);
       registerDisabled('commands', 'command', name);
     }
   }, dryRemoveMsg);
@@ -140,18 +140,18 @@ export async function removeCommand(name: string, options?: { dryRun?: boolean }
     const sourcePath = join(savePath, `${name}.md`);
     if (existsSync(sourcePath)) {
       if (dryRun) {
-        info(`[dry-run] Perguntaria se quer remover fonte: ${sourcePath}`);
+        info(`[dry-run] Would ask whether to remove the source: ${sourcePath}`);
       } else {
         const { removeSource } = await inquirer.prompt([{
           type: 'confirm',
           name: 'removeSource',
-          message: 'Remover tambem o arquivo fonte do repositorio?',
+          message: 'Also remove the source file from the repository?',
           default: false,
         }]);
 
         if (removeSource) {
           rmSync(sourcePath);
-          success(`Fonte removido: ${sourcePath}`);
+          success(`Source removed: ${sourcePath}`);
         }
       }
     }
@@ -163,46 +163,46 @@ export async function removeCommand(name: string, options?: { dryRun?: boolean }
 export async function removeSkill(name: string, options?: { dryRun?: boolean }): Promise<void> {
   const dryRun = options?.dryRun ?? false;
   banner();
-  heading(`Remover skill: ${name}`);
+  heading(`Remove skill: ${name}`);
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteracao sera feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
   const symlinkPath = join(CLAUDE_SKILLS_DIR, name);
 
   if (!existsSync(symlinkPath)) {
-    error(`Skill "${name}" nao encontrada em ~/.claude/skills/`);
-    dim('Rode `claudiao list skills` pra ver as disponiveis.');
+    error(`Skill "${name}" not found in ~/.claude/skills/`);
+    dim('Run `claudiao list skills` to see what is available.');
     return;
   }
 
   const { confirm } = await inquirer.prompt([{
     type: 'confirm',
     name: 'confirm',
-    message: `Remover skill "/${name}"?`,
+    message: `Remove skill "/${name}"?`,
     default: false,
   }]);
 
   if (!confirm) {
-    raw(chalk.dim('  Cancelado.'));
+    raw(chalk.dim('  Cancelled.'));
     return;
   }
 
   const isLink = isSymlink(symlinkPath);
   const dryRemoveMsg = isLink
-    ? `Removeria symlink: ~/.claude/skills/${name}`
-    : `Removeria diretorio: ~/.claude/skills/${name}`;
+    ? `Would remove symlink: ~/.claude/skills/${name}`
+    : `Would remove directory: ~/.claude/skills/${name}`;
 
   dryRunnable({ dryRun }, () => {
     const removed = removeSymlink(symlinkPath);
     if (removed) {
-      success(`Symlink removido: ~/.claude/skills/${name}`);
+      success(`Symlink removed: ~/.claude/skills/${name}`);
       registerDisabled('skills', 'skill', name);
     } else {
       rmSync(symlinkPath, { recursive: true });
-      success(`Diretorio removido: ~/.claude/skills/${name}`);
+      success(`Directory removed: ~/.claude/skills/${name}`);
       registerDisabled('skills', 'skill', name);
     }
   }, dryRemoveMsg);

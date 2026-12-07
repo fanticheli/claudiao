@@ -73,7 +73,7 @@ describe('copyStatuslineScript', () => {
   it('throws when template is missing', async () => {
     rmSync(join(TEMPLATES_DIR, 'statusline', 'context-bar.mjs'));
     const { copyStatuslineScript } = await importStatusline();
-    expect(() => copyStatuslineScript()).toThrow(/Template da statusline/);
+    expect(() => copyStatuslineScript()).toThrow(/Statusline template/);
   });
 });
 
@@ -121,7 +121,7 @@ describe('writeStatuslineIntoSettings + removeStatuslineFromSettings', () => {
     const { removeStatuslineFromSettings } = await importStatusline();
     const result = removeStatuslineFromSettings();
     expect(result.removed).toBe(false);
-    expect(result.reason).toMatch(/n[ãa]o foi instalada/i);
+    expect(result.reason).toMatch(/was not installed/i);
     const settings = JSON.parse(readFileSync(join(CLAUDE_DIR_OVERRIDE, 'settings.json'), 'utf-8'));
     expect(settings.statusLine.command).toContain('my-custom.js');
   });
@@ -131,7 +131,7 @@ describe('writeStatuslineIntoSettings + removeStatuslineFromSettings', () => {
     const { removeStatuslineFromSettings } = await importStatusline();
     const result = removeStatuslineFromSettings();
     expect(result.removed).toBe(false);
-    expect(result.reason).toMatch(/nenhuma/i);
+    expect(result.reason).toMatch(/no statusLine/i);
   });
 });
 

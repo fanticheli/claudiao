@@ -46,7 +46,7 @@ export function banner(): void {
   console.log('');
   console.log(chalk.blue('╔═══════════════════════════════════════════╗'));
   console.log(chalk.blue('║                                           ║'));
-  console.log(chalk.blue('║   ') + chalk.bold('claudiao') + chalk.dim(' — Claude no próximo nível') + chalk.blue('        ║'));
+  console.log(chalk.blue('║   ') + chalk.bold('claudiao') + chalk.dim(' — Claude Code, next level ') + chalk.blue('     ║'));
   console.log(chalk.blue('║                                           ║'));
   console.log(chalk.blue('╚═══════════════════════════════════════════╝'));
   console.log('');
@@ -123,8 +123,8 @@ export function table(
       : '';
     const status = row.status
       ? row.status === 'installed'
-        ? chalk.green(' [instalado]')
-        : chalk.dim(' [não instalado]')
+        ? chalk.green(' [installed]')
+        : chalk.dim(' [not installed]')
       : '';
     console.log(`  ${chalk.cyan(name)}${source}${chalk.dim(row.description)}${status}`);
   }

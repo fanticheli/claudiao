@@ -81,7 +81,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'security',
     name: 'Security reminder',
-    description: 'Lembra /security-checklist ao editar endpoints, routes, auth',
+    description: 'Reminds /security-checklist when editing endpoints, routes, auth',
     script: 'claudiao-security-reminder.mjs',
     matcher: 'Write|Edit',
     event: 'PreToolUse',
@@ -89,7 +89,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'ui',
     name: 'UI review reminder',
-    description: 'Lembra /ui-review-checklist ao editar componentes de UI',
+    description: 'Reminds /ui-review-checklist when editing UI components',
     script: 'claudiao-ui-reminder.mjs',
     matcher: 'Write|Edit',
     event: 'PreToolUse',
@@ -97,7 +97,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'migration',
     name: 'Migration reminder',
-    description: 'Lembra patterns zero-downtime ao criar ou editar migrations SQL',
+    description: 'Reminds zero-downtime patterns when creating or editing SQL migrations',
     script: 'claudiao-migration-reminder.mjs',
     matcher: 'Write|Edit',
     event: 'PreToolUse',
@@ -105,7 +105,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'no-comments',
     name: 'No-comments enforcer',
-    description: 'Bloqueia Write/Edit que adiciona comentários em código-fonte',
+    description: 'Blocks Write/Edit that adds comments to source code',
     script: 'claudiao-no-comments.mjs',
     matcher: 'Write|Edit',
     event: 'PreToolUse',
@@ -113,7 +113,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'commit',
     name: 'Conventional commit reminder',
-    description: 'Valida formato conventional commits ao rodar git commit',
+    description: 'Reminds the conventional commits format on git commit',
     script: 'claudiao-commit-reminder.mjs',
     matcher: 'Bash',
     event: 'PreToolUse',
@@ -121,7 +121,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'english-code',
     name: 'English-only new files',
-    description: 'Bloqueia arquivo novo com nome ou identificadores em portugues',
+    description: 'Blocks a new file whose name or identifiers are in Portuguese',
     script: 'claudiao-english-code.mjs',
     matcher: 'Write|Edit',
     event: 'PreToolUse',
@@ -130,7 +130,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'commit-message',
     name: 'Conventional commit enforcer',
-    description: 'Bloqueia commit fora do padrao semantico ou escrito em portugues',
+    description: 'Blocks commits outside the semantic format or written in Portuguese',
     script: 'claudiao-commit-message.mjs',
     matcher: 'Bash',
     event: 'PreToolUse',
@@ -139,7 +139,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'credentials',
     name: 'Credential guard',
-    description: 'Bloqueia credencial inline em comando e avisa quando o prompt traz segredo',
+    description: 'Blocks inline credentials in commands and warns when the prompt carries a secret',
     script: 'claudiao-credentials.mjs',
     matcher: 'Bash',
     event: 'PreToolUse',
@@ -149,7 +149,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'no-attribution',
     name: 'No AI attribution',
-    description: 'Bloqueia atribuicao de IA em commit, PR, issue, Jira e Slack',
+    description: 'Blocks AI attribution in commits, PRs, issues, Jira and Slack',
     script: 'claudiao-no-attribution.mjs',
     matcher: 'Bash|mcp__atlassian__.*|mcp__claude_ai_Slack__.*|mcp__claude_ai_Gmail__.*',
     event: 'PreToolUse',
@@ -158,7 +158,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'review-gate',
     name: 'Independent review gate',
-    description: 'Exige revisao do agente independent-reviewer antes de abrir PR com muito codigo alterado',
+    description: 'Requires an independent-reviewer review before opening a PR with a large diff',
     script: 'claudiao-review-gate.mjs',
     matcher: 'Edit|Write|MultiEdit|NotebookEdit|Bash|Agent|Task',
     event: 'PreToolUse',
@@ -169,7 +169,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'brevity',
     name: 'Brevity reminder',
-    description: 'Lembra a cada mensagem: conclusão primeiro, uma pergunta, sem jargão nem ID sem explicação',
+    description: 'Reminds on every message: conclusion first, one question, no unexplained jargon or IDs',
     script: 'claudiao-brevity.mjs',
     matcher: null,
     event: 'UserPromptSubmit',
@@ -177,7 +177,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'pr',
     name: 'PR reminder',
-    description: 'Lembra /pr-template e /security-checklist ao finalizar sessão com edits',
+    description: 'Reminds /pr-template and /security-checklist when a session with edits ends',
     script: 'claudiao-pr-reminder.mjs',
     matcher: null,
     event: 'Stop',
@@ -185,7 +185,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'handoff',
     name: 'Handoff reminder',
-    description: 'Em sessão longa, pede o handoff ao Claude e avisa você para rodar /clear',
+    description: 'In long sessions, asks Claude for a handoff and tells you to run /clear',
     script: 'claudiao-handoff-reminder.mjs',
     matcher: null,
     event: 'Stop',
@@ -193,7 +193,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'eslint-fix',
     name: 'ESLint fix on edit',
-    description: 'Roda eslint --fix no arquivo TS/JS editado e devolve o erro ao Claude se sobrar problema',
+    description: 'Runs eslint --fix on the edited TS/JS file and returns remaining errors to Claude',
     script: 'claudiao-eslint-fix.mjs',
     matcher: 'Edit|Write|MultiEdit',
     event: 'PostToolUse',
@@ -202,7 +202,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'typecheck',
     name: 'Typecheck on stop',
-    description: 'Roda tsc --noEmit --incremental no fim do turno quando ha arquivo TS alterado',
+    description: 'Runs tsc --noEmit --incremental at the end of the turn when a TS file changed',
     script: 'claudiao-typecheck.mjs',
     matcher: null,
     event: 'Stop',
@@ -211,7 +211,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'gitleaks',
     name: 'Gitleaks before commit',
-    description: 'Roda gitleaks nos arquivos staged antes de git commit; sem gitleaks instalado, so avisa',
+    description: 'Runs gitleaks on staged files before git commit; without gitleaks installed, it only warns',
     script: 'claudiao-gitleaks.mjs',
     matcher: 'Bash',
     event: 'PreToolUse',
@@ -221,7 +221,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'prompt-credential-guard',
     name: 'Prompt credential guard',
-    description: 'Bloqueia prompt com connection string que traz usuario:senha',
+    description: 'Blocks prompts with a connection string carrying user:password',
     script: 'claudiao-prompt-credential-guard.mjs',
     matcher: null,
     event: 'UserPromptSubmit',
@@ -229,7 +229,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'redact-secrets',
     name: 'Transcript secret redaction',
-    description: 'No fim da sessao, mascara segredos gravados nos transcripts e no historico',
+    description: 'At session end, masks secrets written to transcripts and history',
     script: 'claudiao-redact-secrets.mjs',
     matcher: null,
     event: 'SessionEnd',
@@ -239,7 +239,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
   {
     id: 'worktree-cleanup',
     name: 'Worktree cleanup',
-    description: 'Registra git worktree add da sessao e remove no fim os que estao limpos e publicados',
+    description: 'Records the session git worktree add calls and removes clean, pushed worktrees at the end',
     script: 'claudiao-worktree-cleanup.mjs',
     matcher: 'Bash',
     event: 'PostToolUse',
@@ -291,8 +291,8 @@ export function findCategoryByScript(scriptPath: string): HookCategory | null {
 export class MalformedSettingsError extends Error {
   constructor() {
     super(
-      `${SETTINGS_FILE} existe mas contém JSON inválido. ` +
-        'Corrija (ou remova) o arquivo antes de continuar — sobrescrevê-lo apagaria suas configurações.',
+      `${SETTINGS_FILE} exists but contains invalid JSON. ` +
+        'Fix (or remove) the file before continuing: overwriting it would erase your settings.',
     );
     this.name = 'MalformedSettingsError';
   }
