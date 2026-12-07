@@ -14,7 +14,8 @@ import {
 } from '../lib/validate-frontmatter.js';
 import { banner, success, warn, error, heading, info, dim, raw, debug } from '../lib/format.js';
 import { dryRunnable } from '../lib/dry-run.js';
-import { disabledNames } from '../lib/disabled.js';
+import { disabledNames, readConfig } from '../lib/disabled.js';
+import { belongsToActiveModule, resolveActiveModules } from '../lib/modules.js';
 
 export function update(options?: { force?: boolean; dryRun?: boolean }): void {
   const force = options?.force ?? false;
@@ -58,9 +59,11 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
     ensureDir(CLAUDE_AGENTS_DIR);
 
     const disabledAgents = disabledNames('agents');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const agentFiles = readdirSync(agentsSource)
       .filter(f => f.endsWith('.md'))
-      .filter(f => !disabledAgents.has(f.replace('.md', '')));
+      .filter(f => !disabledAgents.has(f.replace('.md', '')))
+      .filter(f => belongsToActiveModule('agents', f.replace('.md', ''), activeModules));
     let newAgents = 0;
     let relinkedAgents = 0;
 
@@ -114,10 +117,12 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
     ensureDir(CLAUDE_SKILLS_DIR);
 
     const disabledSkills = disabledNames('skills');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const skillDirs = readdirSync(skillsSource, { withFileTypes: true })
       .filter(d => d.isDirectory())
       .map(d => d.name)
-      .filter(name => !disabledSkills.has(name));
+      .filter(name => !disabledSkills.has(name))
+      .filter(name => belongsToActiveModule('skills', name, activeModules));
     let newSkills = 0;
     let relinkedSkills = 0;
 
@@ -167,9 +172,11 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
     ensureDir(CLAUDE_COMMANDS_DIR);
 
     const disabledCommands = disabledNames('commands');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const commandFiles = readdirSync(commandsSource)
       .filter(f => f.endsWith('.md'))
-      .filter(f => !disabledCommands.has(f.replace('.md', '')));
+      .filter(f => !disabledCommands.has(f.replace('.md', '')))
+      .filter(f => belongsToActiveModule('commands', f.replace('.md', ''), activeModules));
     let newCommands = 0;
     let relinkedCommands = 0;
 

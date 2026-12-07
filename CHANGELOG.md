@@ -29,6 +29,7 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `hooks install` mantém o timeout já configurado num hook do claudiao em vez de voltar para 5 s; o `review-gate` passa a nascer com 15 s.
 - Skill `security-checklist` reescrita sobre OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 e LGPD, com 3 modos (arquitetura, implementação, auditoria) e checklist completo em `references/checklist.md`. Passa a pertencer ao módulo `security`: desligar o módulo desliga a skill. Scanners sem envio de código para fora (`semgrep --metrics=off`, `gitleaks --redact`).
 - `independent-reviewer` aplica o Modo 2 da `security-checklist` quando o diff toca auth, authz, queries, upload, webhooks, IaC ou LLM.
+- `init` e `update` passam a respeitar os módulos ativos, como o `install`: não recriam o link de agente, comando ou skill de módulo desligado. **Ao atualizar:** sem `modules` no `.claudiao.json`, valem os padrões (`core`, `quality`, `security`) e `/bug`, `/bug-close`, `/eod`, `/plan` e `fanti-flow-config` deixam de ser linkados. Quem usa esse fluxo roda `claudiao install --modules core,quality,security,jira-slack`.
 
 ### Removido
 

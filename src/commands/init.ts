@@ -20,6 +20,7 @@ import { banner, success, warn, error, info, dim, heading, separator, raw, debug
 import { disableAttribution } from '../lib/attribution.js';
 import { dryRunnable } from '../lib/dry-run.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
+import { belongsToActiveModule, resolveActiveModules } from '../lib/modules.js';
 import { execSync } from 'node:child_process';
 
 export async function init(options?: { dryRun?: boolean }): Promise<void> {
@@ -89,9 +90,11 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
       ensureDir(CLAUDE_AGENTS_DIR);
     }
     const disabledAgents = disabledNames('agents');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const agentFiles = readdirSync(agentsSource)
       .filter(f => f.endsWith('.md'))
-      .filter(f => !disabledAgents.has(f.replace('.md', '')));
+      .filter(f => !disabledAgents.has(f.replace('.md', '')))
+      .filter(f => belongsToActiveModule('agents', f.replace('.md', ''), activeModules));
     agentCount = agentFiles.length;
 
     if (dryRun) {
@@ -177,10 +180,12 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
       ensureDir(CLAUDE_SKILLS_DIR);
     }
     const disabledSkills = disabledNames('skills');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const skillDirs = readdirSync(skillsSource, { withFileTypes: true })
       .filter(d => d.isDirectory())
       .map(d => d.name)
-      .filter(name => !disabledSkills.has(name));
+      .filter(name => !disabledSkills.has(name))
+      .filter(name => belongsToActiveModule('skills', name, activeModules));
     skillCount = skillDirs.length;
 
     if (dryRun) {
@@ -248,9 +253,11 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
       ensureDir(CLAUDE_COMMANDS_DIR);
     }
     const disabledCommands = disabledNames('commands');
+    const activeModules = resolveActiveModules(readConfig().modules);
     const commandFiles = readdirSync(commandsSource)
       .filter(f => f.endsWith('.md'))
-      .filter(f => !disabledCommands.has(f.replace('.md', '')));
+      .filter(f => !disabledCommands.has(f.replace('.md', '')))
+      .filter(f => belongsToActiveModule('commands', f.replace('.md', ''), activeModules));
     commandCount = commandFiles.length;
 
     if (dryRun) {
