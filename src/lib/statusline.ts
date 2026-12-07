@@ -35,7 +35,7 @@ export function copyStatuslineScript(): string {
   ensureDir(STATUSLINE_DIR);
   const src = join(getTemplatesPath(), 'statusline', STATUSLINE_SCRIPT);
   if (!existsSync(src)) {
-    throw new Error(`Template da statusline não encontrado em ${src}`);
+    throw new Error(`Statusline template not found at ${src}`);
   }
   copyFileSync(src, STATUSLINE_DEST);
   chmodSync(STATUSLINE_DEST, 0o755);
@@ -65,10 +65,10 @@ export function removeStatuslineFromSettings(): { removed: boolean; reason: stri
   const settings = readSettingsForWrite() as SettingsWithStatusLine;
   const current = settings.statusLine;
   if (!current) {
-    return { removed: false, reason: 'nenhuma statusLine configurada' };
+    return { removed: false, reason: 'no statusLine configured' };
   }
   if (!isClaudiaoStatusline(current.command)) {
-    return { removed: false, reason: 'statusLine atual não foi instalada pelo claudiao' };
+    return { removed: false, reason: 'the current statusLine was not installed by claudiao' };
   }
   delete settings.statusLine;
   writeSettings(settings);

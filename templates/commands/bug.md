@@ -1,69 +1,69 @@
 ---
-description: Cria card de bug no Jira (com preview e approval) e opcionalmente comunica no Slack.
-argument-hint: <descrição rápida do bug>
+description: Creates a bug card in Jira (with preview and approval) and optionally announces it in Slack.
+argument-hint: <short bug description>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-Você vai criar um card de bug no Jira seguindo o fluxo **fanti-flow**.
+You are going to create a bug card in Jira following the **fanti-flow** flow.
 
-**Input do usuário**: $ARGUMENTS
+**User input**: $ARGUMENTS
 
-## Passos
+## Steps
 
-1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
-2. **Identificar projeto Jira** seguindo a ordem definida na skill:
-   - Flag `--project=KEY` no input?
-   - CWD bate com algum repo da tabela?
-   - Branch atual tem prefixo de issue key?
-   - Senão, pergunte ao usuário via AskUserQuestion (com lista de projetos da skill).
+2. **Identify the Jira project** following the order defined in the skill:
+   - `--project=KEY` flag in the input?
+   - Does the CWD match a repo in the table?
+   - Does the current branch have an issue key prefix?
+   - Otherwise, ask the user via AskUserQuestion (with the list of projects from the skill).
 
-3. **Coletar informações faltantes** via AskUserQuestion (perguntas curtas e práticas):
-   - **Severidade**: Critical / High / Medium / Low
-   - **Impacto**: quem é afetado e como (1 frase)
-   - **Onde**: módulo/rota/componente afetado (se o usuário souber)
-   - **Reprodução**: passos curtos ou "ainda investigando"
+3. **Collect missing information** via AskUserQuestion (short, practical questions):
+   - **Severity**: Critical / High / Medium / Low
+   - **Impact**: who is affected and how (1 sentence)
+   - **Where**: affected module/route/component (if the user knows)
+   - **Reproduction**: short steps or "still investigating"
 
-   Se a descrição inicial já cobre algum item, NÃO pergunte de novo — só preencha.
+   If the initial description already covers an item, do NOT ask again — just fill it in.
 
-4. **Buscar duplicatas** no Jira via `searchJiraIssuesUsingJql`:
-   - JQL: `project = <KEY> AND issuetype in (Bug, Problema) AND text ~ "<2-3 palavras-chave>" AND created > -30d`
-   - Se houver resultado relevante, mostre ao usuário e pergunte se é o mesmo bug.
+4. **Search for duplicates** in Jira via `searchJiraIssuesUsingJql`:
+   - JQL: `project = <KEY> AND issuetype in (Bug, Problema) AND text ~ "<2-3 keywords>" AND created > -30d`
+   - If there is a relevant result, show it to the user and ask whether it is the same bug.
 
-5. **Montar payload** seguindo o **template "Bug card"** da skill:
-   - Issue type: o nome usado no workspace (geralmente `Bug` em EN ou `Problema` em PT) — ver skill
-   - Priority: derivar da severidade (só se o projeto tiver esse campo — checar via `getJiraIssueTypeMetaWithFields`)
-   - Labels: `auto-fanti-flow` + qualquer que o usuário pediu
-   - Reporter + Assignee: o usuário (account_id da skill / `atlassianUserInfo`)
-   - Descrição no idioma definido na skill (default: português)
+5. **Build the payload** following the **"Bug card" template** in the skill:
+   - Issue type: the name used in the workspace (usually `Bug` in EN or `Problema` in PT) — see the skill
+   - Priority: derive it from the severity (only if the project has this field — check via `getJiraIssueTypeMetaWithFields`)
+   - Labels: `auto-fanti-flow` + any the user asked for
+   - Reporter + Assignee: the user (account_id from the skill / `atlassianUserInfo`)
+   - Description in the language the user writes in (unless the skill defines another language)
 
-6. **Preview** em bloco markdown legível:
+6. **Preview** in a readable markdown block:
    ```
-   ━━━ PREVIEW DO CARD ━━━
+   ━━━ CARD PREVIEW ━━━
    Project: <KEY>
    Type: <Bug | Problema>
    Priority: <...>
    Title: <...>
    Labels: <...>
 
-   <descrição renderizada>
+   <rendered description>
    ━━━━━━━━━━━━━━━━━━━━━━
    ```
-   Pergunte: "Pode criar? (sim / ajustar / cancelar)"
+   Ask: "Create it? (yes (or sim) / adjust (ajustar) / cancel (cancelar))"
 
-7. **Se aprovado**: crie via `mcp__atlassian__createJiraIssue`. Reporte com link clicável.
+7. **If approved**: create it via `mcp__atlassian__createJiraIssue`. Report with a clickable link.
 
-8. **Slack opcional**: pergunte "comunicar no Slack? (sim / não)". Se sim:
-   - Pergunte o canal (use `slack_search_channels` se precisar listar) — a menos que a skill defina canal default
-   - Monte mensagem curta: ":bug: Novo bug registrado: <KEY> — <título>. Severidade: <X>. <link>"
-   - Preview → approval → envio
+8. **Optional Slack**: ask "announce in Slack? (yes (or sim) / no (or não))". If yes:
+   - Ask for the channel (use `slack_search_channels` if you need to list them) — unless the skill defines a default channel
+   - Build a short message: ":bug: New bug logged: <KEY> — <title>. Severity: <X>. <link>"
+   - Preview → approval → send
 
-9. **Salvar contexto**: guarde a issue key criada — se o usuário rodar `/bug-close` em seguida sem especificar key, use essa.
+9. **Save context**: keep the issue key that was created — if the user runs `/bug-close` next without specifying a key, use this one.
 
-## Não faça
+## Do not
 
-- ❌ Criar sem buscar duplicata
-- ❌ Postar no Slack sem perguntar o canal (a menos que skill defina default)
-- ❌ Escrever o card em idioma diferente do definido na skill
-- ❌ Esquecer o label `auto-fanti-flow`
-- ❌ Pular o preview "porque é simples"
+- ❌ Create without searching for duplicates
+- ❌ Post to Slack without asking for the channel (unless the skill defines a default)
+- ❌ Write the card in a language other than the one the user writes in (or the one the skill defines)
+- ❌ Forget the `auto-fanti-flow` label
+- ❌ Skip the preview "because it's simple"

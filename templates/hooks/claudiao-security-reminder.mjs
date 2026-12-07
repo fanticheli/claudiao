@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // claudiao-managed hook — security reminder
-// Triggers: lembra /security-checklist ao editar endpoints/auth/routes
-// Cross-platform (Node.js). NÃO bloqueia. Só lembra.
+// Triggers: reminds /security-checklist when editing endpoints/auth/routes
+// Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';
 
@@ -18,7 +18,7 @@ if (typeof filePath !== 'string' || filePath.length === 0) process.exit(0);
 const pattern = /(controller|route|handler|endpoint|middleware|guard|\/api\/|\/auth\/|webhook)/i;
 if (!pattern.test(filePath)) process.exit(0);
 
-const message = `[claudiao] Arquivo parece ser endpoint/auth (${filePath}). Antes de declarar pronto, considere rodar /security-checklist pra validar: input validation, auth guard, rate limit, secrets, CORS. Isso é lembrete, não bloqueio.`;
+const message = `[claudiao] File looks like an endpoint/auth (${filePath}). Before calling it done, consider running /security-checklist to validate: input validation, auth guard, rate limit, secrets, CORS. This is a reminder, not a block.`;
 
 process.stdout.write(
   JSON.stringify({

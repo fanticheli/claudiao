@@ -113,13 +113,13 @@ describe('standards-credentials: hook decisions', () => {
   test('Bash with credential is denied pointing to the sanctioned path', () => {
     const output = decide({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: `psql 'postgresql://v-oidc:${REAL}@replica/db'` } });
     assert.equal(output.hookSpecificOutput.permissionDecision, 'deny');
-    assert.match(output.hookSpecificOutput.permissionDecisionReason, /read-only sancionado/);
+    assert.match(output.hookSpecificOutput.permissionDecisionReason, /sanctioned read-only/);
   });
 
   test('prompt with credential injects context instead of blocking', () => {
     const output = decide({ hook_event_name: 'UserPromptSubmit', prompt: `consulta aí: PGPASSWORD=${REAL} psql -h prod` });
     assert.equal(output.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
-    assert.match(output.hookSpecificOutput.additionalContext, /NÃO use essa credencial/);
+    assert.match(output.hookSpecificOutput.additionalContext, /Do NOT use this credential/);
     assert.equal(output.decision, undefined);
   });
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// claudiao-managed hook — PR reminder (fecha o loop do fluxo)
+// claudiao-managed hook — PR reminder (closes the workflow loop)
 // claudiao-hook-id: pr-reminder
 // claudiao-hook-version: 1.0.0
-// Triggers: lembra /pr-template e /security-checklist ao finalizar sessão com edits.
-// Cross-platform (Node.js). NÃO bloqueia. Só lembra.
+// Triggers: reminds /pr-template and /security-checklist when a session with edits ends.
+// Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';
 
@@ -11,7 +11,7 @@ let payload;
 try {
   payload = JSON.parse(readFileSync(0, 'utf-8'));
 } catch {
-  // Stdin vazio/malformado: não quebra o fluxo do usuário.
+  // Empty/malformed stdin: does not break the user's flow.
   process.stdout.write(JSON.stringify({ continue: true }));
   process.exit(0);
 }
@@ -19,15 +19,15 @@ try {
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 
 /**
- * Decide se a sessão teve trabalho de edição relevante.
- * Retorna true quando deve disparar o lembrete, false quando deve calar.
+ * Decides whether the session had relevant edit work.
+ * Returns true when the reminder should fire, false when it should stay quiet.
  *
- * Estratégia:
- *  1. Se payload expõe tool_use_count, respeita (0 = só-read, >0 = edits).
- *  2. Se payload expõe edit_count ou has_edits explícito, respeita.
- *  3. Se tem transcript_path legível, varre JSONL por tool_use de Edit/Write.
- *  4. Sem sinal nenhum: degrada para "lembrar" (falso positivo aceitável —
- *     lembrete extra é menos pior que silêncio em sessão longa).
+ * Strategy:
+ *  1. If the payload exposes tool_use_count, honor it (0 = read-only, >0 = edits).
+ *  2. If the payload exposes edit_count or an explicit has_edits, honor it.
+ *  3. If transcript_path is readable, scan the JSONL for Edit/Write tool_use.
+ *  4. No signal at all: fall back to "remind" (an acceptable false positive:
+ *     an extra reminder is better than silence in a long session).
  */
 function shouldRemind(p) {
   if (p && typeof p === 'object') {
@@ -52,12 +52,12 @@ function shouldRemind(p) {
               return true;
             }
           } catch {
-            // Linha individual malformada não invalida o transcript inteiro.
+            // A single malformed line does not invalidate the whole transcript.
           }
         }
         return false;
       } catch (err) {
-        // Transcript inacessível: erra no lado de lembrar.
+        // Unreadable transcript: err on the side of reminding.
         process.stderr.write(
           `[claudiao pr-reminder] transcript unreadable (${err?.message ?? 'unknown'}), defaulting to remind\n`,
         );
@@ -74,16 +74,16 @@ if (!shouldRemind(payload)) {
 }
 
 const message = [
-  '[claudiao] 🏁 Sessão finalizando com edits detectados. Antes de abrir PR, considere:',
-  '  • /pr-template — gera descrição estruturada do PR',
-  '  • /security-checklist — checklist OWASP pré-deploy (se mexeu em endpoints/auth)',
-  '  • /ui-review-checklist — se mexeu em componentes visuais',
-  '  • Conventional commits em inglês? Branch name segue padrão do projeto?',
+  '[claudiao] 🏁 Session ending with edits detected. Before opening a PR, consider:',
+  '  • /pr-template — generates a structured PR description',
+  '  • /security-checklist — pre-deploy OWASP checklist (if you touched endpoints/auth)',
+  '  • /ui-review-checklist — if you touched visual components',
+  '  • Conventional commits in English? Does the branch name follow the project pattern?',
 ].join('\n');
 
-// Stop hooks não aceitam hookSpecificOutput no schema do Claude Code (esse
-// campo é exclusivo de PreToolUse/UserPromptSubmit/PostToolUse). Pra lembrar
-// o usuário sem bloquear, usamos systemMessage no top-level.
+// Stop hooks do not accept hookSpecificOutput in the Claude Code schema (that
+// field is exclusive to PreToolUse/UserPromptSubmit/PostToolUse). To remind
+// the user without blocking, we use a top-level systemMessage.
 process.stdout.write(
   JSON.stringify({
     continue: true,

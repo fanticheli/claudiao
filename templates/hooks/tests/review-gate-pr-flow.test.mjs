@@ -66,7 +66,7 @@ describe('a PR whose work was done in an earlier session', () => {
     const s = session(repo);
     writeFileSync(join(repo, 'src', 'tiny.ts'), code(2, 'tiny'));
     s.prompt('abre o PR');
-    assert.match(s.launchReviewer('revise tiny.ts').deny, /precisa citar os arquivos alterados/);
+    assert.match(s.launchReviewer('revise tiny.ts').deny, /must cite the changed files/);
   });
 
   test('after a review only what changed since it is charged, as an incremental review', () => {
@@ -78,7 +78,7 @@ describe('a PR whose work was done in an earlier session', () => {
     const reviewedTree = s.state.repos[repo].reviewed;
     writeFileSync(join(repo, 'src', 'extra.ts'), code(40, 'extra'));
     const denied = s.openPr().deny;
-    assert.match(denied, /REVISÃO INCREMENTAL/);
+    assert.match(denied, /INCREMENTAL REVIEW/);
     assert.match(denied, /extra\.ts/);
     assert.doesNotMatch(denied, /big\.ts/);
     assert.ok(denied.includes(`git -C ${repo} diff ${reviewedTree}`));

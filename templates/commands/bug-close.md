@@ -1,68 +1,68 @@
 ---
-description: Após corrigir um bug, lê commits/diff, monta comentário com causa+solução e move card pra Done.
-argument-hint: <KEY do card | vazio pra usar o último criado na sessão>
+description: After fixing a bug, reads commits/diff, builds a comment with cause + solution and moves the card to Done.
+argument-hint: <card KEY | empty to use the last one created in the session>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-Você vai fechar um bug no Jira complementando o card com a resolução, seguindo **fanti-flow**.
+You are going to close a bug in Jira by adding the resolution to the card, following **fanti-flow**.
 
-**Input do usuário**: $ARGUMENTS
+**User input**: $ARGUMENTS
 
-## Passos
+## Steps
 
-1. **Carregar config**: leia `~/.claudiao/local.json` (seção `jiraSlack`: projetos, mapa repo → projeto, transitions, canais e aprovadores) e `~/.claude/skills/fanti-flow-config/SKILL.md` (templates e padrões). Sem a seção `jiraSlack`, pare e peça ao usuário para preenchê-la a partir do `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
-2. **Identificar issue key**:
-   - Se $ARGUMENTS tem padrão `[A-Z]+-\d+`, use.
-   - Senão, use a última key criada na sessão (se existir no contexto).
-   - Senão, pergunte ao usuário.
+2. **Identify the issue key**:
+   - If $ARGUMENTS matches the pattern `[A-Z]+-\d+`, use it.
+   - Otherwise, use the last key created in the session (if it exists in the context).
+   - Otherwise, ask the user.
 
-3. **Ler o card atual** via `mcp__atlassian__getJiraIssue` pra saber título, status, descrição original e quem é assignee.
+3. **Read the current card** via `mcp__atlassian__getJiraIssue` to get the title, status, original description and who the assignee is.
 
-4. **Coletar evidências do código**:
+4. **Collect evidence from the code**:
    ```bash
    git log --author="$(git config user.email)" --since="3 days ago" --oneline -20
    git log --grep="<KEY>" --oneline -10
    git diff HEAD~3..HEAD --stat
    ```
-   Identifique commits relacionados ao bug. Se ambíguo, mostre lista e pergunte quais entram.
+   Identify commits related to the bug. If ambiguous, show the list and ask which ones to include.
 
-5. **Coletar causa raiz e solução** via AskUserQuestion (perguntas curtas):
-   - **Causa raiz**: 1-2 frases (o que estava errado)
-   - **Solução aplicada**: 1-2 frases (como você corrigiu)
-   - **Como validar**: passos pro QA/PM (1-3 itens)
+5. **Collect root cause and solution** via AskUserQuestion (short questions):
+   - **Root cause**: 1-2 sentences (what was wrong)
+   - **Solution applied**: 1-2 sentences (how you fixed it)
+   - **How to validate**: steps for QA/PM (1-3 items)
 
-6. **Descobrir transition correto**:
-   - `mcp__atlassian__getTransitionsForJiraIssue` no card
-   - Procurar transition cujo destino seja "Done" / "Concluído" / "Resolved" (varia por workflow)
-   - Se múltiplos candidatos, pergunte qual usar
+6. **Find the correct transition**:
+   - `mcp__atlassian__getTransitionsForJiraIssue` on the card
+   - Look for a transition whose destination is "Done" / "Concluído" / "Resolved" (varies by workflow)
+   - If there are multiple candidates, ask which one to use
 
-7. **Montar comentário** seguindo o **template "Bug close"** da skill. Idioma definido na skill (default: português).
+7. **Build the comment** following the **"Bug close" template** in the skill. Language: the one the user writes in (unless the skill defines another).
 
 8. **Preview**:
    ```
-   ━━━ FECHAR BUG <KEY> ━━━
-   Card: <título atual>
-   Status atual: <...> → Status novo: <Done>
+   ━━━ CLOSE BUG <KEY> ━━━
+   Card: <current title>
+   Current status: <...> → New status: <Done>
 
-   Comentário a adicionar:
-   <renderização do comentário>
+   Comment to add:
+   <rendered comment>
    ━━━━━━━━━━━━━━━━━━━━━━━
    ```
-   Pergunte: "Pode aplicar? (sim / ajustar / cancelar)"
+   Ask: "Apply it? (yes (or sim) / adjust (ajustar) / cancel (cancelar))"
 
-9. **Se aprovado, em sequência**:
+9. **If approved, in sequence**:
    - `mcp__atlassian__addCommentToJiraIssue`
    - `mcp__atlassian__transitionJiraIssue`
-   - Reporte cada passo
+   - Report each step
 
-10. **Slack opcional**: pergunte se comunica.
-    - Mensagem default: ":white_check_mark: <KEY> resolvido — <título>. <link>"
-    - Pergunte canal, preview, approval, envio.
+10. **Optional Slack**: ask whether to announce it.
+    - Default message: ":white_check_mark: <KEY> resolved — <title>. <link>"
+    - Ask for the channel, preview, approval, send.
 
-## Não faça
+## Do not
 
-- ❌ Mover pra Done sem confirmar nome do transition no workflow
-- ❌ Atribuir commits que não são do usuário sem perguntar
-- ❌ Postar no Slack se outra pessoa é assignee — alerte primeiro
-- ❌ Pular a etapa de coletar causa raiz (é o que dá valor ao card pra equipe)
+- ❌ Move to Done without confirming the transition name in the workflow
+- ❌ Attribute commits that are not the user's without asking
+- ❌ Post to Slack if someone else is the assignee — warn first
+- ❌ Skip the root cause step (it is what gives the card value to the team)

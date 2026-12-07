@@ -61,15 +61,15 @@ export function decide(payload) {
   if (!directory) return null;
   const result = scan(directory);
   if (result.error?.code === 'ENOENT') {
-    return notice('[security] gitleaks não está instalado: o commit segue sem varredura de segredos. Instale o gitleaks para ativar a checagem.');
+    return notice('[security] gitleaks is not installed: the commit proceeds without a secret scan. Install gitleaks to enable the check.');
   }
-  if (result.error) return notice(`[security] gitleaks não rodou (${result.error.message}); commit segue sem varredura.`);
+  if (result.error) return notice(`[security] gitleaks did not run (${result.error.message}); the commit proceeds without a scan.`);
   if (result.status === 0) return null;
   const output = tail(`${result.stdout ?? ''}${result.stderr ?? ''}`);
   if (result.status === 1) {
-    return deny(`[security] BLOQUEADO: gitleaks encontrou possível segredo nos arquivos staged. Remova o segredo do stage antes de commitar.\n${output}`);
+    return deny(`[security] BLOCKED: gitleaks found a possible secret in the staged files. Remove the secret from the stage before committing.\n${output}`);
   }
-  return notice(`[security] gitleaks saiu com código ${result.status}; commit segue sem varredura.\n${output}`);
+  return notice(`[security] gitleaks exited with code ${result.status}; the commit proceeds without a scan.\n${output}`);
 }
 
 function main() {

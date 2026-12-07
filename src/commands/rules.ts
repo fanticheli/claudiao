@@ -4,43 +4,43 @@ import { banner, success, warn, info, heading, dim, raw } from '../lib/format.js
 
 export function installRulesCommand(options?: { force?: boolean; dryRun?: boolean }): void {
   banner();
-  heading('Instalando regras globais em ~/.claude/rules');
+  heading('Installing global rules in ~/.claude/rules');
 
   const rules = availableRules();
   if (rules.length === 0) {
-    warn('Nenhuma regra encontrada em templates/rules.');
+    warn('No rules found in templates/rules.');
     return;
   }
 
   const pending = rules.filter((rule) => rule.state === 'missing' || options?.force);
   if (options?.dryRun) {
-    for (const rule of pending) info(`[dry-run] ${rule.name} seria escrito em ${rule.destination}`);
+    for (const rule of pending) info(`[dry-run] ${rule.name} would be written to ${rule.destination}`);
     if (pending.length === 0) info('[dry-run] Nada a fazer');
     return;
   }
 
   const installed = installRules(rules, options?.force ?? false);
-  for (const rule of installed) success(`${rule.name} instalada`);
+  for (const rule of installed) success(`${rule.name} installed`);
 
   const skipped = rules.filter((rule) => rule.state === 'different' && !options?.force);
   for (const rule of skipped) {
-    warn(`${rule.name} já existe e está diferente; mantida. Use --force para sobrescrever.`);
+    warn(`${rule.name} already exists and differs; kept. Use --force to overwrite.`);
   }
 
-  if (installed.length === 0 && skipped.length === 0) info('Tudo já estava atualizado.');
+  if (installed.length === 0 && skipped.length === 0) info('Everything was already up to date.');
   raw('');
-  dim(`As regras são carregadas pelo Claude Code em toda sessão a partir de ${RULES_DIR}`);
+  dim(`Claude Code loads the rules in every session from ${RULES_DIR}`);
 }
 
 export function listRulesCommand(): void {
   banner();
-  heading('Regras globais');
+  heading('Global rules');
   const rules = availableRules();
   if (rules.length === 0) {
-    warn('Nenhuma regra encontrada em templates/rules.');
+    warn('No rules found in templates/rules.');
     return;
   }
-  const label = { missing: chalk.red('não instalada'), identical: chalk.green('instalada'), different: chalk.yellow('modificada localmente') };
+  const label = { missing: chalk.red('not installed'), identical: chalk.green('installed'), different: chalk.yellow('modified locally') };
   for (const rule of rules) {
     raw(`  ${chalk.bold(rule.name)} ${label[rule.state]}`);
     dim(rule.destination);

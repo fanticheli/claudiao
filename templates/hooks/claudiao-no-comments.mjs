@@ -151,9 +151,9 @@ function main() {
     .join('\n');
 
   const reason = [
-    `[standards] BLOQUEADO: a edição adiciona comentário em ${filePath}.`,
-    'Regra global (~/.claude/rules/code-standards.md): ZERO comentários no código, em qualquer projeto, mesmo que o CLAUDE.md do repo permita.',
-    'Reescreva sem comentários: nomes descritivos, funções pequenas. O contexto vai no corpo do PR ou na doc.',
+    `[standards] BLOCKED: the edit adds a comment to ${filePath}.`,
+    'Global rule (~/.claude/rules/code-standards.md): ZERO comments in code, in any project, even if the repo CLAUDE.md allows them.',
+    'Rewrite without comments: descriptive names, small functions. Context goes in the PR body or the docs.',
     `Linhas detectadas:\n${sample}`,
   ].join('\n');
 

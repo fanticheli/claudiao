@@ -22,9 +22,9 @@ const program = new Command();
 
 program
   .name('claudiao')
-  .description('Seu Claude Code no próximo nível. Agentes, skills e plugins em um comando.')
+  .description('Take your Claude Code to the next level. Agents, skills, hooks and rules in one command.')
   .version(getPackageVersion())
-  .option('-v, --verbose', 'Mostra logs de diagnóstico ([debug]) pra depurar decisões internas')
+  .option('-v, --verbose', 'Shows diagnostic logs ([debug]) to troubleshoot internal decisions')
   .hook('preAction', (thisCommand) => {
     const rootOpts = thisCommand.optsWithGlobals?.() ?? thisCommand.opts();
     if (rootOpts.verbose) {
@@ -40,8 +40,8 @@ program
 // ============================================================
 program
   .command('init')
-  .description('Configura tudo: instala agentes, skills, slash commands e CLAUDE.md global')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Sets everything up: installs agents, skills, slash commands and the global CLAUDE.md')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (options: { dryRun?: boolean }) => {
     await init(options);
   });
@@ -51,16 +51,16 @@ program
 // ============================================================
 const create = program
   .command('create')
-  .description('Cria um novo agente ou skill');
+  .description('Creates a new agent or skill');
 
 create
   .command('agent [description]')
-  .description('Cria um novo agente especializado a partir de uma descricao')
+  .description('Creates a new specialized agent from a description')
   .addHelpText('after', `
 Exemplos:
   claudiao create agent
-  claudiao create agent "Especialista em Go com foco em microservices e gRPC"
-  claudiao create agent "Agente de DevOps focado em Kubernetes e Helm charts"
+  claudiao create agent "Go specialist focused on microservices and gRPC"
+  claudiao create agent "DevOps agent focused on Kubernetes and Helm charts"
   `)
   .action(async (description?: string) => {
     await createAgent(description);
@@ -68,12 +68,12 @@ Exemplos:
 
 create
   .command('skill [description]')
-  .description('Cria uma nova skill (slash command) com template/checklist')
+  .description('Creates a new skill (slash command) with a template/checklist')
   .addHelpText('after', `
 Exemplos:
   claudiao create skill
-  claudiao create skill "Checklist de deploy para producao"
-  claudiao create skill "Template de postmortem de incidente"
+  claudiao create skill "Production deploy checklist"
+  claudiao create skill "Incident postmortem template"
   `)
   .action(async (description?: string) => {
     await createSkill(description);
@@ -84,25 +84,25 @@ Exemplos:
 // ============================================================
 const list = program
   .command('list')
-  .description('Lista agentes ou skills instalados');
+  .description('Lists installed agents or skills');
 
 list
   .command('agents')
-  .description('Lista todos os agentes instalados com descricao e categoria')
+  .description('Lists all installed agents with description and category')
   .action(() => {
     listAgents();
   });
 
 list
   .command('skills')
-  .description('Lista todas as skills instaladas')
+  .description('Lists all installed skills')
   .action(() => {
     listSkills();
   });
 
 list
   .command('commands')
-  .description('Lista todos os slash commands instalados (~/.claude/commands/)')
+  .description('Lists all installed slash commands (~/.claude/commands/)')
   .action(() => {
     listCommands();
   });
@@ -112,11 +112,11 @@ list
 // ============================================================
 program
   .command('install')
-  .description('Instala os módulos do .claudiao.json (core, quality, security, jira-slack, db-wrapper, aws-docs) de forma idempotente')
-  .argument('[legacyType]', 'Removido na v1.4.0: plugins ficam com `claude /plugin install`')
-  .argument('[legacyName]', 'Removido na v1.4.0')
-  .option('--modules <lista>', 'Define os módulos ativos (CSV) e grava no .claudiao.json')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Installs the modules from .claudiao.json (core, quality, security, jira-slack, db-wrapper, aws-docs) idempotently')
+  .argument('[legacyType]', 'Removed in v1.4.0: plugins are handled by `claude /plugin install`')
+  .argument('[legacyName]', 'Removed in v1.4.0')
+  .option('--modules <list>', 'Sets the active modules (CSV) and saves them to .claudiao.json')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (legacyType: string | undefined, _legacyName: string | undefined, options: { modules?: string; dryRun?: boolean }) => {
     if (legacyType) {
       installPlugin();
@@ -130,28 +130,28 @@ program
 // ============================================================
 const remove = program
   .command('remove')
-  .description('Remove um agente ou skill');
+  .description('Removes an agent or skill');
 
 remove
   .command('agent <name>')
-  .description('Remove um agente instalado')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Removes an installed agent')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (name: string, options: { dryRun?: boolean }) => {
     await removeAgent(name, options);
   });
 
 remove
   .command('skill <name>')
-  .description('Remove uma skill instalada')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Removes an installed skill')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (name: string, options: { dryRun?: boolean }) => {
     await removeSkill(name, options);
   });
 
 remove
   .command('command <name>')
-  .description('Remove um slash command instalado')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Removes an installed slash command')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (name: string, options: { dryRun?: boolean }) => {
     await removeCommand(name, options);
   });
@@ -161,9 +161,9 @@ remove
 // ============================================================
 program
   .command('update')
-  .description('Atualiza agentes e skills do repositorio (git pull + relink)')
-  .option('--force', 'Re-linka todos os agentes e skills, nao apenas novos')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Updates agents and skills from the repository (git pull + relink)')
+  .option('--force', 'Relinks all agents and skills, not only new ones')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action((options: { force?: boolean; dryRun?: boolean }) => {
     update(options);
   });
@@ -173,7 +173,7 @@ program
 // ============================================================
 program
   .command('doctor')
-  .description('Verifica se tudo esta instalado e funcionando corretamente')
+  .description('Checks that everything is installed and working')
   .action(() => {
     doctor();
   });
@@ -183,13 +183,13 @@ program
 // ============================================================
 const hooks = program
   .command('hooks')
-  .description('Gerencia hooks do claudiao que lembram skills em momentos criticos');
+  .description('Manages the claudiao hooks that remind, validate or block at key moments');
 
 hooks
   .command('install')
-  .description('Instala hooks que lembram /security-checklist, /ui-review-checklist, etc')
-  .option('--only <categories>', 'Instala apenas categorias especificas (ex: security,ui)')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Installs claudiao hooks by category')
+  .option('--only <categories>', 'Installs only specific categories (e.g. security,ui)')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .addHelpText('after', `
 Exemplos:
   claudiao hooks install
@@ -202,9 +202,9 @@ Exemplos:
 
 hooks
   .command('uninstall')
-  .description('Remove hooks do claudiao de settings.json (preserva hooks de outros plugins)')
-  .option('-y, --yes', 'Pula confirmacao interativa')
-  .option('--only <categories>', 'Remove apenas categorias especificas (ex: ui,migration)')
+  .description('Removes claudiao hooks from settings.json (keeps hooks from other sources)')
+  .option('-y, --yes', 'Skips the interactive confirmation')
+  .option('--only <categories>', 'Removes only specific categories (e.g. ui,migration)')
   .addHelpText('after', `
 Exemplos:
   claudiao hooks uninstall
@@ -217,7 +217,7 @@ Exemplos:
 
 hooks
   .command('list')
-  .description('Lista hooks do claudiao atualmente instalados')
+  .description('Lists the claudiao hooks currently installed')
   .action(() => {
     listHooks();
   });
@@ -227,41 +227,41 @@ hooks
 // ============================================================
 const statusline = program
   .command('statusline')
-  .description('Gerencia a statusline do claudiao (barra de contexto no rodape do Claude Code)');
+  .description('Manages the claudiao statusline (context bar in the Claude Code footer)');
 
 statusline
   .command('install')
-  .description('Instala a statusline de contexto (mostra dir, branch, modelo, % de contexto, custo)')
-  .option('--force', 'Substitui statusLine existente de outra origem sem perguntar')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Installs the context statusline (shows dir, branch, model, context %, cost)')
+  .option('--force', 'Replaces an existing statusLine from another source without asking')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action(async (options: { force?: boolean; dryRun?: boolean }) => {
     await installStatusline(options);
   });
 
 statusline
   .command('uninstall')
-  .description('Remove a statusline do claudiao (preserva statusLine de outras origens)')
-  .option('-y, --yes', 'Pula confirmacao interativa')
+  .description('Removes the claudiao statusline (keeps statusLines from other sources)')
+  .option('-y, --yes', 'Skips the interactive confirmation')
   .action(async (options: { yes?: boolean }) => {
     await uninstallStatusline(options);
   });
 
 statusline
   .command('list')
-  .description('Mostra a statusLine ativa e se foi instalada pelo claudiao')
+  .description('Shows the active statusLine and whether claudiao installed it')
   .action(() => {
     listStatusline();
   });
 
 const enableCommand = program
   .command('enable')
-  .description('Reativa agente, skill ou command desativado e volta a link-lo');
+  .description('Re-enables a disabled agent, skill or command and links it again');
 
-for (const [type, label] of [['agent', 'agente'], ['skill', 'skill'], ['command', 'slash command']] as const) {
+for (const [type, label] of [['agent', 'agent'], ['skill', 'skill'], ['command', 'slash command']] as const) {
   enableCommand
     .command(`${type} <name>`)
-    .description(`Reativa um ${label} que foi removido`)
-    .option('--dry-run', 'Mostra o que seria feito sem executar')
+    .description(`Re-enables a removed ${label}`)
+    .option('--dry-run', 'Shows what would be done without doing it')
     .action((name: string, options: { dryRun?: boolean }) => {
       enableItem(type, name, options);
     });
@@ -269,27 +269,27 @@ for (const [type, label] of [['agent', 'agente'], ['skill', 'skill'], ['command'
 
 enableCommand
   .command('list')
-  .description('Lista o que esta desativado')
+  .description('Lists what is disabled')
   .action(() => {
     listDisabled();
   });
 
 const rules = program
   .command('rules')
-  .description('Gerencia as regras globais em ~/.claude/rules (carregadas em toda sessao)');
+  .description('Manages the global rules in ~/.claude/rules (loaded in every session)');
 
 rules
   .command('install')
-  .description('Instala as regras globais que os hooks claudiao-* cobram')
-  .option('--force', 'Sobrescreve regra existente que foi modificada localmente')
-  .option('--dry-run', 'Mostra o que seria feito sem executar')
+  .description('Installs the global rules that the claudiao-* hooks enforce')
+  .option('--force', 'Overwrites an existing rule that was modified locally')
+  .option('--dry-run', 'Shows what would be done without doing it')
   .action((options: { force?: boolean; dryRun?: boolean }) => {
     installRulesCommand(options);
   });
 
 rules
   .command('list')
-  .description('Mostra quais regras estao instaladas e quais divergem do template')
+  .description('Shows which rules are installed and which differ from the template')
   .action(() => {
     listRulesCommand();
   });
@@ -299,25 +299,25 @@ rules
 // ============================================================
 const attribution = program
   .command('attribution')
-  .description('Liga/desliga a atribuição do Claude Code (Generated with / Co-Authored-By) em commits e PRs');
+  .description('Turns Claude Code attribution (Generated with / Co-Authored-By) in commits and PRs on or off');
 
 attribution
   .command('off')
-  .description('Desativa a atribuição em commits e PRs (settings.json)')
+  .description('Disables attribution in commits and PRs (settings.json)')
   .action(async () => {
     await attributionOff();
   });
 
 attribution
   .command('on')
-  .description('Reativa a atribuição padrão do Claude Code')
+  .description('Restores the default Claude Code attribution')
   .action(async () => {
     await attributionOn();
   });
 
 attribution
   .command('status')
-  .description('Mostra se a atribuição está ativa ou desativada')
+  .description('Shows whether attribution is enabled or disabled')
   .action(() => {
     attributionStatus();
   });
@@ -329,7 +329,7 @@ try {
   await program.parseAsync();
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
-  const prefix = err instanceof MalformedSettingsError ? 'Erro' : 'Erro inesperado';
+  const prefix = err instanceof MalformedSettingsError ? 'Error' : 'Unexpected error';
   console.error(`\n  \x1b[31m✗\x1b[0m ${prefix}: ${message}\n`);
   process.exit(1);
 }

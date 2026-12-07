@@ -1,61 +1,61 @@
 ---
-description: Segurança com a skill security-checklist - auditar por domínio em paralelo, revisar mudança, desenhar arquitetura ou corrigir achados
-argument-hint: "audit | domain <nome> | change [base] | architecture <descrição> | fix"
+description: Security with the security-checklist skill - audit by domain in parallel, review a change, design an architecture or fix findings
+argument-hint: "audit | domain <name> | change [base] | architecture <description> | fix"
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent
 ---
 
-Modo pedido: $ARGUMENTS
+Requested mode: $ARGUMENTS
 
-Siga conforme o primeiro argumento (se vier vazio, use `change`).
+Follow the first argument (if empty, use `change`).
 
-Os laudos ficam fora do repo, em `~/.claudiao/security/<repo>/`, onde `<repo>` é o nome
-da pasta raiz do git (`basename "$(git rev-parse --show-toplevel)"`). Laudo descreve
-vulnerabilidades: nunca o salve dentro do repositório.
+Reports live outside the repo, in `~/.claudiao/security/<repo>/`, where `<repo>` is the name
+of the git root folder (`basename "$(git rev-parse --show-toplevel)"`). A report describes
+vulnerabilities: never save it inside the repository.
 
 ## audit
-1. Dispare EM PARALELO 5 execuções do subagent `security-auditor`, uma por domínio:
+1. Launch IN PARALLEL 5 runs of the `security-auditor` subagent, one per domain:
    `domain=access`, `domain=input`, `domain=platform`, `domain=resilience`,
-   `domain=data-ai`. Se o repo não tiver LLM nem dado pessoal, ainda rode `data-ai`:
-   confirmar o N/A também é evidência.
-2. Consolide os 5 laudos:
-   - remova achados duplicados entre domínios (mantenha a maior severidade);
-   - **Painel de maturidade:** tabela | Domínio | Maturidade | Nível | Pior risco |;
-   - nota geral de prontidão para pentest = menor maturidade entre os domínios
-     (a corrente quebra no elo mais fraco), com uma linha explicando;
-   - **Plano de melhoria em 3 ondas:**
-     - Onda 1 (agora): todo BLOQUEANTE e ALTO;
-     - Onda 2 (próximas semanas): o que sobe cada domínio para a faixa 7–8;
-     - Onda 3 (evolução): automação no CI, monitoramento e o que leva a 9–10.
-     Cada item com domínio, esforço (P/M/G) e o teste que prova a correção.
-3. Salve o consolidado em `~/.claudiao/security/<repo>/report-<AAAA-MM-DD>.md`.
-4. Se houver laudo anterior na pasta, mostre a evolução por domínio
-   (maturidade anterior → atual).
-5. Pergunte se quero seguir para `fix`.
+   `domain=data-ai`. If the repo has no LLM or personal data, still run `data-ai`:
+   confirming the N/A is evidence too.
+2. Consolidate the 5 reports:
+   - remove findings duplicated across domains (keep the highest severity);
+   - **Maturity dashboard:** table | Domain | Maturity | Level | Worst risk |;
+   - overall pentest readiness score = lowest maturity among the domains
+     (the chain breaks at its weakest link), with one line explaining it;
+   - **Improvement plan in 3 waves:**
+     - Wave 1 (now): every BLOCKING and HIGH finding;
+     - Wave 2 (next weeks): what raises each domain to the 7–8 band;
+     - Wave 3 (evolution): CI automation, monitoring and what gets to 9–10.
+     Each item with domain, effort (S/M/L) and the test that proves the fix.
+3. Save the consolidated report in `~/.claudiao/security/<repo>/report-<YYYY-MM-DD>.md`.
+4. If there is a previous report in the folder, show the evolution per domain
+   (previous maturity → current).
+5. Ask whether I want to proceed to `fix`.
 
-Custo: a auditoria completa gasta cerca de 5x os tokens de uma execução única. Use antes
-de release e pentest; no dia a dia, `change` e `domain` bastam.
+Cost: the full audit spends about 5x the tokens of a single run. Use it before a
+release and a pentest; day to day, `change` and `domain` are enough.
 
-## domain <nome>
-Uma execução do `security-auditor` com `domain=<nome>` (access, input, platform,
-resilience ou data-ai). Mostre o laudo e o "Para subir de nível".
+## domain <name>
+One run of `security-auditor` with `domain=<name>` (access, input, platform,
+resilience or data-ai). Show the report and the "To level up" section.
 
 ## change [base]
-Uma execução do `security-auditor` com `diff=<base>` (padrão: a branch principal). Sem
-achado ALTO ou BLOQUEANTE, responda em até 5 linhas. Com achado, mostre só esses, com a
-correção.
+One run of `security-auditor` with `diff=<base>` (default: the main branch). With no
+HIGH or BLOCKING finding, answer in up to 5 lines. With findings, show only those, with
+the fix.
 
-## architecture <descrição>
-Use a skill `security-checklist` no Modo 1 para a solução descrita: as 11 peças, o top 5
-de ameaças (STRIDE) com mitigação e, para cada controle, o ataque que ele impede. Corte o
-que não impede nenhum ataque real deste contexto. Não escreva código.
+## architecture <description>
+Use the `security-checklist` skill in Mode 1 for the described solution: the 11 pieces, the top 5
+threats (STRIDE) with mitigation and, for each control, the attack it prevents. Cut
+whatever does not prevent any real attack in this context. Do not write code.
 
 ## fix
-Use o laudo mais recente em `~/.claudiao/security/<repo>/`, seguindo a Onda 1 e depois a
-Onda 2. Para cada achado:
-1. escreva primeiro o teste que reproduz a falha e mostre que ele falha;
-2. aplique a correção mínima;
-3. rode o teste e a suíte relacionada;
-4. pare a cada achado BLOQUEANTE ou ALTO para eu revisar o diff.
-Nunca mude regra de negócio, contrato de API ou schema de banco sem me perguntar.
-Ao terminar a onda, rode `/security domain <nome>` nos domínios afetados e mostre a
-maturidade nova.
+Use the most recent report in `~/.claudiao/security/<repo>/`, following Wave 1 and then
+Wave 2. For each finding:
+1. first write the test that reproduces the failure and show that it fails;
+2. apply the minimal fix;
+3. run the test and the related suite;
+4. stop at every BLOCKING or HIGH finding so I can review the diff.
+Never change business rules, API contracts or database schema without asking me.
+When the wave is done, run `/security domain <name>` on the affected domains and show the
+new maturity.

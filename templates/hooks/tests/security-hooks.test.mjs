@@ -40,7 +40,7 @@ describe('gitleaks hook', () => {
   test('only warns when gitleaks is not installed', () => {
     const output = decideGitleaks(commit('git commit -m "feat: x"'));
     assert.equal(output.hookSpecificOutput.permissionDecision, undefined);
-    assert.match(output.systemMessage, /gitleaks não está instalado/);
+    assert.match(output.systemMessage, /gitleaks is not installed/);
   });
 
   test('denies the commit when gitleaks finds a leak', () => {
@@ -78,7 +78,7 @@ describe('prompt credential guard', () => {
       encoding: 'utf-8',
     });
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /Credencial detectada/);
+    assert.match(result.stderr, /Credential detected/);
   });
 });
 

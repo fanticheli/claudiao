@@ -174,7 +174,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   if (options.modules !== undefined) {
     const parsed = parseModulesFlag(options.modules);
     if (parsed.invalid.length > 0) {
-      warn(`Módulo(s) desconhecido(s): ${parsed.invalid.join(', ')}. Válidos: ${MODULES.map((m) => m.id).join(', ')}`);
+      warn(`Unknown module(s): ${parsed.invalid.join(', ')}. Valid: ${MODULES.map((m) => m.id).join(', ')}`);
       process.exitCode = 1;
       return;
     }
@@ -182,7 +182,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   }
 
   heading(dryRun ? 'claudiao install (dry-run)' : 'claudiao install');
-  info(`Módulos ativos: ${active.join(', ')}`);
+  info(`Active modules: ${active.join(', ')}`);
 
   const settings = readSettingsForWrite();
   const plan = planSetup({ settings, config, activeModules: active, hooksDir: HOOKS_DIR });
@@ -197,19 +197,19 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   if (settingsChanged && !dryRun) writeSettings(plan.settings);
   if (configChanged && !dryRun) writeConfig(plan.config);
 
-  const prefix = dryRun ? 'Alteraria' : 'Alterado';
-  if (settingsChanged) success(`${prefix}: settings.json (hooks claudiao-* e deny gerenciado)`);
+  const prefix = dryRun ? 'Would change' : 'Changed';
+  if (settingsChanged) success(`${prefix}: settings.json (claudiao-* hooks and managed deny rules)`);
   for (const file of hookFiles) success(`${prefix}: hooks/${file}`);
   for (const label of items.linked) success(`${prefix}: link ${label}`);
-  for (const label of items.unlinked) success(`${prefix}: removido link ${label} (módulo inativo)`);
+  for (const label of items.unlinked) success(`${prefix}: removed link ${label} (inactive module)`);
   for (const path of bins) success(`${prefix}: ${path}`);
-  for (const name of mcp.added) success(`${prefix}: MCP ${name} (escopo user)`);
+  for (const name of mcp.added) success(`${prefix}: MCP ${name} (user scope)`);
   if (configChanged) success(`${prefix}: .claudiao.json`);
-  for (const label of items.localFiles) warn(`Mantido: ${label} é arquivo local, não link do claudiao (mova-o para usar a versão do pacote)`);
+  for (const label of items.localFiles) warn(`Kept: ${label} is a local file, not a claudiao link (move it to use the package version)`);
   for (const name of mcp.failed) warn(`Falhou: claude mcp add ${name}`);
 
   const total = hookFiles.length + items.linked.length + items.unlinked.length + bins.length + mcp.added.length
     + (settingsChanged ? 1 : 0) + (configChanged ? 1 : 0);
   raw('');
-  if (total === 0) dim('Nenhuma alteração: a instalação já está em dia.');
+  if (total === 0) dim('No changes: the installation is up to date.');
 }

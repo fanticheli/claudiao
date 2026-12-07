@@ -1,194 +1,194 @@
 ---
 name: fanti-flow-config
-description: Config central do fluxo Jira+Slack (fanti-flow). Templates e padrões de comunicação; os valores do workspace (projetos, canais, aprovadores) ficam em ~/.claudiao/local.json.
+description: Central config for the Jira+Slack flow (fanti-flow). Communication templates and patterns; workspace values (projects, channels, approvers) live in ~/.claudiao/local.json.
 ---
 
 # fanti-flow-config
 
-Single source of truth pro fluxo de automação Jira+Slack via Claude Code. Os slash commands `/bug`, `/bug-close`, `/eod` e `/plan` leem essa skill antes de montar payloads.
+Single source of truth for the Jira+Slack automation flow via Claude Code. The slash commands `/bug`, `/bug-close`, `/eod` and `/plan` read this skill before building payloads.
 
-> **Valores do workspace ficam fora do pacote.** Leia `~/.claudiao/local.json`, seção `jiraSlack`, antes de montar qualquer payload. Se o arquivo ou a seção não existir, pare e peça ao usuário para criá-lo a partir de `local.example.json` do claudiao (ou rode a descoberta inicial abaixo e proponha os valores para ele gravar).
+> **Workspace values live outside the package.** Read `~/.claudiao/local.json`, section `jiraSlack`, before building any payload. If the file or the section does not exist, stop and ask the user to create it from claudiao's `local.example.json` (or run the initial discovery below and propose the values for them to save).
 
-## Onde está cada valor (`~/.claudiao/local.json` → `jiraSlack`)
+## Where each value lives (`~/.claudiao/local.json` → `jiraSlack`)
 
-| Campo | Conteúdo |
+| Field | Content |
 |---|---|
-| `user.name`, `user.atlassianEmail`, `user.atlassianAccountId` | Identidade do usuário |
-| `jira.site`, `jira.cloudId` | Site Jira Cloud e cloudId do MCP |
-| `jira.label` | Label aplicada em tudo que o fluxo cria (padrão `auto-fanti-flow`) |
-| `jira.projects[]` | `key`, `name`, `issueTypes`, `note` de cada projeto |
-| `jira.repoProjects` | Mapa repo local → project key default |
-| `jira.transitions.<KEY>[]` | `id`, `name`, `to` das transitions do projeto |
-| `slack.workspace`, `slack.channelPolicy` | Workspace e política de canal (`ask` = sempre perguntar) |
-| `slack.channels[]` | `name`, `id`, `use` dos canais conhecidos |
-| `slack.approvers[]` | `name`, `slackId`, `scope` (quais PRs), `delivery` (`dm` ou `group:<id>`) |
+| `user.name`, `user.atlassianEmail`, `user.atlassianAccountId` | User identity |
+| `jira.site`, `jira.cloudId` | Jira Cloud site and MCP cloudId |
+| `jira.label` | Label applied to everything the flow creates (default `auto-fanti-flow`) |
+| `jira.projects[]` | `key`, `name`, `issueTypes`, `note` of each project |
+| `jira.repoProjects` | Map of local repo → default project key |
+| `jira.transitions.<KEY>[]` | `id`, `name`, `to` of the project's transitions |
+| `slack.workspace`, `slack.channelPolicy` | Workspace and channel policy (`ask` = always ask) |
+| `slack.channels[]` | `name`, `id`, `use` of the known channels |
+| `slack.approvers[]` | `name`, `slackId`, `scope` (which PRs), `delivery` (`dm` or `group:<id>`) |
 
-> Outros projetos podem ter IDs de transition diferentes: sempre chame `getTransitionsForJiraIssue` antes de transicionar.
+> Other projects may have different transition IDs: always call `getTransitionsForJiraIssue` before transitioning.
 
-## Identificação de projeto (ordem)
+## Project identification (order)
 
-Ao rodar qualquer command, o agente identifica o projeto Jira nesta ordem:
+When running any command, the agent identifies the Jira project in this order:
 
-1. **`--project=KEY`** explícito na invocação do command
-2. **CWD** — match do repo atual com `jiraSlack.jira.repoProjects`
-3. **Branch** — se branch tem prefixo `LOV-123`, etc., usar o prefixo
-4. **Último commit** — extrair issue key do `git log -1 --pretty=%s`
-5. **Perguntar** via AskUserQuestion
+1. **`--project=KEY`** explicit in the command invocation
+2. **CWD** — match of the current repo against `jiraSlack.jira.repoProjects`
+3. **Branch** — if the branch has a prefix like `LOV-123`, use the prefix
+4. **Last commit** — extract the issue key from `git log -1 --pretty=%s`
+5. **Ask** via AskUserQuestion
 
-## Canais Slack
+## Slack channels
 
-Siga `jiraSlack.slack.channelPolicy`. Com `ask` (padrão), sempre pergunte o canal antes de postar e nunca assuma um default. Use `jiraSlack.slack.channels` como lista de opções e `slack_search_channels` para achar canais novos.
+Follow `jiraSlack.slack.channelPolicy`. With `ask` (default), always ask for the channel before posting and never assume a default. Use `jiraSlack.slack.channels` as the list of options and `slack_search_channels` to find new channels.
 
 ## Template: Bug card
 
-Estilo padrão: **narrativa curta + impacto** (não-técnico, pra time misto). Edite se preferir steps-to-reproduce mais técnico.
+Default style: **short narrative + impact** (non-technical, for a mixed team). Edit it if you prefer more technical steps to reproduce.
 
 ```markdown
-## Resumo
-{{1-2 frases descrevendo o bug do ponto de vista do usuário/sistema}}
+## Summary
+{{1-2 sentences describing the bug from the user's/system's point of view}}
 
-## Impacto
-{{quem é afetado, com que frequência, severidade percebida — se há workaround, citar}}
+## Impact
+{{who is affected, how often, perceived severity — mention a workaround if there is one}}
 
-## Detalhes técnicos
-- **Onde**: {{módulo, rota, componente, query}}
-- **Quando começou**: {{data/release/commit, se conhecido}}
-- **Ambiente**: {{prod / staging / dev — versões relevantes}}
+## Technical details
+- **Where**: {{module, route, component, query}}
+- **When it started**: {{date/release/commit, if known}}
+- **Environment**: {{prod / staging / dev — relevant versions}}
 
-## Como reproduzir
-{{passos curtos, só se relevante — pode ser "ainda investigando"}}
+## How to reproduce
+{{short steps, only if relevant — can be "still investigating"}}
 
-## Comportamento esperado vs atual
-- Esperado: {{...}}
-- Atual: {{...}}
+## Expected vs actual behavior
+- Expected: {{...}}
+- Actual: {{...}}
 ```
 
-Campos do issue Jira:
-- **Issue Type**: o tipo de bug listado em `jiraSlack.jira.projects[].issueTypes` (Bug ou Problema, dependendo do idioma do workspace)
-- **Priority**: derivar da severidade (Critical/High/Medium/Low) — confirmar via `getJiraIssueTypeMetaWithFields` se o campo existe no projeto
-- **Labels**: `auto-fanti-flow`, mais qualquer que você especificar
-- **Reporter/Assignee**: você (account_id descoberto via MCP)
+Jira issue fields:
+- **Issue Type**: the bug type listed in `jiraSlack.jira.projects[].issueTypes` (Bug or Problema, depending on the workspace language)
+- **Priority**: derive from severity (Critical/High/Medium/Low) — confirm via `getJiraIssueTypeMetaWithFields` that the field exists in the project
+- **Labels**: `auto-fanti-flow`, plus any you specify
+- **Reporter/Assignee**: you (account_id discovered via MCP)
 
-## Template: Bug close (comentário + transition)
+## Template: Bug close (comment + transition)
 
-Comentário a adicionar antes de mover pra Done:
+Comment to add before moving to Done:
 
 ```markdown
-## Resolução
-{{1-2 frases do que foi feito}}
+## Resolution
+{{1-2 sentences on what was done}}
 
-## Causa raiz
-{{o que estava errado e por quê}}
+## Root cause
+{{what was wrong and why}}
 
-## Solução
-{{abordagem aplicada, com link pros commits/PRs}}
+## Solution
+{{approach applied, with links to the commits/PRs}}
 
-## Arquivos afetados
-{{lista curta, agrupada por módulo}}
+## Affected files
+{{short list, grouped by module}}
 
-## Como validar
-{{passos pro QA/PM testar a correção}}
+## How to validate
+{{steps for QA/PM to test the fix}}
 
 ## Commits
 - {{hash}} {{subject}}
 ```
 
-Transition: descobrir o ID equivalente a "Done" / "Concluído" / "Resolved" via MCP (varia por workflow).
+Transition: discover the ID equivalent to "Done" / "Concluído" / "Resolved" via MCP (varies by workflow).
 
-## Template: EOD (atualização de cards + msg Slack)
+## Template: EOD (card updates + Slack message)
 
-**Comentário por card** (formato curto, em português):
+**Comment per card** (short format, in the user's configured language):
 ```markdown
-**Progresso ({{data}})**
-{{1-2 frases do que avançou hoje}}
+**Progress ({{date}})**
+{{1-2 sentences on what advanced today}}
 
 - Commits: {{hashes}}
-- Próximo passo: {{...}}
-- Blockers: {{nenhum | descrição}}
+- Next step: {{...}}
+- Blockers: {{none | description}}
 ```
 
-**Msg Slack** (consolidada, 1 mensagem só):
+**Slack message** (consolidated, a single message):
 ```markdown
-:wave: *EOD {{data}}*
+:wave: *EOD {{date}}*
 
-*Em andamento*
-• {{KEY-1}} {{título}} — {{linha resumindo o progresso}}
-• {{KEY-2}} {{título}} — {{...}}
+*In progress*
+• {{KEY-1}} {{title}} — {{line summarizing the progress}}
+• {{KEY-2}} {{title}} — {{...}}
 
-*Concluído hoje*
-• {{KEY-3}} {{título}}
+*Done today*
+• {{KEY-3}} {{title}}
 
 *Blockers*
-• {{nenhum | descrição com tag de quem precisa ajudar}}
+• {{none | description, tagging whoever needs to help}}
 ```
 
-## Template: Plan (épico + stories)
+## Template: Plan (epic + stories)
 
-**Épico**:
+**Epic**:
 ```markdown
-## Objetivo
-{{o que se quer alcançar e por quê — em termos de valor}}
+## Goal
+{{what we want to achieve and why — in terms of value}}
 
-## Escopo
-- Incluído: {{...}}
-- Fora de escopo: {{...}}
+## Scope
+- Included: {{...}}
+- Out of scope: {{...}}
 
-## Métricas de sucesso
-{{como saberemos que deu certo}}
+## Success metrics
+{{how we will know it worked}}
 
-## Premissas e riscos
+## Assumptions and risks
 {{...}}
 ```
 
-**Cada story**:
+**Each story**:
 ```markdown
-## Contexto
-{{1 parágrafo do problema}}
+## Context
+{{1 paragraph on the problem}}
 
-## Solução proposta
-{{abordagem técnica}}
+## Proposed solution
+{{technical approach}}
 
-## Critérios de aceite
+## Acceptance criteria
 - [ ] {{AC 1}}
 - [ ] {{AC 2}}
 
-## Notas técnicas
-{{decisões, trade-offs, refs}}
+## Technical notes
+{{decisions, trade-offs, refs}}
 
-## Dependências
-{{outras stories que precisam vir antes}}
+## Dependencies
+{{other stories that must come first}}
 
-## Estimativa
-{{horas ou story points}}
+## Estimate
+{{hours or story points}}
 ```
 
-## Padrões universais
+## Universal patterns
 
-- **Sempre preview + approval** antes de qualquer write no Jira ou Slack
-- **Conventional commits em inglês** — quando referenciar commits, usar o subject original
-- **Idioma dos cards e mensagens**: ajuste pro idioma do seu time. Default = português.
-- **Labels obrigatórios**: `auto-fanti-flow` em tudo que esses commands criarem (rastreabilidade)
-- **Idempotência**: não criar card duplicado. Antes de criar, buscar por título similar via `searchJiraIssuesUsingJql`.
+- **Always preview + approval** before any write to Jira or Slack
+- **Conventional commits in English** — when referencing commits, use the original subject
+- **Language of cards and messages**: follows the user's configured language (adjust it to your team's language).
+- **Required labels**: `auto-fanti-flow` on everything these commands create (traceability)
+- **Idempotency**: do not create duplicate cards. Before creating, search for a similar title via `searchJiraIssuesUsingJql`.
 
-## Pré-requisitos
+## Prerequisites
 
-- **MCP Atlassian** configurado e autenticado:
+- **Atlassian MCP** configured and authenticated:
   ```bash
   claude mcp add --transport http atlassian https://mcp.atlassian.com/v1/mcp --scope user
   ```
-  Depois autorizar via `/mcp` no Claude Code (OAuth no browser).
-  > O endpoint legado `/v1/sse` (SSE) será descontinuado em 30/jun/2026 — sempre use `/v1/mcp` (Streamable HTTP).
-- **MCP Slack** configurado (claude.ai Slack ou equivalente)
+  Then authorize via `/mcp` in Claude Code (OAuth in the browser).
+  > The legacy `/v1/sse` endpoint (SSE) will be discontinued on Jun 30, 2026 — always use `/v1/mcp` (Streamable HTTP).
+- **Slack MCP** configured (claude.ai Slack or equivalent)
 
-## Fluxo de descoberta inicial (rodar uma vez)
+## Initial discovery flow (run once)
 
-Rode quando `~/.claudiao/local.json` ainda não tiver a seção `jiraSlack`:
+Run when `~/.claudiao/local.json` does not yet have the `jiraSlack` section:
 
-1. `mcp__atlassian__getAccessibleAtlassianResources` → pegar `cloudId`
-2. `mcp__atlassian__atlassianUserInfo` → email e account_id
-3. `mcp__atlassian__getVisibleJiraProjects` → listar todos os projetos acessíveis
-4. Para cada projeto-alvo: `getJiraProjectIssueTypesMetadata` → confirmar nomes (Bug, Story, Epic, Task, Problema, etc.)
-5. `getTransitionsForJiraIssue` num issue exemplo → mapear o transition de fechamento
-6. `slack_search_channels` → cachear lista de canais relevantes
+1. `mcp__atlassian__getAccessibleAtlassianResources` → get the `cloudId`
+2. `mcp__atlassian__atlassianUserInfo` → email and account_id
+3. `mcp__atlassian__getVisibleJiraProjects` → list all accessible projects
+4. For each target project: `getJiraProjectIssueTypesMetadata` → confirm names (Bug, Story, Epic, Task, Problema, etc.)
+5. `getTransitionsForJiraIssue` on an example issue → map the closing transition
+6. `slack_search_channels` → cache the list of relevant channels
 
-Após a descoberta, proponha os valores ao usuário e peça para ele gravá-los em `~/.claudiao/local.json` (o arquivo é local e não vai para o pacote).
+After discovery, propose the values to the user and ask them to save them in `~/.claudiao/local.json` (the file is local and does not ship in the package).

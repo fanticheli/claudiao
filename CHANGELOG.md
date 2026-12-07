@@ -1,215 +1,233 @@
 # Changelog
 
-Todas as mudanças notáveis neste projeto são documentadas aqui.
+All notable changes to this project are documented here.
 
-O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
-e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [1.13.0] — 2026-12-07
+
+The whole package is now in English: CLI output, hook messages, agents, skills, slash commands, rules, the global `CLAUDE.md`, guides, README and this changelog.
+
+### Changed
+
+- CLI output (`init`, `install`, `doctor`, `hooks`, `rules`, `statusline`, `update`, `list`, `remove`, `enable`, `create`, `attribution`) and the Commander help texts are in English.
+- Messages from every bundled hook, from `claudiao-db` and from the statusline are in English. The review gate now cites `skip review` to release it; `sem review` and `no-review` are still accepted.
+- The 19 agents, 12 skills, 5 slash commands, the `code-standards` rule, the global `CLAUDE.md` and the two guides are in English and tell Claude to **respond in the language the user writes in**, so Portuguese-speaking users keep getting answers in Portuguese.
+- `claudiao create` generates agents and skills with English section headings.
+- **After upgrading:** hooks and rules are copies, so run `claudiao install` (or `claudiao hooks install`) and `claudiao rules install --force` (only if you did not edit the rules) to get the English messages. Agents, skills, commands and the global `CLAUDE.md` are symlinks and update on their own.
+
+### Unchanged
+
+- Command, flag, module, hook, agent and skill names, so existing installs keep working.
+- The Portuguese word lists that the `english-code` and `commit-message` hooks and the `session-insights` extractor use to detect Portuguese: they are detection data, not text.
+- The fanti-flow commands still accept the Portuguese approval words (`sim`, `ajustar`, `cancelar`) alongside the English ones.
 
 ## [1.12.0] — 2026-12-06
 
-### Adicionado
+### Added
 
-- `claudiao install` (sem argumentos) instala por módulos: `core`, `quality`, `security` (ativos por padrão), `jira-slack`, `db-wrapper` e `aws-docs`. Os ativos ficam em `modules` no `.claudiao.json`; `--modules` troca a seleção e `--dry-run` mostra o plano. O install é idempotente (segunda execução sem diff), só mexe em hooks `claudiao-*`, links do pacote e regras de `deny` que ele mesmo adicionou, e preserva o timeout que você ajustou num hook.
-- `~/.claudiao/local.json` guarda os valores da máquina e da empresa (Jira, Slack, Vault, bancos, `repoRoots`); modelo em `templates/local.example.json`.
-- Hook `eslint-fix` (PostToolUse `Edit|Write|MultiEdit`): `eslint --fix` só no arquivo editado; sai 0 se não for TS/JS ou não houver eslint local; exit 2 com as últimas 20 linhas se falhar.
-- Hook `typecheck` (Stop): `tsc --noEmit --incremental` quando há arquivo TS alterado, com o `.tsbuildinfo` fora do repo; respeita `stop_hook_active` e sai 0 sem tsconfig ou tsc.
-- Hook `gitleaks` (PreToolUse Bash): varre os arquivos staged antes de `git commit` e nega se achar segredo; sem gitleaks instalado, só avisa.
-- Hooks `prompt-credential-guard` (barra prompt com connection string que traz senha) e `redact-secrets` (SessionEnd: mascara segredos no transcript).
-- Hook `worktree-cleanup`: registra `git worktree add` da sessão e, no fim dela (inclusive quando a sessão termina com erro), remove os worktrees limpos e já publicados no remoto; os outros só são listados.
-- `claudiao-db` (módulo `db-wrapper`): abre o Claude com credencial temporária do Vault, lendo bancos, roles e hosts de `~/.claudiao/local.json`.
-- MCP Context7 no módulo `core` e MCP aws-docs no módulo `aws-docs`, ambos com versão fixada e instalados só se ainda não existirem.
-- `claudiao doctor`: módulos ativos, dependências, divergência entre hooks instalados e o pacote, worktrees órfãos e tokens dos CLAUDE.md carregados.
-- Módulo `security` ganha a camada de julgamento: agente `security-auditor` (somente leitura, por domínio ou por diff, maturidade 0–10 com o que fazer para subir de nível) e comando `/security` (`audit`, `domain`, `change`, `architecture`, `fix`). O `audit` roda 5 auditores em paralelo (`access`, `input`, `platform`, `resilience`, `data-ai`) e consolida um plano em 3 ondas. Laudos ficam em `~/.claudiao/security/<repo>/`, fora do repositório.
-- Teste de aceite do módulo em `test/acceptance/security-module.md`, com a fixture `test/fixtures/security-vulnerable/` (uma falha plantada por domínio).
+- `claudiao install` (without arguments) installs by modules: `core`, `quality`, `security` (on by default), `jira-slack`, `db-wrapper` and `aws-docs`. The active ones are stored in `modules` in `.claudiao.json`; `--modules` changes the selection and `--dry-run` shows the plan. The install is idempotent (a second run produces no diff), only touches `claudiao-*` hooks, package links and the `deny` rules it added itself, and keeps a timeout you adjusted on a hook.
+- `~/.claudiao/local.json` holds machine and company values (Jira, Slack, Vault, databases, `repoRoots`); template in `templates/local.example.json`.
+- `eslint-fix` hook (PostToolUse `Edit|Write|MultiEdit`): `eslint --fix` only on the edited file; exits 0 if it is not TS/JS or there is no local eslint; exit 2 with the last 20 lines if it fails.
+- `typecheck` hook (Stop): `tsc --noEmit --incremental` when a TS file changed, with the `.tsbuildinfo` outside the repo; respects `stop_hook_active` and exits 0 without a tsconfig or tsc.
+- `gitleaks` hook (PreToolUse Bash): scans staged files before `git commit` and denies if it finds a secret; without gitleaks installed, it only warns.
+- `prompt-credential-guard` hook (blocks a prompt with a connection string that carries a password) and `redact-secrets` hook (SessionEnd: masks secrets in the transcript).
+- `worktree-cleanup` hook: records the session's `git worktree add` and, when the session ends (including when it ends with an error), removes the worktrees that are clean and already pushed; the others are only listed.
+- `claudiao-db` (`db-wrapper` module): opens Claude with a temporary Vault credential, reading databases, roles and hosts from `~/.claudiao/local.json`.
+- Context7 MCP in the `core` module and aws-docs MCP in the `aws-docs` module, both with a pinned version and installed only if not already present.
+- `claudiao doctor`: active modules, dependencies, drift between installed hooks and the package, orphan worktrees and tokens of the loaded CLAUDE.md files.
+- The `security` module gains a judgment layer: the `security-auditor` agent (read-only, by domain or by diff, maturity 0–10 with what to do to level up) and the `/security` command (`audit`, `domain`, `change`, `architecture`, `fix`). `audit` runs 5 auditors in parallel (`access`, `input`, `platform`, `resilience`, `data-ai`) and consolidates a plan in 3 waves. Reports live in `~/.claudiao/security/<repo>/`, outside the repository.
+- Module acceptance test in `test/acceptance/security-module.md`, with the `test/fixtures/security-vulnerable/` fixture (one planted flaw per domain).
 
-### Alterado
+### Changed
 
-- `/bug`, `/bug-close`, `/eod`, `/plan` e a skill `fanti-flow-config` leem projeto, canais e aprovadores de `~/.claudiao/local.json` em vez de exigir edição da skill.
-- `/plan` faz a quebra técnica sozinho; não depende mais do agente `implementation-planner`.
-- `hooks install` mantém o timeout já configurado num hook do claudiao em vez de voltar para 5 s; o `review-gate` passa a nascer com 15 s.
-- Skill `security-checklist` reescrita sobre OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 e LGPD, com 3 modos (arquitetura, implementação, auditoria) e checklist completo em `references/checklist.md`. Passa a pertencer ao módulo `security`: desligar o módulo desliga a skill. Scanners sem envio de código para fora (`semgrep --metrics=off`, `gitleaks --redact`).
-- `independent-reviewer` aplica o Modo 2 da `security-checklist` quando o diff toca auth, authz, queries, upload, webhooks, IaC ou LLM.
-- `init` e `update` passam a respeitar os módulos ativos, como o `install`: não recriam o link de agente, comando ou skill de módulo desligado. **Ao atualizar:** sem `modules` no `.claudiao.json`, valem os padrões (`core`, `quality`, `security`) e `/bug`, `/bug-close`, `/eod`, `/plan` e `fanti-flow-config` deixam de ser linkados. Quem usa esse fluxo roda `claudiao install --modules core,quality,security,jira-slack`.
+- `/bug`, `/bug-close`, `/eod`, `/plan` and the `fanti-flow-config` skill read project, channels and approvers from `~/.claudiao/local.json` instead of requiring an edit to the skill.
+- `/plan` does the technical breakdown itself; it no longer depends on the `implementation-planner` agent.
+- `hooks install` keeps the timeout already configured on a claudiao hook instead of resetting it to 5 s; `review-gate` now starts with 15 s.
+- The `security-checklist` skill was rewritten on top of OWASP Top 10:2025, ASVS 5.0 L2, OWASP LLM Top 10 and LGPD, with 3 modes (architecture, implementation, audit) and a full checklist in `references/checklist.md`. It now belongs to the `security` module: turning the module off turns the skill off. Scanners never send code out (`semgrep --metrics=off`, `gitleaks --redact`).
+- `independent-reviewer` applies Mode 2 of `security-checklist` when the diff touches auth, authz, queries, upload, webhooks, IaC or LLM.
+- `init` and `update` now respect the active modules, like `install`: they do not recreate the link of an agent, command or skill from a disabled module. **When upgrading:** without `modules` in `.claudiao.json`, the defaults apply (`core`, `quality`, `security`) and `/bug`, `/bug-close`, `/eod`, `/plan` and `fanti-flow-config` are no longer linked. Whoever uses that flow runs `claudiao install --modules core,quality,security,jira-slack`.
 
-### Removido
+### Removed
 
-- Agente `daily-reporter`: nenhum comando o invocava; `/bug`, `/bug-close`, `/eod` e `/plan` fazem o fluxo sozinhos.
-- Agente `security-specialist`: substituído pelo `security-auditor`, que é somente leitura. Quem usava o antigo passa a usar `/security`.
+- `daily-reporter` agent: no command invoked it; `/bug`, `/bug-close`, `/eod` and `/plan` run the flow themselves.
+- `security-specialist` agent: replaced by `security-auditor`, which is read-only. Users of the old one now use `/security`.
 
 ## [1.11.1] — 2026-11-17
 
-### Corrigido
+### Fixed
 
-- `claudiao-review-gate`: em sessão longa, a revisão do `independent-reviewer` nunca era registrada e o `gh pr create` continuava bloqueado. Ao lançar o revisor, o hook tirava retrato de todos os repos tocados na sessão e estourava o timeout de 5 s. Agora retrata só os repos citados no prompt do revisor e o da pasta atual. Quem já instalou precisa rodar `claudiao hooks install` de novo.
+- `claudiao-review-gate`: in a long session, the `independent-reviewer` review was never recorded and `gh pr create` stayed blocked. When the reviewer was launched, the hook snapshotted every repo touched in the session and blew the 5 s timeout. It now snapshots only the repos cited in the reviewer prompt and the current folder's. Existing installs need to run `claudiao hooks install` again.
 
-### Alterado
+### Changed
 
-- Agente `independent-reviewer` e `claudiao-review-gate`: a revisão local antes do PR cobre só a qualidade da implementação; testes, typecheck e build ficam com a CI.
+- `independent-reviewer` agent and `claudiao-review-gate`: the local review before the PR covers only implementation quality; tests, typecheck and build are left to CI.
 
-### Documentação
+### Documentation
 
-- README, guia de boas práticas e descrição do pacote no npm sem as menções à gestão de plugins, removida na v1.5.0. Contagem de agentes e skills corrigida no README e no guia.
+- README, best practices guide and npm package description without the mentions of plugin management, removed in v1.5.0. Agent and skill counts fixed in the README and the guide.
 
 ## [1.11.0] — 2026-11-14
 
-### Adicionado
+### Added
 
-- Hook `handoff` (`Stop`): em sessão longa (transcript acima de 300 KB) que editou arquivos do repositório atual, inclusive em worktrees dele, pede ao Claude uma vez por sessão o handoff em `memory/session-handoff.md` e mostra ao usuário o lembrete de rodar `/clear` e começar a próxima tarefa do zero. Sessão que só terminou dentro de um repositório sem editá-lo não dispara.
-- Skill `/task`: antes de editar, o Claude responde objetivo, arquivos confirmados com busca, padrão existente a copiar, critério de pronto e o que fica fora do escopo. Com mais de 3 arquivos, propõe o plano e espera o ok.
+- `handoff` hook (`Stop`): in a long session (transcript above 300 KB) that edited files of the current repository, including its worktrees, asks Claude once per session for the handoff in `memory/session-handoff.md` and shows the user a reminder to run `/clear` and start the next task fresh. A session that merely ended inside a repository without editing it does not trigger it.
+- `/task` skill: before editing, Claude states the goal, files confirmed by search, the existing pattern to copy, the definition of done and what is out of scope. With more than 3 files, it proposes the plan and waits for the ok.
 
 ## [1.10.0] — 2026-10-03
 
-### Adicionado
+### Added
 
-- Hook `brevity` (`UserPromptSubmit`): a cada mensagem do usuário, lembra o Claude de abrir com a conclusão, fazer uma pergunta só, não oferecer menu de opções e não usar ID ou sigla sem explicar.
+- `brevity` hook (`UserPromptSubmit`): on every user message, reminds Claude to open with the conclusion, ask a single question, not offer a menu of options and not use an ID or acronym without explaining it.
 
-### Alterado
+### Changed
 
-- `independent-reviewer` passa a tratar "mergeado/deployado/CI verde" sem saída que prove como achado `major`, e cobra simulação, contagem e plano de reversão em alteração de dado em massa.
-- `pr-reviewer`, em novo review da mesma PR, compara o SHA com o review anterior e lista os commits novos antes de concluir.
+- `independent-reviewer` now treats "merged/deployed/CI green" without output that proves it as a `major` finding, and demands simulation, count and a rollback plan for bulk data changes.
+- `pr-reviewer`, on a new review of the same PR, compares the SHA with the previous review and lists the new commits before concluding.
 
 ## [1.9.1] — 2026-10-03
 
-### Corrigido
+### Fixed
 
-- `claudiao doctor` deixa de reportar falso problema: aceita as regras em `~/.claude/rules/` no lugar do CLAUDE.md global, ignora a pasta `skills/synced` (gerenciada pelo Claude Code) e não avisa mais sobre `tools`, `allowed-tools` e `model` ausentes, que são opcionais (os defaults que ele mostrava também estavam errados).
+- `claudiao doctor` no longer reports false problems: it accepts the rules in `~/.claude/rules/` in place of the global CLAUDE.md, ignores the `skills/synced` folder (managed by Claude Code) and no longer warns about missing `tools`, `allowed-tools` and `model`, which are optional (the defaults it showed were also wrong).
 
 ## [1.9.0] — 2026-10-03
 
-### Alterado
+### Changed
 
-- `claudiao-review-gate`: depois de uma revisão, o gate conta só o que mudou desde ela. Correção pequena (abaixo do limite de linhas) não pede nova revisão; correção grande pede uma **revisão incremental** do diff desde a última revisão, em vez de revisar o PR inteiro de novo. Quem já instalou precisa rodar `claudiao hooks install` de novo.
-- Agente `independent-reviewer` passa a rodar em Sonnet e ganha o modo de revisão incremental. O gate pede `model: "opus"` para PR acima de 400 linhas.
+- `claudiao-review-gate`: after a review, the gate counts only what changed since then. A small fix (below the line limit) does not ask for a new review; a large fix asks for an **incremental review** of the diff since the last review, instead of reviewing the whole PR again. Existing installs need to run `claudiao hooks install` again.
+- The `independent-reviewer` agent now runs on Sonnet and gains the incremental review mode. The gate asks for `model: "opus"` for PRs above 400 lines.
 
-### Corrigido
+### Fixed
 
-- O pacote publicado deixa de levar o `BACKLOG.md` e testes compilados antigos de `dist/lib/__tests__/`: o build agora limpa o `dist/` antes de compilar.
-- Contagens do README (agentes, skills e hooks) batiam com uma versão antiga. Um teste agora falha se o README divergir dos templates.
-- `package.json` ganhou `repository`, `homepage` e `bugs`.
+- The published package no longer ships `BACKLOG.md` and old compiled tests from `dist/lib/__tests__/`: the build now cleans `dist/` before compiling.
+- README counts (agents, skills and hooks) matched an old version. A test now fails if the README diverges from the templates.
+- `package.json` gained `repository`, `homepage` and `bugs`.
 
 ## [1.8.1] — 2026-09-16
 
-### Adicionado
+### Added
 
-- **Lista de desativados em `~/.claude/.claudiao.json`**: `init` e `update` deixam de recriar o link de agente, skill ou command que o usuário removeu. `claudiao remove` registra a remoção automaticamente, `claudiao enable <agent|skill|command> <nome>` reverte e `claudiao enable list` mostra o que está desativado.
+- **Disabled list in `~/.claude/.claudiao.json`**: `init` and `update` no longer recreate the link of an agent, skill or command the user removed. `claudiao remove` records the removal automatically, `claudiao enable <agent|skill|command> <name>` reverts it and `claudiao enable list` shows what is disabled.
 
-### Corrigido
+### Fixed
 
-- `claudiao-review-gate`: depois de uma revisão, o escopo do PR voltava a ser contado a partir da árvore revisada, então o gate passava a cobrar arquivos que já tinham sido mergeados na branch base. A base agora fica sempre no merge-base, e a revisão continua valendo enquanto nada revisável mudar depois dela. Quem já instalou precisa rodar `claudiao hooks install` de novo, porque hook é cópia, não symlink.
+- `claudiao-review-gate`: after a review, the PR scope was counted again from the reviewed tree, so the gate started demanding files that had already been merged into the base branch. The base now always stays at the merge-base, and the review stays valid while nothing reviewable changes after it. Existing installs need to run `claudiao hooks install` again, because a hook is a copy, not a symlink.
 
 ## [1.8.0] — 2026-09-15
 
-### Adicionado
+### Added
 
-- **Skill `session-insights`**: minera o histórico de sessões (extração local, sem tokens), agrupa os erros recorrentes do Claude e propõe contramedidas, com aprovação obrigatória antes de implementar. Inclui `extract-episodes.py`, que mascara credenciais antes de truncar, e 14 testes.
-- **5 hooks de enforcement** (`english-code`, `commit-message`, `credentials`, `no-attribution`, `review-gate`), com 453 testes em `templates/hooks/tests` rodando via `node --test` no `npm test` e no CI.
-- **`claudiao rules install`** e `claudiao rules list`: instalam em `~/.claude/rules/` as regras globais que os hooks cobram. Regra editada localmente nunca é sobrescrita sem `--force`.
-- **Agente `independent-reviewer`** bundled, usado pelo `review-gate`. Além de caçar bug, ele responde se o PR entrega o que foi pedido, se segue o padrão do projeto e se tem gambiarra, over engineering ou escopo inventado.
-- `HookCategory.extraEvents`: uma categoria pode registrar o mesmo script em vários eventos. O `matcher` vale só nos eventos que o suportam.
-- `HookCategory.extraFiles`: arquivos importados pelo hook (`lib/portuguese.mjs`, `lib/shell.mjs`) são copiados junto com o script.
-- Eventos `SubagentStop` e `UserPromptSubmit` no tipo `HookEvent`.
+- **`session-insights` skill**: mines the session history (local extraction, no tokens), groups Claude's recurring mistakes and proposes countermeasures, with mandatory approval before implementing. Includes `extract-episodes.py`, which masks credentials before truncating, and 14 tests.
+- **5 enforcement hooks** (`english-code`, `commit-message`, `credentials`, `no-attribution`, `review-gate`), with 453 tests in `templates/hooks/tests` running via `node --test` in `npm test` and CI.
+- **`claudiao rules install`** and `claudiao rules list`: install into `~/.claude/rules/` the global rules the hooks enforce. A locally edited rule is never overwritten without `--force`.
+- Bundled **`independent-reviewer` agent**, used by `review-gate`. Besides hunting bugs, it answers whether the PR delivers what was asked, follows the project's patterns and has hacks, over-engineering or invented scope.
+- `HookCategory.extraEvents`: a category can register the same script on several events. The `matcher` applies only to the events that support it.
+- `HookCategory.extraFiles`: files imported by the hook (`lib/portuguese.mjs`, `lib/shell.mjs`) are copied along with the script.
+- `SubagentStop` and `UserPromptSubmit` events in the `HookEvent` type.
 
-### Alterado
+### Changed
 
-- O `review-gate` passou a bloquear **na abertura do PR** (`gh pr create`, `glab mr create`, `hub pull-request`, `gh api .../pulls`, inclusive atrás de `bash -c`, `eval`, `timeout` e caminho absoluto), em vez de bloquear o fim de cada turno.
-- A base de comparação do gate passou a ser o **merge-base com a branch base** (`origin/HEAD`, `main`, `master`), e não mais a árvore do início do turno: o que conta é o que vai no PR, mesmo feito em turnos ou sessões anteriores. Com isso saíram a heurística de reflog/checkout, o contador de rodadas e o rebaseline a cada mensagem.
-- `claudiao hooks list` agrupa por categoria em vez de repetir o mesmo script uma vez por evento.
-- `templates/hooks/tests` não é mais publicado no npm.
+- `review-gate` now blocks **when the PR is opened** (`gh pr create`, `glab mr create`, `hub pull-request`, `gh api .../pulls`, including behind `bash -c`, `eval`, `timeout` and an absolute path), instead of blocking the end of every turn.
+- The gate's comparison base is now the **merge-base with the base branch** (`origin/HEAD`, `main`, `master`), no longer the tree at the start of the turn: what counts is what goes into the PR, even if done in earlier turns or sessions. This removed the reflog/checkout heuristic, the round counter and the rebaseline on every message.
+- `claudiao hooks list` groups by category instead of repeating the same script once per event.
+- `templates/hooks/tests` is no longer published to npm.
 
-### Corrigido
+### Fixed
 
-- `claudiao-no-attribution` não instalava `claudiao-credentials.mjs`, do qual dependia: instalar só essa categoria gerava um hook que quebrava em toda chamada. A função compartilhada virou `lib/shell.mjs`, declarada em `extraFiles`, e um teste garante que todo `import` relativo de hook está declarado.
-- `claudiao-no-attribution` deixava passar atribuição atrás de wrapper (`bash -c`, `sh -c`, parênteses, `nohup`, `timeout`, `command`, `xargs`).
-- `claudiao-no-comments` desligava a detecção do arquivo inteiro quando havia uma crase solta dentro de string: o filtro passou a usar posição de linha, e o scanner reconhece aspas simples e duplas.
-- `claudiao-no-comments` acusava comentário em texto dentro de string multilinha (docstring com título markdown, template literal com barras), e agora expõe suas funções sem executar o CLI ao ser importado.
-- `claudiao-commit-message` bloqueava qualquer comando que apenas mencionasse `git commit` dentro de uma string (`sed`, `echo` de JSON). Passou a usar `lib/shell.mjs` e só considera segmento que começa com `git ... commit`.
-- `claudiao-no-attribution` bloqueava documentação que citava um commit e os termos de atribuição na mesma linha. O regex do `git` também deixou de ter backtracking exponencial.
-- Hosts de banco, usuários de Vault e dados pessoais saíram das fixtures e das mensagens dos hooks.
-- `npm test` rodava também os testes compilados em `dist/`, desatualizados e falhando. Agora roda `vitest run src` mais os testes dos hooks.
-- O CI não executava a suíte de testes: rodava só typecheck, build e `--help`.
-- Teste instável em `install-plugin.deprecation.test.ts`: `vi.doMock` dependia da ordem de carga dos módulos e falhava em cerca de 1 de cada 5 execuções.
+- `claudiao-no-attribution` did not install `claudiao-credentials.mjs`, which it depended on: installing only that category produced a hook that broke on every call. The shared function became `lib/shell.mjs`, declared in `extraFiles`, and a test ensures every relative hook `import` is declared.
+- `claudiao-no-attribution` let attribution through behind a wrapper (`bash -c`, `sh -c`, parentheses, `nohup`, `timeout`, `command`, `xargs`).
+- `claudiao-no-comments` turned off detection for the whole file when there was a stray backtick inside a string: the filter now uses line positions, and the scanner recognizes single and double quotes.
+- `claudiao-no-comments` flagged comments in text inside multiline strings (a docstring with a markdown heading, a template literal with slashes), and now exposes its functions without running the CLI when imported.
+- `claudiao-commit-message` blocked any command that merely mentioned `git commit` inside a string (`sed`, `echo` of JSON). It now uses `lib/shell.mjs` and only considers segments that start with `git ... commit`.
+- `claudiao-no-attribution` blocked documentation that cited a commit and the attribution terms on the same line. The `git` regex also no longer has exponential backtracking.
+- Database hosts, Vault users and personal data were removed from the fixtures and the hook messages.
+- `npm test` also ran the compiled tests in `dist/`, outdated and failing. It now runs `vitest run src` plus the hook tests.
+- CI did not run the test suite: it only ran typecheck, build and `--help`.
+- Flaky test in `install-plugin.deprecation.test.ts`: `vi.doMock` depended on module load order and failed in about 1 of every 5 runs.
 
 ## [1.7.0] — 2026-07-23
 
-Dois reforços de fluxo: um hook que bloqueia comentários em código e a desativação da atribuição do Claude Code em commits e PRs.
+Two workflow reinforcements: a hook that blocks comments in code and turning off Claude Code attribution in commits and PRs.
 
 ### Added
 
-- **Hook `no-comments`** (bundled): novo `PreToolUse` em `Write|Edit` que **bloqueia** (`permissionDecision: deny`) qualquer edição que adicione comentários em código-fonte (`//`, `/* */`, `#`). Só olha linhas novas (respeita comentários preexistentes), ignora arquivos não-código, shebang e URLs. Instale com `claudiao hooks install --only no-comments`.
-- **Comando `claudiao attribution`** (`off`/`on`/`status`): desativa o trailer `🤖 Generated with Claude Code` nos corpos de PR e o `Co-Authored-By: Claude` nos commits, escrevendo `attribution` + `includeCoAuthoredBy` em `~/.claude/settings.json` via merge atômico. `claudiao init` passa a desativar isso automaticamente e `claudiao doctor` reporta o estado.
-- Regra de atribuição no `CLAUDE.md` global — cobre Jira, Slack e docs, que a config do Claude Code não alcança.
-- Testes: integração do hook `no-comments` (11 casos) e unit da lib `attribution` (10 casos).
+- **`no-comments` hook** (bundled): a new `PreToolUse` on `Write|Edit` that **blocks** (`permissionDecision: deny`) any edit that adds comments to source code (`//`, `/* */`, `#`). It only looks at new lines (respects existing comments), ignores non-code files, shebangs and URLs. Install with `claudiao hooks install --only no-comments`.
+- **`claudiao attribution` command** (`off`/`on`/`status`): turns off the `🤖 Generated with Claude Code` trailer in PR bodies and the `Co-Authored-By: Claude` in commits, writing `attribution` + `includeCoAuthoredBy` into `~/.claude/settings.json` via an atomic merge. `claudiao init` now turns this off automatically and `claudiao doctor` reports the state.
+- Attribution rule in the global `CLAUDE.md` — covers Jira, Slack and docs, which the Claude Code config does not reach.
+- Tests: `no-comments` hook integration (11 cases) and `attribution` lib unit tests (10 cases).
 
 ## [1.6.0] — 2026-06-11
 
-Slash commands como terceiro tipo de artefato gerenciado + primeiro bundle de commands (fanti-flow).
+Slash commands as the third type of managed artifact + the first bundle of commands (fanti-flow).
 
 ### Added
 
-- **Gestão de slash commands** (`~/.claude/commands/`): `claudiao init` ganha o passo `[4/4] Slash Commands`, `claudiao list commands`, `claudiao remove command <nome>`, relink no `claudiao update` (incluindo limpeza de órfãos) e diagnóstico no `claudiao doctor` (symlinks quebrados + validação de frontmatter). Mesma estratégia dos agents: symlink com cascata repo externo > bundled. Retrabalho da PR #8 sobre a base da v1.5.x. Não há commands bundled — a fonte típica é o diretório `commands/` do repo externo.
-- `parseCommandFile`/`serializeCommand` em `lib/frontmatter.ts` e `validateCommandFrontmatter` em `lib/validate-frontmatter.ts` — `name` é derivado do filename (commands não exigem `name:` no frontmatter); `description` ausente é erro.
-- 24 testes novos: round-trip de commands, cascata `getCommandsSource` (com `homedir` sandboxed), validação, e `removeCommand` (primeiro teste de comando com fluxo interativo mockado).
+- **Slash command management** (`~/.claude/commands/`): `claudiao init` gains the `[4/4] Slash Commands` step, `claudiao list commands`, `claudiao remove command <name>`, relink in `claudiao update` (including orphan cleanup) and diagnosis in `claudiao doctor` (broken symlinks + frontmatter validation). Same strategy as agents: symlink with the external repo > bundled cascade. Rework of PR #8 on top of v1.5.x. There are no bundled commands — the typical source is the `commands/` directory of the external repo.
+- `parseCommandFile`/`serializeCommand` in `lib/frontmatter.ts` and `validateCommandFrontmatter` in `lib/validate-frontmatter.ts` — `name` is derived from the filename (commands do not require `name:` in the frontmatter); a missing `description` is an error.
+- 24 new tests: commands round-trip, `getCommandsSource` cascade (with a sandboxed `homedir`), validation, and `removeCommand` (the first command test with a mocked interactive flow).
 
-- **Bundle fanti-flow** (retrabalho da PR #7): primeiro conjunto de slash commands bundled — `/bug`, `/bug-close`, `/eod` e `/plan` (fluxo Jira+Slack com preview + approval obrigatório antes de qualquer escrita), agente orquestrador `daily-reporter` e skill de configuração `fanti-flow-config`. Requer MCPs Atlassian (`/v1/mcp`, Streamable HTTP) e Slack autenticados. Tudo que o fluxo cria leva a label `auto-fanti-flow` para rastreabilidade.
+- **fanti-flow bundle** (rework of PR #7): the first set of bundled slash commands — `/bug`, `/bug-close`, `/eod` and `/plan` (Jira+Slack flow with mandatory preview + approval before any write), the `daily-reporter` orchestrator agent and the `fanti-flow-config` configuration skill. Requires authenticated Atlassian (`/v1/mcp`, Streamable HTTP) and Slack MCPs. Everything the flow creates gets the `auto-fanti-flow` label for traceability.
 
 ### Fixed
 
-- **`parseAgentFile`/`parseSkillFile` quebravam com `tools`/`allowed-tools` em array YAML** (`TypeError: split is not a function`) — formato que o validador já aceitava desde a 1.3.2 e o Claude Code suporta. Parser agora normaliza CSV string ou array.
+- **`parseAgentFile`/`parseSkillFile` broke with `tools`/`allowed-tools` as a YAML array** (`TypeError: split is not a function`) — a format the validator had accepted since 1.3.2 and Claude Code supports. The parser now normalizes a CSV string or an array.
 
 ## [1.5.1] — 2026-06-11
 
-Patch de segurança de dados: corrige três cenários em que o claudião podia destruir arquivos ou configurações do usuário em `~/.claude/`.
+Data-safety patch: fixes three scenarios in which claudião could destroy user files or settings in `~/.claude/`.
 
 ### Fixed
 
-- **Perda de backup em `createSymlink`**: instalar por cima de um arquivo real quando já existia um `X.bak` (de uma instalação anterior, ou um arquivo legítimo do usuário) sobrescrevia o backup silenciosamente. Agora o backup novo cai no próximo slot livre (`X.bak.1`, `X.bak.2`, …) e o `.bak` existente nunca é tocado.
-- **`settings.json` malformado era apagado em fluxos de escrita**: `readSettings()` retornava `{}` quando o JSON não parseava, e o write seguinte (hooks install/uninstall, statusline install/uninstall) persistia esse `{}` por cima do arquivo — destruindo hooks de outros plugins, `permissions`, `env`, etc. Fluxos de escrita agora usam `readSettingsForWrite()`, que aborta com `MalformedSettingsError` e mensagem clara; fluxos read-only (`list`, `doctor`) continuam lenientes.
-- **Escrita não-atômica de `settings.json`**: `writeSettings()` agora escreve num arquivo temporário e faz `rename` atômico, eliminando o risco de `settings.json` truncado se o processo for interrompido no meio do write.
+- **Backup loss in `createSymlink`**: installing over a real file when an `X.bak` already existed (from a previous install, or a legitimate user file) silently overwrote the backup. The new backup now goes to the next free slot (`X.bak.1`, `X.bak.2`, …) and the existing `.bak` is never touched.
+- **Malformed `settings.json` was erased in write flows**: `readSettings()` returned `{}` when the JSON did not parse, and the following write (hooks install/uninstall, statusline install/uninstall) persisted that `{}` over the file — destroying other plugins' hooks, `permissions`, `env`, etc. Write flows now use `readSettingsForWrite()`, which aborts with `MalformedSettingsError` and a clear message; read-only flows (`list`, `doctor`) stay lenient.
+- **Non-atomic `settings.json` write**: `writeSettings()` now writes to a temporary file and does an atomic `rename`, removing the risk of a truncated `settings.json` if the process is interrupted mid-write.
 
 ### Added
 
-- 13 testes novos cobrindo os três cenários acima (`settings-write-safety.test.ts` + casos de colisão de `.bak` em `symlinks.test.ts`).
+- 13 new tests covering the three scenarios above (`settings-write-safety.test.ts` + `.bak` collision cases in `symlinks.test.ts`).
 
 ## [1.5.0] — 2026-04-19
 
-Release com dois temas integrados: simplificação de escopo (remoção da gestão de plugins de terceiros) e nova feature de statusline.
+A release with two integrated themes: scope simplification (removal of third-party plugin management) and a new statusline feature.
 
 ### Added
 
-- **Statusline de contexto** (`claudiao statusline install|uninstall|list`): novo script bundled (`templates/statusline/context-bar.mjs`) que renderiza barra no rodapé do Claude Code com diretório, branch do git, modelo em uso, percentual de contexto usado (verde <60%, amarelo 60-85%, vermelho >85%) e custo acumulado da sessão em USD. Lê `context_window.used_percentage` do schema do Claude Code 2.1.x, com fallback pra soma de `input + output + cache_creation + cache_read` sobre `context_window_size`.
-- Biblioteca `src/lib/statusline.ts` com helpers para instalar/remover/inspecionar a `statusLine` em `~/.claude/settings.json`. Segue o mesmo padrão dos hooks: copia o script pra `~/.claude/statusline/context-bar.mjs` e grava só `statusLine` no `settings.json` (preserva demais campos).
-- `claudiao init` passa a oferecer a statusline como opt-in (default `yes`) no fluxo interativo.
-- `claudiao doctor` reporta o estado da statusline (instalada pelo claudião, foreign, ou ausente).
-- 12 testes unitários em `src/lib/__tests__/statusline.test.ts` cobrindo detecção, cópia do script, merge em settings.json, e preservação de statusLine de outras origens no uninstall.
+- **Context statusline** (`claudiao statusline install|uninstall|list`): a new bundled script (`templates/statusline/context-bar.mjs`) that renders a bar at the bottom of Claude Code with the directory, git branch, model in use, percentage of context used (green <60%, yellow 60-85%, red >85%) and accumulated session cost in USD. Reads `context_window.used_percentage` from the Claude Code 2.1.x schema, falling back to the sum of `input + output + cache_creation + cache_read` over `context_window_size`.
+- `src/lib/statusline.ts` library with helpers to install/remove/inspect the `statusLine` in `~/.claude/settings.json`. Follows the same pattern as hooks: copies the script to `~/.claude/statusline/context-bar.mjs` and writes only `statusLine` to `settings.json` (preserves the other fields).
+- `claudiao init` now offers the statusline as opt-in (default `yes`) in the interactive flow.
+- `claudiao doctor` reports the statusline state (installed by claudião, foreign, or absent).
+- 12 unit tests in `src/lib/__tests__/statusline.test.ts` covering detection, script copy, merge into settings.json, and preservation of a statusLine from other sources on uninstall.
 
 ### Removed (BREAKING)
 
-- **`claudiao install plugin <nome>`** — substituído por stub de deprecação que imprime mensagem e sai com exit code 1. Use `claude /plugin install <nome>` (nativo do Claude Code).
-- **`claudiao list plugins`** — subcomando removido do parser. Use `claude /plugin list` (nativo do Claude Code).
-- **`src/lib/plugins.ts`** — registry hardcoded de plugins (`superpowers`, `get-shit-done`, `claude-mem`) removido. Interface `PluginInfo` também removida de `src/types.ts`.
-- **Prompt de plugins no `claudiao init`** — o init deixa de perguntar "quer instalar plugins da comunidade?".
+- **`claudiao install plugin <name>`** — replaced by a deprecation stub that prints a message and exits with code 1. Use `claude /plugin install <name>` (native to Claude Code).
+- **`claudiao list plugins`** — subcommand removed from the parser. Use `claude /plugin list` (native to Claude Code).
+- **`src/lib/plugins.ts`** — hardcoded plugin registry (`superpowers`, `get-shit-done`, `claude-mem`) removed. The `PluginInfo` interface was also removed from `src/types.ts`.
+- **Plugin prompt in `claudiao init`** — init no longer asks "do you want to install community plugins?".
 
 ### Migration
 
-Se você usava `claudiao install plugin superpowers`, substitua por:
+If you used `claudiao install plugin superpowers`, replace it with:
 
 ```bash
 claude /plugin install superpowers
 ```
 
-Usuários upgrade-ando da 1.3.x podem optar pela statusline via `claudiao statusline install`. Nenhuma outra feature foi afetada. Agents, skills, hooks e CLAUDE.md global continuam funcionando idênticos à v1.3.x.
+Users upgrading from 1.3.x can opt into the statusline via `claudiao statusline install`. No other feature was affected. Agents, skills, hooks and the global CLAUDE.md keep working exactly as in v1.3.x.
 
 ### Rationale
 
-- **Remoção de plugins**: Claude Code tem sistema próprio de plugins (`claude /plugin`) mantido pela Anthropic. Duplicar essa responsabilidade no claudião adicionava superfície de manutenção sem valor real — o registry hardcoded desatualizava a cada novo plugin da comunidade.
-- **Statusline**: quem usa Opus 4.7 com 1M de contexto precisa saber quando a sessão tá se aproximando do limite. A statusLine do Claude Code é o ponto natural pra surfacear isso em tempo real. Ver `BACKLOG.md` → "Gestão de plugins de terceiros — removido em v1.5.0".
+- **Plugin removal**: Claude Code has its own plugin system (`claude /plugin`) maintained by Anthropic. Duplicating that responsibility in claudião added maintenance surface without real value — the hardcoded registry went stale with every new community plugin.
+- **Statusline**: whoever uses Opus 4.7 with 1M context needs to know when the session is approaching the limit. Claude Code's statusLine is the natural place to surface that in real time. See `BACKLOG.md` → "Third-party plugin management — removed in v1.5.0".
 
 ## [1.3.2] — 2026-04-19
 
 ### Fixed
 
-- **Stop hook emitia JSON inválido**: `claudiao-pr-reminder.mjs` usava `hookSpecificOutput.hookEventName: "Stop"`, mas o schema do Claude Code só aceita `hookSpecificOutput` para `PreToolUse`/`UserPromptSubmit`/`PostToolUse`. Trocamos para `systemMessage` no top-level (campo válido para Stop hooks). Bug introduzido na v1.3.0.
-- **Validador de frontmatter rejeitava `tools` em YAML array**: agents legítimos que usam o estilo `tools:\n  - Read\n  - Write` (suportado pelo Claude Code) eram flagados como `error` no `claudiao doctor`. O validador agora aceita CSV string *ou* array de strings. Só rejeita formatos que não são nenhum dos dois (ex: objeto aninhado).
+- **Stop hook emitted invalid JSON**: `claudiao-pr-reminder.mjs` used `hookSpecificOutput.hookEventName: "Stop"`, but the Claude Code schema only accepts `hookSpecificOutput` for `PreToolUse`/`UserPromptSubmit`/`PostToolUse`. Switched to a top-level `systemMessage` (a valid field for Stop hooks). Bug introduced in v1.3.0.
+- **Frontmatter validator rejected `tools` as a YAML array**: legitimate agents using the `tools:\n  - Read\n  - Write` style (supported by Claude Code) were flagged as `error` in `claudiao doctor`. The validator now accepts a CSV string *or* an array of strings. It only rejects formats that are neither (e.g. a nested object).
 
 ## [1.3.1] — 2026-04-19
 
@@ -223,86 +241,86 @@ Usuários upgrade-ando da 1.3.x podem optar pela statusline via `claudiao status
 
 ### Added
 
-- **Stop hook (`pr` category)**: novo hook que roda no evento `Stop` do Claude Code, lembrando `/pr-template` e `/security-checklist` ao finalizar sessão com edits. Detecta sessões só-leitura via `tool_use_count`, `has_edits` ou parsing de `transcript_path` e passa em silêncio quando não há o que lembrar. Fecha o loop do fluxo identificado na validação de 18/04/2026 — complementa os hooks `PreToolUse` que cobriam apenas a fase de edição.
-- `HookEvent` type em `src/lib/hooks.ts` inclui `Stop` além de `PreToolUse`/`PostToolUse`. `HookCategory.matcher` agora é `string | null` para permitir eventos sem matcher (como `Stop`).
-- **Modo verbose** via flag global `--verbose` (`-v`) ou env var `CLAUDIAO_DEBUG=1`. `debug()` em `src/lib/format.ts` emite `[debug]` lines em stderr explicando resolução de paths, catches silenciados e decisões de symlink. Env var sempre vence sobre `--verbose=false` pra facilitar CI/scripts.
-- Helper `dryRunnable(ctx, action, message)` em `src/lib/dry-run.ts`. Substitui os if/else duplicados de dry-run em `init`, `update` e `remove`.
-- `output` namespace em `src/lib/format.ts` expondo `info/success/warn/error/debug/raw/table/json/banner/dim/heading/separator`. Respeita `setQuiet` e `setJsonMode` — permite implementar `--quiet`/`--json` no futuro sem retocar cada command.
+- **Stop hook (`pr` category)**: a new hook that runs on Claude Code's `Stop` event, reminding about `/pr-template` and `/security-checklist` when a session with edits ends. Detects read-only sessions via `tool_use_count`, `has_edits` or parsing `transcript_path`, and stays silent when there is nothing to remind. Closes the loop of the flow identified in the 2026-04-18 validation — complements the `PreToolUse` hooks that only covered the editing phase.
+- The `HookEvent` type in `src/lib/hooks.ts` includes `Stop` besides `PreToolUse`/`PostToolUse`. `HookCategory.matcher` is now `string | null` to allow events without a matcher (such as `Stop`).
+- **Verbose mode** via the global `--verbose` (`-v`) flag or the `CLAUDIAO_DEBUG=1` env var. `debug()` in `src/lib/format.ts` emits `[debug]` lines on stderr explaining path resolution, silenced catches and symlink decisions. The env var always wins over `--verbose=false` to make CI/scripts easier.
+- `dryRunnable(ctx, action, message)` helper in `src/lib/dry-run.ts`. Replaces the duplicated dry-run if/else in `init`, `update` and `remove`.
+- `output` namespace in `src/lib/format.ts` exposing `info/success/warn/error/debug/raw/table/json/banner/dim/heading/separator`. Respects `setQuiet` and `setJsonMode` — allows implementing `--quiet`/`--json` in the future without touching every command.
 
 ### Changed
 
-- `claudiao hooks list` e o diálogo de confirmação de `uninstall` exibem `(none)` para hooks sem matcher (antes mostravam string vazia).
-- Output dos commands roteado integralmente por `src/lib/format.ts` (sem `console.log` direto em `init`, `update`, `remove`, `list`, `doctor`, `hooks`, `install-plugin`, `create`). Comportamento visível inalterado.
-- Catch blocks silenciosos em `paths.ts`, `hooks.ts`, `symlinks.ts`, `init.ts`, `update.ts`, `list.ts`, `doctor.ts` e `install-plugin.ts` agora carregam comentário `// expected: <razão>` e (quando faz sentido) logam o erro via `debug()`.
+- `claudiao hooks list` and the `uninstall` confirmation dialog show `(none)` for hooks without a matcher (they used to show an empty string).
+- Command output routed entirely through `src/lib/format.ts` (no direct `console.log` in `init`, `update`, `remove`, `list`, `doctor`, `hooks`, `install-plugin`, `create`). Visible behavior unchanged.
+- Silent catch blocks in `paths.ts`, `hooks.ts`, `symlinks.ts`, `init.ts`, `update.ts`, `list.ts`, `doctor.ts` and `install-plugin.ts` now carry an `// expected: <reason>` comment and (when it makes sense) log the error via `debug()`.
 
 ### Docs
 
-- Nova seção **"Troubleshooting"** no README mostrando como rodar com `--verbose`/`CLAUDIAO_DEBUG=1`.
-- Nova seção **"Relação com outros plugins do Claude Code"** no README clarificando que `superpowers`/`get-shit-done` são plugins separados do Claude Code, instalados via `claude /plugin install` — não bundled no pacote claudiao.
-- BACKLOG registra a decisão de adiar bundles opt-in (era FEAT-023) por falta de caso de uso concreto; será revisitado quando houver pelo menos 3 pedidos diferentes de usuários querendo empacotar conjuntos próprios de agents/skills.
+- New **"Troubleshooting"** section in the README showing how to run with `--verbose`/`CLAUDIAO_DEBUG=1`.
+- New **"Relationship with other Claude Code plugins"** section in the README clarifying that `superpowers`/`get-shit-done` are separate Claude Code plugins, installed via `claude /plugin install` — not bundled in the claudiao package.
+- The BACKLOG records the decision to postpone opt-in bundles (formerly FEAT-023) for lack of a concrete use case; it will be revisited when there are at least 3 different user requests to package their own sets of agents/skills.
 
 ## [1.2.1] — 2026-04-18
 
 ### Fixed
 
-- **Regressão da 1.2.0**: `claudiao doctor` reportava todos os symlinks válidos como quebrados quando rodado de um CWD diferente do diretório do symlink. A checagem usava `existsSync(readlinkSync(path))`, que resolve paths relativos contra `process.cwd()`. Agora a validação está centralizada em `isSymlinkBroken` (`src/lib/symlinks.ts`) e resolve contra o diretório do symlink.
-- `claudiao hooks install --only a,b` ignorava silenciosamente a primeira categoria. `mergeHooksIntoSettings` rodava a etapa de limpeza dentro do loop por categoria, então a segunda iteração apagava as entradas que a primeira tinha acabado de escrever.
-- Hook de migration agora dispara em `Write|Edit` em vez de só `Write`, cobrindo edição de migrations SQL existentes. Instalações da 1.2.0 são auto-migradas silenciosamente no próximo `claudiao hooks install` (apenas entradas gerenciadas pelo claudião são alteradas).
+- **1.2.0 regression**: `claudiao doctor` reported every valid symlink as broken when run from a CWD different from the symlink's directory. The check used `existsSync(readlinkSync(path))`, which resolves relative paths against `process.cwd()`. Validation is now centralized in `isSymlinkBroken` (`src/lib/symlinks.ts`) and resolves against the symlink's directory.
+- `claudiao hooks install --only a,b` silently ignored the first category. `mergeHooksIntoSettings` ran the cleanup step inside the per-category loop, so the second iteration erased the entries the first had just written.
+- The migration hook now fires on `Write|Edit` instead of only `Write`, covering edits of existing SQL migrations. 1.2.0 installs are silently auto-migrated on the next `claudiao hooks install` (only entries managed by claudião are changed).
 
 ### Added
 
-- `claudiao hooks uninstall --only <categorias>` — paridade com o `install`. Remove apenas as categorias informadas, preservando as demais e hooks de outros plugins.
-- Helper `parseOnlyFlag` em `src/lib/hooks.ts` compartilhado por install e uninstall (trim, lowercase, dedupe, validação de ids).
-- Helper `migrateClaudiaoHookMatchers` em `src/lib/hooks.ts` que realinha matchers desatualizados de instalações antigas com o valor canônico das `HOOK_CATEGORIES` atuais.
+- `claudiao hooks uninstall --only <categories>` — parity with `install`. Removes only the given categories, preserving the others and other plugins' hooks.
+- `parseOnlyFlag` helper in `src/lib/hooks.ts` shared by install and uninstall (trim, lowercase, dedupe, id validation).
+- `migrateClaudiaoHookMatchers` helper in `src/lib/hooks.ts` that realigns outdated matchers from old installs with the canonical value of the current `HOOK_CATEGORIES`.
 
 ## [1.2.0] — 2026-04-18
 
 ### Added
 
-- `claudiao list agents` e `list skills` agora mostram coluna `[core|external|local]` que identifica onde o arquivo está (pacote bundled, repo externo configurado via `repoPath`, ou criado manualmente pelo usuário).
-- Helper `getInstallSource` em `src/lib/symlinks.ts` resolve a origem de um symlink comparando o target com o `PACKAGE_ROOT`.
+- `claudiao list agents` and `list skills` now show a `[core|external|local]` column that identifies where the file lives (bundled package, external repo configured via `repoPath`, or created manually by the user).
+- `getInstallSource` helper in `src/lib/symlinks.ts` resolves a symlink's origin by comparing the target with `PACKAGE_ROOT`.
 
 ### Changed
 
-- **Hooks bundled reescritos em Node.js** (`.mjs`). Os 4 reminders (`security`, `ui`, `migration`, `commit`) agora funcionam em Linux, macOS e Windows nativo sem depender de bash, grep ou sed. Resolve FEAT-028 do backlog. `claudiao hooks install` migra entradas `.sh` legadas do `~/.claude/settings.json` automaticamente e remove scripts `.sh` órfãos de `~/.claude/hooks/`.
-- `claudiao update` agora atualiza o campo `version` no `.claudiao.json` a cada execução, refletindo o pacote instalado.
-- `claudiao doctor`, `update`, `init` e `create` compartilham a mesma lógica de validação de frontmatter via `src/lib/validate-frontmatter.ts`.
+- **Bundled hooks rewritten in Node.js** (`.mjs`). The 4 reminders (`security`, `ui`, `migration`, `commit`) now work on Linux, macOS and native Windows without depending on bash, grep or sed. Resolves FEAT-028 from the backlog. `claudiao hooks install` migrates legacy `.sh` entries in `~/.claude/settings.json` automatically and removes orphan `.sh` scripts from `~/.claude/hooks/`.
+- `claudiao update` now updates the `version` field in `.claudiao.json` on every run, reflecting the installed package.
+- `claudiao doctor`, `update`, `init` and `create` share the same frontmatter validation logic via `src/lib/validate-frontmatter.ts`.
 
 ### Fixed
 
-- **BUG-001**: `.claudiao.json` agora grava a versão real do pacote lida de `package.json` em vez do fallback hardcoded `"1.0.0"`. `claudiao update` sincroniza o campo a cada execução.
-- **BUG-002**: symlinks criados em `~/.claude/` agora usam paths relativos em vez de absolutos, sobrevivendo a mudanças de `nvm`/`volta`, renomeação do diretório de instalação ou migração entre máquinas. Em Windows (junctions), paths absolutos são mantidos por restrição do SO.
-- **DEBT-004**: validação de frontmatter agora roda no `init`, `update` e `create` — agents/skills com frontmatter inválido são reportados com `✗` e pulados em vez de instalados silenciosamente. Warnings (description curta, sem gatilho explícito) continuam instalando mas aparecem no output.
-- **DEBT-007**: hooks bundled agora têm testes de integração que fazem `spawnSync` dos scripts reais com payload JSON via stdin (15 testes cobrindo match positivo, match negativo, filenames com caracteres especiais e JSON malformado).
+- **BUG-001**: `.claudiao.json` now records the real package version read from `package.json` instead of the hardcoded `"1.0.0"` fallback. `claudiao update` syncs the field on every run.
+- **BUG-002**: symlinks created in `~/.claude/` now use relative paths instead of absolute ones, surviving `nvm`/`volta` changes, renaming of the install directory or migration between machines. On Windows (junctions), absolute paths are kept due to an OS restriction.
+- **DEBT-004**: frontmatter validation now runs in `init`, `update` and `create` — agents/skills with invalid frontmatter are reported with `✗` and skipped instead of being installed silently. Warnings (short description, no explicit trigger) still install but show up in the output.
+- **DEBT-007**: bundled hooks now have integration tests that `spawnSync` the real scripts with a JSON payload via stdin (15 tests covering positive match, negative match, filenames with special characters and malformed JSON).
 
 ## [1.1.0] — 2026-04-17
 
 ### Added
 
-- Sistema de hooks (`claudiao hooks install|uninstall|list`) que lembra de invocar skills em momentos-chave: editar endpoint (`/security-checklist`), componente (`/ui-review-checklist`), migration SQL (`/sql-templates`) e commit (conventional commit validation).
-- Validação de frontmatter no `doctor` — detecta agents/skills com `name`/`description`/`tools`/`model` ausentes ou malformados, com severidade error/warn.
-- Guia de integração com CLIs de cloud (AWS, Azure, GCP) para os agents `aws-specialist`, `azure-specialist` e `gcp-specialist`.
+- Hook system (`claudiao hooks install|uninstall|list`) that reminds to invoke skills at key moments: editing an endpoint (`/security-checklist`), a component (`/ui-review-checklist`), an SQL migration (`/sql-templates`) and a commit (conventional commit validation).
+- Frontmatter validation in `doctor` — detects agents/skills with missing or malformed `name`/`description`/`tools`/`model`, with error/warn severity.
+- Integration guide for cloud CLIs (AWS, Azure, GCP) for the `aws-specialist`, `azure-specialist` and `gcp-specialist` agents.
 
 ### Changed
 
-- Template do `pr-reviewer` reforçado com checklist mais rigoroso.
-- Templates de skills revisados para incluir gatilhos explícitos ("use when", "ative quando") nos frontmatters.
-- CLAUDE.md global endurecido: regras universais de código mais explícitas, nível sênior como default.
-- Vitest downgrade para v3.x — compatibilidade com Node 18 LTS.
+- `pr-reviewer` template reinforced with a stricter checklist.
+- Skill templates revised to include explicit triggers ("use when", "ative quando") in the frontmatter.
+- Global CLAUDE.md hardened: more explicit universal code rules, senior level as default.
+- Vitest downgraded to v3.x — compatibility with Node 18 LTS.
 
 ## [1.0.0] — 2026-03-20
 
 ### Added
 
-- Release inicial.
-- CLI `claudiao` com comandos `init`, `update`, `doctor`, `list`, `create`, `remove`, `install`.
-- 18 agents especializados (architect, aws/azure/gcp-specialist, database-specialist, dod-specialist, idea-refiner, implementation-planner, nodejs-specialist, pr-reviewer, product-owner, project-manager, prompt-engineer, python-specialist, react-specialist, security-specialist, test-specialist, uxui-specialist).
+- Initial release.
+- `claudiao` CLI with the `init`, `update`, `doctor`, `list`, `create`, `remove`, `install` commands.
+- 18 specialized agents (architect, aws/azure/gcp-specialist, database-specialist, dod-specialist, idea-refiner, implementation-planner, nodejs-specialist, pr-reviewer, product-owner, project-manager, prompt-engineer, python-specialist, react-specialist, security-specialist, test-specialist, uxui-specialist).
 - 9 skills (architecture-decision, meet-dod, pm-templates, pr-template, product-templates, python-patterns, security-checklist, sql-templates, ui-review-checklist).
-- CLAUDE.md global opinado (pt-BR, TypeScript strict, nível sênior).
-- Wizard interativo de criação de agents e skills.
-- Registry de 3 plugins da comunidade (superpowers, get-shit-done, claude-mem).
-- Doctor com diagnóstico de instalação e symlinks.
-- Suporte a repo externo de agents/skills via `.claudiao.json` → `repoPath`.
+- Opinionated global CLAUDE.md (pt-BR, TypeScript strict, senior level).
+- Interactive wizard for creating agents and skills.
+- Registry of 3 community plugins (superpowers, get-shit-done, claude-mem).
+- Doctor with installation and symlink diagnosis.
+- Support for an external agents/skills repo via `.claudiao.json` → `repoPath`.
 
 [Unreleased]: https://github.com/fanticheli/claudiao/compare/v1.2.1...HEAD
 [1.2.1]: https://github.com/fanticheli/claudiao/compare/v1.2.0...v1.2.1

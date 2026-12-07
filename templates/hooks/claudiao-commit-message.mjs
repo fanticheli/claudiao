@@ -73,25 +73,25 @@ function main() {
   const problems = [];
 
   if (!GIT_GENERATED.test(subject) && !CONVENTIONAL.test(subject)) {
-    problems.push(`subject fora do padrão semântico: "${subject}" (esperado: type(scope): description, types: ${TYPES.join(', ')})`);
+    problems.push(`subject outside the semantic format: "${subject}" (expected: type(scope): description, types: ${TYPES.join(', ')})`);
   }
 
   const evidence = portugueseProseEvidence(message);
   if (evidence.length > 0) {
-    problems.push(`mensagem em português: ${evidence.join('; ')}`);
+    problems.push(`message in Portuguese: ${evidence.join('; ')}`);
   }
 
   if (ATTRIBUTION.test(message)) {
-    problems.push('atribuição de IA na mensagem (Co-Authored-By / Generated with Claude / claude.ai/code / Claude-Session)');
+    problems.push('AI attribution in the message (Co-Authored-By / Generated with Claude / claude.ai/code / Claude-Session)');
   }
 
   if (problems.length === 0) return;
 
   const reason = [
-    '[standards] BLOQUEADO: mensagem de commit fora da regra global (~/.claude/rules/code-standards.md).',
+    '[standards] BLOCKED: commit message breaks the global rule (~/.claude/rules/code-standards.md).',
     ...problems.map((problem) => `  - ${problem}`),
-    'Commit SEMPRE em inglês, semantic commit: type(scope): description. Ticket no fim, se houver: (ABC-123). Sem atribuição. Não copie o idioma do git log do repo.',
-    'Exemplo: fix(queue): make the retry queue idempotent',
+    'Commits ALWAYS in English, semantic commit: type(scope): description. Ticket at the end, if any: (ABC-123). No attribution. Do not copy the language of the repo git log.',
+    'Example: fix(queue): make the retry queue idempotent',
   ].join('\n');
 
   process.stdout.write(JSON.stringify({

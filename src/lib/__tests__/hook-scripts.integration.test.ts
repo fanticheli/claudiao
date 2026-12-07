@@ -178,7 +178,7 @@ describe('claudiao-no-comments.mjs', () => {
     expect(status).toBe(0);
     const out = parseDeny(stdout);
     expect(out?.decision).toBe('deny');
-    expect(out?.reason).toContain('comentário');
+    expect(out?.reason).toContain('comment');
   });
 
   it('blocks an inline // comment', () => {

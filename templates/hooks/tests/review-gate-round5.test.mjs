@@ -99,7 +99,7 @@ describe('safety net: a review that changed files tells how to recover the pre-r
     assert.equal(d.launch('revise work.ts'), null);
     rmSync(join(repo, 'src', 'work.ts'));
     const message = d.reviewerStop().message;
-    assert.match(message, /NÃO conta/);
+    assert.match(message, /does NOT count/);
     const tree = message.match(/--source=([0-9a-f]{40})/)[1];
     execFileSync('git', ['-C', repo, 'restore', `--source=${tree}`, '--worktree', '--', 'src/work.ts']);
     assert.ok(existsSync(join(repo, 'src', 'work.ts')));

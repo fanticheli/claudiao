@@ -30,28 +30,28 @@ function hasInstalledRules(): boolean {
 
 export function doctor(): void {
   banner();
-  heading('Diagnostico do claudiao');
+  heading('claudiao diagnostics');
 
   let issues = 0;
 
   // 1. Claude Code
   try {
     execSync('which claude', { stdio: 'pipe' });
-    success('Claude Code instalado');
+    success('Claude Code installed');
   } catch (err) {
     // expected: Claude Code is a peer install
-    warn('Claude Code nao encontrado no PATH');
-    dim('Instale: npm install -g @anthropic-ai/claude-code');
+    warn('Claude Code not found in PATH');
+    dim('Install it: npm install -g @anthropic-ai/claude-code');
     debug(`which claude failed: ${err instanceof Error ? err.message : String(err)}`);
     issues++;
   }
 
   // 2. ~/.claude/ exists
   if (existsSync(CLAUDE_DIR)) {
-    success('~/.claude/ existe');
+    success('~/.claude/ exists');
   } else {
-    error('~/.claude/ nao existe');
-    dim('Rode: claudiao init');
+    error('~/.claude/ does not exist');
+    dim('Run: claudiao init');
     issues++;
   }
 
@@ -62,17 +62,17 @@ export function doctor(): void {
       if (!isSymlinkBroken(CLAUDE_MD)) {
         success(`CLAUDE.md global OK ${chalk.dim('→ ' + rawTarget)}`);
       } else {
-        error(`CLAUDE.md global: symlink quebrado → ${rawTarget}`);
+        error(`CLAUDE.md global: broken symlink → ${rawTarget}`);
         issues++;
       }
     } else {
-      warn('CLAUDE.md global existe mas nao e symlink (nao sera atualizado automaticamente)');
+      warn('Global CLAUDE.md exists but is not a symlink (it will not be updated automatically)');
     }
   } else if (hasInstalledRules()) {
-    success(`Regras globais em ${RULES_DIR} (CLAUDE.md global nao usado)`);
+    success(`Global rules in ${RULES_DIR} (global CLAUDE.md not used)`);
   } else {
-    warn('CLAUDE.md global nao instalado');
-    dim('Rode: claudiao init');
+    warn('Global CLAUDE.md not installed');
+    dim('Run: claudiao init');
     issues++;
   }
 
@@ -84,20 +84,20 @@ export function doctor(): void {
     for (const agent of agents) {
       const agentPath = join(CLAUDE_AGENTS_DIR, agent);
       if (isSymlink(agentPath) && isSymlinkBroken(agentPath)) {
-        error(`Agente ${agent}: symlink quebrado → ${getSymlinkTarget(agentPath)}`);
+        error(`Agent ${agent}: broken symlink → ${getSymlinkTarget(agentPath)}`);
         broken++;
       }
     }
 
     if (broken === 0) {
-      success(`${agents.length} agentes instalados, todos OK`);
+      success(`${agents.length} agents installed, all OK`);
     } else {
-      error(`${broken} agente(s) com symlink quebrado`);
-      dim('Rode: claudiao init (para reinstalar)');
+      error(`${broken} agent(s) with a broken symlink`);
+      dim('Run: claudiao init (to reinstall)');
       issues += broken;
     }
   } else {
-    warn('Nenhum agente instalado');
+    warn('No agents installed');
     issues++;
   }
 
@@ -110,25 +110,25 @@ export function doctor(): void {
     for (const skill of skills) {
       const skillPath = join(CLAUDE_SKILLS_DIR, skill.name);
       if (isSymlink(skillPath) && isSymlinkBroken(skillPath)) {
-        error(`Skill ${skill.name}: symlink quebrado → ${getSymlinkTarget(skillPath)}`);
+        error(`Skill ${skill.name}: broken symlink → ${getSymlinkTarget(skillPath)}`);
         broken++;
         continue;
       }
 
       const skillMd = join(skillPath, 'SKILL.md');
       if (!existsSync(skillMd)) {
-        warn(`Skill ${skill.name}: falta SKILL.md`);
+        warn(`Skill ${skill.name}: SKILL.md missing`);
       }
     }
 
     if (broken === 0) {
-      success(`${skills.length} skills instaladas, todas OK`);
+      success(`${skills.length} skills installed, all OK`);
     } else {
-      error(`${broken} skill(s) com symlink quebrado`);
+      error(`${broken} skill(s) with a broken symlink`);
       issues += broken;
     }
   } else {
-    warn('Nenhuma skill instalada');
+    warn('No skills installed');
     issues++;
   }
 
@@ -140,18 +140,18 @@ export function doctor(): void {
     for (const cmd of commands) {
       const cmdPath = join(CLAUDE_COMMANDS_DIR, cmd);
       if (isSymlink(cmdPath) && isSymlinkBroken(cmdPath)) {
-        error(`Command /${cmd.replace('.md', '')}: symlink quebrado → ${getSymlinkTarget(cmdPath)}`);
+        error(`Command /${cmd.replace('.md', '')}: broken symlink → ${getSymlinkTarget(cmdPath)}`);
         broken++;
       }
     }
 
     if (commands.length === 0) {
-      dim('Nenhum slash command instalado (opcional).');
+      dim('No slash commands installed (optional).');
     } else if (broken === 0) {
-      success(`${commands.length} slash commands instalados, todos OK`);
+      success(`${commands.length} slash commands installed, all OK`);
     } else {
-      error(`${broken} command(s) com symlink quebrado`);
-      dim('Rode: claudiao update --force (para re-linkar)');
+      error(`${broken} command(s) with a broken symlink`);
+      dim('Run: claudiao update --force (to relink)');
       issues += broken;
     }
   }
@@ -160,20 +160,20 @@ export function doctor(): void {
   if (existsSync(CONFIG_FILE)) {
     success('Config claudiao OK');
   } else {
-    warn('Config claudiao nao encontrado (nao e obrigatorio)');
+    warn('claudiao config not found (not required)');
   }
 
   // 8. Repo path
   const repoPath = getExternalRepoPath();
   if (repoPath) {
-    success(`Repo externo de agentes/skills: ${chalk.dim(repoPath)}`);
+    success(`External agents/skills repo: ${chalk.dim(repoPath)}`);
   }
 
   const agentsSource = getAgentsSource();
   if (agentsSource) {
-    success(`Fonte de agentes: ${chalk.dim(agentsSource)}`);
+    success(`Agents source: ${chalk.dim(agentsSource)}`);
   } else {
-    warn('Nenhuma fonte de agentes encontrada');
+    warn('No agents source found');
   }
 
   const MAX_WARNINGS_SHOWN = 3;
@@ -195,31 +195,31 @@ export function doctor(): void {
         if (hasErrors(result)) {
           errorCount++;
           const errs = result.issues.filter((i) => i.severity === 'error');
-          error(`Agente ${result.name || agent}: ${errs.map((i) => i.message).join('; ')}`);
+          error(`Agent ${result.name || agent}: ${errs.map((i) => i.message).join('; ')}`);
           issues++;
         } else if (hasWarnings(result)) {
           warnCount++;
           if (warnsShown < MAX_WARNINGS_SHOWN) {
             const warns = result.issues.filter((i) => i.severity === 'warn');
-            warn(`Agente ${result.name}: ${warns.map((i) => i.message).join('; ')}`);
+            warn(`Agent ${result.name}: ${warns.map((i) => i.message).join('; ')}`);
             warnsShown++;
           }
         }
       } catch (err) {
         // expected: gray-matter throws on malformed YAML; surface as error so
         // doctor still completes and counts it against the issue total
-        error(`Agente ${agent}: falha ao parsear frontmatter (${err instanceof Error ? err.message : String(err)})`);
+        error(`Agent ${agent}: failed to parse frontmatter (${err instanceof Error ? err.message : String(err)})`);
         issues++;
       }
     }
 
     if (errorCount === 0 && warnCount === 0) {
-      success('Frontmatter de todos os agentes OK');
+      success('Frontmatter of all agents OK');
     } else if (errorCount === 0) {
       if (warnCount > MAX_WARNINGS_SHOWN) {
-        dim(`... e mais ${warnCount - MAX_WARNINGS_SHOWN} agente(s) com avisos`);
+        dim(`... and ${warnCount - MAX_WARNINGS_SHOWN} agent(s) more with warnings`);
       }
-      warn(`${warnCount} agente(s) com avisos de frontmatter (não bloqueia, mas revise)`);
+      warn(`${warnCount} agent(s) with frontmatter warnings (not blocking, but review them)`);
     }
   }
 
@@ -254,18 +254,18 @@ export function doctor(): void {
       } catch (err) {
         // expected: gray-matter throws on malformed YAML; surface as error so
         // doctor still completes and counts it against the issue total
-        error(`Skill ${skill.name}: falha ao parsear frontmatter (${err instanceof Error ? err.message : String(err)})`);
+        error(`Skill ${skill.name}: failed to parse frontmatter (${err instanceof Error ? err.message : String(err)})`);
         issues++;
       }
     }
 
     if (errorCount === 0 && warnCount === 0) {
-      success('Frontmatter de todas as skills OK');
+      success('Frontmatter of all skills OK');
     } else if (errorCount === 0) {
       if (warnCount > MAX_WARNINGS_SHOWN) {
-        dim(`... e mais ${warnCount - MAX_WARNINGS_SHOWN} skill(s) com avisos`);
+        dim(`... and ${warnCount - MAX_WARNINGS_SHOWN} skill(s) more with warnings`);
       }
-      warn(`${warnCount} skill(s) com avisos de frontmatter`);
+      warn(`${warnCount} skill(s) with frontmatter warnings`);
     }
   }
 
@@ -299,47 +299,47 @@ export function doctor(): void {
       } catch (err) {
         // expected: gray-matter throws on malformed YAML; surface as error so
         // doctor still completes and counts it against the issue total
-        error(`Command ${cmd}: falha ao parsear frontmatter (${err instanceof Error ? err.message : String(err)})`);
+        error(`Command ${cmd}: failed to parse frontmatter (${err instanceof Error ? err.message : String(err)})`);
         issues++;
       }
     }
 
     if (commands.length > 0 && errorCount === 0 && warnCount === 0) {
-      success('Frontmatter de todos os commands OK');
+      success('Frontmatter of all commands OK');
     } else if (commands.length > 0 && errorCount === 0) {
       if (warnCount > MAX_WARNINGS_SHOWN) {
-        dim(`... e mais ${warnCount - MAX_WARNINGS_SHOWN} command(s) com avisos`);
+        dim(`... and ${warnCount - MAX_WARNINGS_SHOWN} command(s) more with warnings`);
       }
-      warn(`${warnCount} command(s) com avisos de frontmatter`);
+      warn(`${warnCount} command(s) with frontmatter warnings`);
     }
   }
 
   // 12. Statusline
   const statuslineEntry = getInstalledStatusline();
   if (!statuslineEntry) {
-    dim('Statusline nao configurada (opcional).');
-    dim('Instale com: claudiao statusline install');
+    dim('Statusline not configured (optional).');
+    dim('Install it with: claudiao statusline install');
   } else if (isClaudiaoStatusline(statuslineEntry.command)) {
     if (existsSync(STATUSLINE_DEST)) {
-      success('Statusline do claudiao OK');
+      success('claudiao statusline OK');
     } else {
-      error(`Statusline registrada em settings.json mas script nao existe em ${STATUSLINE_DEST}`);
-      dim('Rode: claudiao statusline install');
+      error(`Statusline registered in settings.json but the script does not exist at ${STATUSLINE_DEST}`);
+      dim('Run: claudiao statusline install');
       issues++;
     }
   } else {
-    dim(`Statusline ativa (nao gerenciada pelo claudiao): ${statuslineEntry.command}`);
+    dim(`Active statusline (not managed by claudiao): ${statuslineEntry.command}`);
   }
 
   // 13. Attribution
   const attributionState = getAttributionState(readSettings());
   if (attributionState === 'disabled') {
-    success('Atribuicao do Claude Code desativada (sem "Generated with" / "Co-Authored-By")');
+    success('Claude Code attribution disabled (no "Generated with" / "Co-Authored-By")');
   } else if (attributionState === 'partial') {
-    warn('Atribuicao do Claude Code so parcialmente desativada');
-    dim('Rode: claudiao attribution off');
+    warn('Claude Code attribution only partially disabled');
+    dim('Run: claudiao attribution off');
   } else {
-    dim('Atribuicao do Claude Code ativa (padrao). Desative com: claudiao attribution off');
+    dim('Claude Code attribution enabled (default). Disable it with: claudiao attribution off');
   }
 
   issues += printSetupReport();
@@ -348,9 +348,9 @@ export function doctor(): void {
   // prefix content so we use raw to keep exact output)
   raw('');
   if (issues === 0) {
-    raw(chalk.green.bold('  Tudo certo! Nenhum problema encontrado.'));
+    raw(chalk.green.bold('  All good! No problems found.'));
   } else {
-    raw(chalk.yellow.bold(`  ${issues} problema(s) encontrado(s). Veja as sugestoes acima.`));
+    raw(chalk.yellow.bold(`  ${issues} problem(s) found. See the suggestions above.`));
   }
   raw('');
 }

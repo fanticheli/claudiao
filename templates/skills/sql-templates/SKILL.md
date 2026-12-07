@@ -1,42 +1,42 @@
 ---
 name: sql-templates
-description: Templates SQL prontos para diagnóstico de performance, migrations zero-downtime, e operações comuns em PostgreSQL
+description: Ready-to-use SQL templates for performance diagnosis, zero-downtime migrations, and common PostgreSQL operations
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 ---
 
 # SQL Templates
 
-Templates SQL para PostgreSQL, prontos para uso em operações sensíveis e
-diagnóstico de performance. Todo exemplo assume PostgreSQL 12+.
+SQL templates for PostgreSQL, ready to use in sensitive operations and
+performance diagnosis. Every example assumes PostgreSQL 12+.
 
-## Quando ativar
+## When to activate
 
-- Investigando query lenta ou regressão de performance
-- Criando migration que altera tabelas em produção (especialmente >1M rows)
-- Renomeando coluna, adicionando `NOT NULL`, ou mudando tipo sem downtime
-- Precisando de health check ou diagnóstico rápido do banco
+- Investigating a slow query or performance regression
+- Creating a migration that alters tables in production (especially >1M rows)
+- Renaming a column, adding `NOT NULL`, or changing a type without downtime
+- Needing a health check or quick database diagnosis
 
-## Princípios
+## Principles
 
-1. **Nunca trave escrita em tabelas grandes.** Qualquer `ALTER` que faz
-   rewrite é incidente em produção.
-2. **Sempre `CONCURRENTLY` em index.** E valide que não ficou `INVALID`.
-3. **Backfill em batches com `SKIP LOCKED`.** Transação única em 10M rows
-   explode WAL e trava replicação.
-4. **Expand-Migrate-Contract.** Adiciona novo, migra dados, remove antigo
-   — nunca tudo numa migration só.
+1. **Never block writes on large tables.** Any `ALTER` that does a
+   rewrite is a production incident.
+2. **Always `CONCURRENTLY` on indexes.** And validate that it did not end up `INVALID`.
+3. **Backfill in batches with `SKIP LOCKED`.** A single transaction on 10M rows
+   blows up the WAL and blocks replication.
+4. **Expand-Migrate-Contract.** Add the new, migrate the data, remove the old
+   — never everything in a single migration.
 
 ---
 
-## Diagnóstico de Query Lenta
+## Slow Query Diagnosis
 
 ```sql
--- 1. Plano de execução (inclua BUFFERS sempre)
+-- 1. Execution plan (always include BUFFERS)
 EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT TEXT)
 SELECT ...;
 
--- 2. Queries mais custosas (requer pg_stat_statements)
+-- 2. Most expensive queries (requires pg_stat_statements)
 SELECT
   substring(query, 1, 120)     AS query_preview,
   calls,
@@ -47,25 +47,25 @@ FROM pg_stat_statements
 ORDER BY total_exec_time DESC
 LIMIT 20;
 
--- 3. Estatísticas da tabela (scan ratio e bloat signal)
+-- 3. Table statistics (scan ratio and bloat signal)
 SELECT
   relname,
   seq_scan, idx_scan,
   n_live_tup, n_dead_tup,
   last_autovacuum, last_autoanalyze
 FROM pg_stat_user_tables
-WHERE relname = 'sua_tabela';
+WHERE relname = 'your_table';
 
--- 4. Indexes existentes + tamanho
+-- 4. Existing indexes + size
 SELECT
   i.indexname,
   pg_size_pretty(pg_relation_size(i.indexname::regclass)) AS size,
   i.indexdef
 FROM pg_indexes i
-WHERE i.tablename = 'sua_tabela'
+WHERE i.tablename = 'your_table'
 ORDER BY pg_relation_size(i.indexname::regclass) DESC;
 
--- 5. Locks ativos (quem está travando quem)
+-- 5. Active locks (who is blocking whom)
 SELECT
   pid, usename, state,
   wait_event_type, wait_event,
@@ -75,7 +75,7 @@ FROM pg_stat_activity
 WHERE state != 'idle'
 ORDER BY query_start;
 
--- 6. Estatísticas desatualizadas (ANALYZE pode ser a solução)
+-- 6. Stale statistics (ANALYZE may be the solution)
 SELECT
   relname,
   n_mod_since_analyze,
@@ -87,36 +87,36 @@ ORDER BY n_mod_since_analyze DESC;
 
 ---
 
-## Criação Segura de Index
+## Safe Index Creation
 
 ```sql
--- SEMPRE CONCURRENTLY em produção (não bloqueia writes)
--- NUNCA dentro de transação explícita
+-- ALWAYS CONCURRENTLY in production (does not block writes)
+-- NEVER inside an explicit transaction
 CREATE INDEX CONCURRENTLY idx_users_email ON users (email);
 
--- Validar que o index ficou VALID (CONCURRENTLY pode falhar silenciosamente)
+-- Validate that the index ended up VALID (CONCURRENTLY can fail silently)
 SELECT indexrelid::regclass, indisvalid, indisready
 FROM pg_index
 WHERE indrelid = 'users'::regclass
   AND indisvalid = false;
--- Se houver linhas: index está inválido, DROP + recria
+-- If there are rows: the index is invalid, DROP + recreate
 
--- Se inválido, remove e tenta de novo
+-- If invalid, remove it and try again
 DROP INDEX CONCURRENTLY IF EXISTS idx_users_email;
 
--- Após criar, atualize estatísticas
+-- After creating, update statistics
 ANALYZE users;
 
--- Index parcial (reduz tamanho drasticamente)
+-- Partial index (drastically reduces size)
 CREATE INDEX CONCURRENTLY idx_orders_pending
   ON orders (created_at)
   WHERE status = 'pending';
 
--- Index composto seguindo regra (equality, range, order by)
+-- Composite index following the rule (equality, range, order by)
 CREATE INDEX CONCURRENTLY idx_events_user_time
   ON events (user_id, created_at DESC);
 
--- BRIN para séries temporais append-only (100x menor que BTREE)
+-- BRIN for append-only time series (100x smaller than BTREE)
 CREATE INDEX CONCURRENTLY idx_events_time_brin
   ON events USING BRIN (created_at)
   WITH (pages_per_range = 32);
@@ -124,26 +124,26 @@ CREATE INDEX CONCURRENTLY idx_events_time_brin
 
 ---
 
-## Migration Zero-Downtime: Adicionar Coluna com Backfill
+## Zero-Downtime Migration: Add a Column with Backfill
 
-Cenário: adicionar `timezone` NOT NULL em `users` (10M rows), default `'UTC'`.
+Scenario: add `timezone` NOT NULL to `users` (10M rows), default `'UTC'`.
 
 ```sql
 -- ============================================================
--- STEP 1 — EXPAND: adiciona coluna NULL (metadata only, instant)
+-- STEP 1 — EXPAND: add a NULL column (metadata only, instant)
 -- ============================================================
 ALTER TABLE users ADD COLUMN timezone TEXT;
 
--- Default aplicado APENAS a novos registros (não reescreve tabela)
+-- Default applied ONLY to new records (does not rewrite the table)
 ALTER TABLE users ALTER COLUMN timezone SET DEFAULT 'UTC';
 
 -- ============================================================
--- STEP 2 — BACKFILL em batches (rode como job externo)
+-- STEP 2 — BACKFILL in batches (run as an external job)
 -- ============================================================
--- Nunca UPDATE em tabela inteira numa transação: explode WAL e
--- trava replicação. Use loop com batch pequeno + pg_sleep.
+-- Never UPDATE a whole table in one transaction: it blows up the WAL and
+-- blocks replication. Use a loop with a small batch + pg_sleep.
 
--- Opção A: loop PL/pgSQL (requer pg_background ou script externo — COMMIT dentro de DO só em pg13+)
+-- Option A: PL/pgSQL loop (requires pg_background or an external script — COMMIT inside DO only on pg13+)
 DO $$
 DECLARE
   batch_size INT := 10000;
@@ -165,60 +165,60 @@ BEGIN
     GET DIAGNOSTICS affected = ROW_COUNT;
     EXIT WHEN affected = 0;
 
-    COMMIT;            -- só funciona em procedure (pg11+) ou script externo
-    PERFORM pg_sleep(0.1);   -- alivia autovacuum e replicação
+    COMMIT;            -- only works in a procedure (pg11+) or external script
+    PERFORM pg_sleep(0.1);   -- eases autovacuum and replication
   END LOOP;
 END $$;
 
--- Opção B: bash loop (mais confiável em prod)
+-- Option B: bash loop (more reliable in prod)
 -- psql -c "UPDATE users SET timezone = 'UTC'
 --          WHERE id IN (SELECT id FROM users WHERE timezone IS NULL LIMIT 10000 FOR UPDATE SKIP LOCKED)"
--- repetir até affected = 0
+-- repeat until affected = 0
 
 -- ============================================================
--- STEP 3 — VALIDATE: garantir 100% preenchido
+-- STEP 3 — VALIDATE: ensure 100% is filled
 -- ============================================================
 SELECT
   COUNT(*) FILTER (WHERE timezone IS NULL) AS pending,
   COUNT(*) AS total
 FROM users;
--- pending DEVE ser 0 antes de seguir
+-- pending MUST be 0 before proceeding
 
 -- ============================================================
--- STEP 4 — CONTRACT: aplicar NOT NULL sem full scan
+-- STEP 4 — CONTRACT: apply NOT NULL without a full scan
 -- ============================================================
--- SET NOT NULL direto faz full table scan (trava leitura).
--- Use CHECK NOT VALID + VALIDATE pra evitar scan exclusivo.
+-- A direct SET NOT NULL does a full table scan (blocks reads).
+-- Use CHECK NOT VALID + VALIDATE to avoid an exclusive scan.
 
 ALTER TABLE users
   ADD CONSTRAINT users_timezone_not_null
   CHECK (timezone IS NOT NULL) NOT VALID;
 
--- VALIDATE scaneia sem lock exclusivo (só ShareUpdateExclusive)
+-- VALIDATE scans without an exclusive lock (only ShareUpdateExclusive)
 ALTER TABLE users VALIDATE CONSTRAINT users_timezone_not_null;
 
--- Opcional: promover pra NOT NULL "nativo" (pg12+ detecta CHECK e evita re-scan)
+-- Optional: promote to "native" NOT NULL (pg12+ detects the CHECK and avoids a re-scan)
 ALTER TABLE users ALTER COLUMN timezone SET NOT NULL;
 ALTER TABLE users DROP CONSTRAINT users_timezone_not_null;
 
 -- ============================================================
--- ROLLBACK de emergência (antes do STEP 4)
+-- Emergency ROLLBACK (before STEP 4)
 -- ============================================================
 -- ALTER TABLE users DROP COLUMN timezone;
 ```
 
 ---
 
-## Migration Zero-Downtime: Renomear Coluna
+## Zero-Downtime Migration: Rename a Column
 
-`ALTER TABLE ... RENAME COLUMN` é instant no DB, mas **quebra a aplicação**
-se nem todos os instances estão na versão nova. Faça dual-write.
+`ALTER TABLE ... RENAME COLUMN` is instant in the DB, but **breaks the application**
+if not all instances are on the new version. Do a dual-write.
 
 ```sql
--- STEP 1 — adiciona coluna nova
+-- STEP 1 — add the new column
 ALTER TABLE orders ADD COLUMN placed_at TIMESTAMPTZ;
 
--- STEP 2 — cria trigger de sync bidirecional (app ainda escreve no velho)
+-- STEP 2 — create a bidirectional sync trigger (app still writes to the old one)
 CREATE OR REPLACE FUNCTION sync_orders_placed_at() RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.created_at IS DISTINCT FROM OLD.created_at THEN
@@ -233,13 +233,13 @@ CREATE TRIGGER trg_sync_orders_placed_at
 BEFORE INSERT OR UPDATE ON orders
 FOR EACH ROW EXECUTE FUNCTION sync_orders_placed_at();
 
--- STEP 3 — backfill (em batches, como acima)
+-- STEP 3 — backfill (in batches, as above)
 UPDATE orders SET placed_at = created_at WHERE placed_at IS NULL;
 
--- STEP 4 — deploy app lendo `placed_at`, ainda escrevendo em ambos
--- STEP 5 — deploy app só usando `placed_at` (ignora `created_at`)
+-- STEP 4 — deploy the app reading `placed_at`, still writing to both
+-- STEP 5 — deploy the app using only `placed_at` (ignores `created_at`)
 
--- STEP 6 — cleanup depois de algumas semanas
+-- STEP 6 — cleanup after a few weeks
 DROP TRIGGER trg_sync_orders_placed_at ON orders;
 DROP FUNCTION sync_orders_placed_at;
 ALTER TABLE orders DROP COLUMN created_at;
@@ -247,17 +247,17 @@ ALTER TABLE orders DROP COLUMN created_at;
 
 ---
 
-## Migration Zero-Downtime: Mudar Tipo de Coluna
+## Zero-Downtime Migration: Change a Column Type
 
-`ALTER COLUMN TYPE` faz rewrite da tabela. Em tabela grande, use expand-contract.
+`ALTER COLUMN TYPE` rewrites the table. On a large table, use expand-contract.
 
 ```sql
--- Caso: VARCHAR(50) → TEXT em tabela grande (tecnicamente gratuito, mas rewrite trava)
--- Melhor: adicionar coluna nova, migrar, dropar velha.
+-- Case: VARCHAR(50) → TEXT on a large table (technically free, but the rewrite blocks)
+-- Better: add a new column, migrate, drop the old one.
 
 ALTER TABLE products ADD COLUMN description_new TEXT;
 
--- Trigger copia mudanças da velha pra nova
+-- Trigger copies changes from the old column to the new one
 CREATE OR REPLACE FUNCTION sync_products_description() RETURNS TRIGGER AS $$
 BEGIN
   NEW.description_new := NEW.description;
@@ -271,40 +271,40 @@ FOR EACH ROW EXECUTE FUNCTION sync_products_description();
 -- Backfill (batches)
 UPDATE products SET description_new = description WHERE description_new IS NULL;
 
--- Após app migrar para coluna nova:
+-- After the app migrates to the new column:
 ALTER TABLE products DROP COLUMN description;
 ALTER TABLE products RENAME COLUMN description_new TO description;
 ```
 
 ---
 
-## Adicionar Foreign Key sem Lock Longo
+## Add a Foreign Key without a Long Lock
 
 ```sql
--- FK validada imediata scanea toda tabela com lock exclusivo. Evite.
--- Use NOT VALID + VALIDATE em 2 passos.
+-- An immediately validated FK scans the whole table with an exclusive lock. Avoid it.
+-- Use NOT VALID + VALIDATE in 2 steps.
 
--- Passo 1: adiciona FK sem validar (rápido, lock curto)
+-- Step 1: add the FK without validating (fast, short lock)
 ALTER TABLE orders
   ADD CONSTRAINT orders_customer_id_fkey
   FOREIGN KEY (customer_id) REFERENCES customers (id) NOT VALID;
 
--- Passo 2: valida em background (ShareUpdateExclusive, não bloqueia writes)
+-- Step 2: validate in the background (ShareUpdateExclusive, does not block writes)
 ALTER TABLE orders VALIDATE CONSTRAINT orders_customer_id_fkey;
 ```
 
 ---
 
-## Reindex sem Travar
+## Reindex without Blocking
 
 ```sql
--- REINDEX tradicional trava tabela. Use CONCURRENTLY (pg12+).
+-- A traditional REINDEX locks the table. Use CONCURRENTLY (pg12+).
 REINDEX INDEX CONCURRENTLY idx_orders_status;
 
--- Banco inteiro (longo, mas não trava)
+-- Whole database (long, but does not block)
 REINDEX DATABASE CONCURRENTLY mydb;
 
--- Alternativa pré-pg12: criar index novo com nome diferente, dropar antigo
+-- Pre-pg12 alternative: create a new index with a different name, drop the old one
 CREATE INDEX CONCURRENTLY idx_orders_status_new ON orders (status);
 DROP INDEX CONCURRENTLY idx_orders_status;
 ALTER INDEX idx_orders_status_new RENAME TO idx_orders_status;
@@ -312,13 +312,13 @@ ALTER INDEX idx_orders_status_new RENAME TO idx_orders_status;
 
 ---
 
-## Partitioning de Tabela Grande
+## Partitioning a Large Table
 
 ```sql
--- Cenário: tabela events (50M rows) ficando lenta
--- Estratégia: particionar por RANGE em created_at
+-- Scenario: events table (50M rows) getting slow
+-- Strategy: partition by RANGE on created_at
 
--- Nova tabela particionada
+-- New partitioned table
 CREATE TABLE events_new (
   id BIGSERIAL,
   user_id BIGINT NOT NULL,
@@ -326,36 +326,36 @@ CREATE TABLE events_new (
   created_at TIMESTAMPTZ NOT NULL
 ) PARTITION BY RANGE (created_at);
 
--- Partições mensais
+-- Monthly partitions
 CREATE TABLE events_2026_04 PARTITION OF events_new
   FOR VALUES FROM ('2026-04-01') TO ('2026-05-01');
 
 CREATE TABLE events_2026_05 PARTITION OF events_new
   FOR VALUES FROM ('2026-05-01') TO ('2026-06-01');
 
--- Default pra pegar datas fora das partições declaradas
+-- Default to catch dates outside the declared partitions
 CREATE TABLE events_default PARTITION OF events_new DEFAULT;
 
--- Migração: INSERT com ON CONFLICT DO NOTHING, em batches
+-- Migration: INSERT with ON CONFLICT DO NOTHING, in batches
 INSERT INTO events_new SELECT * FROM events
   WHERE created_at >= '2026-04-01' AND created_at < '2026-05-01'
   ON CONFLICT DO NOTHING;
 
--- Swap final (curto downtime ou via view/trigger durante transição)
+-- Final swap (short downtime or via view/trigger during the transition)
 BEGIN;
 ALTER TABLE events RENAME TO events_old;
 ALTER TABLE events_new RENAME TO events;
 COMMIT;
 
--- Para automação de partições: use pg_partman
+-- For partition automation: use pg_partman
 ```
 
 ---
 
-## Detecção de Bloat e Cleanup
+## Bloat Detection and Cleanup
 
 ```sql
--- Tabelas com mais bloat
+-- Tables with the most bloat
 SELECT
   relname,
   n_live_tup, n_dead_tup,
@@ -367,26 +367,26 @@ WHERE n_dead_tup > 10000
 ORDER BY n_dead_tup DESC
 LIMIT 20;
 
--- Tunar autovacuum pra tabelas quentes específicas
+-- Tune autovacuum for specific hot tables
 ALTER TABLE orders SET (
   autovacuum_vacuum_scale_factor = 0.05,
   autovacuum_analyze_scale_factor = 0.02,
   autovacuum_vacuum_cost_delay = 2
 );
 
--- VACUUM manual (mais agressivo que autovacuum)
+-- Manual VACUUM (more aggressive than autovacuum)
 VACUUM (VERBOSE, ANALYZE) orders;
 
--- pg_repack: reorganiza tabela sem lock exclusivo (requer extensão)
+-- pg_repack: reorganizes a table without an exclusive lock (requires an extension)
 -- $ pg_repack -d mydb -t orders
 ```
 
 ---
 
-## Health Check Rápido
+## Quick Health Check
 
 ```sql
--- Tabelas maiores (disco)
+-- Largest tables (disk)
 SELECT
   relname,
   pg_size_pretty(pg_total_relation_size(relid)) AS total_size,
@@ -396,16 +396,16 @@ FROM pg_catalog.pg_statio_user_tables
 ORDER BY pg_total_relation_size(relid) DESC
 LIMIT 10;
 
--- Conexões por estado
+-- Connections by state
 SELECT state, COUNT(*) FROM pg_stat_activity GROUP BY state;
 
--- Cache hit ratio (deve ser > 99% em OLTP saudável)
+-- Cache hit ratio (should be > 99% in healthy OLTP)
 SELECT ROUND(
   SUM(heap_blks_hit) / GREATEST(SUM(heap_blks_hit) + SUM(heap_blks_read), 1) * 100, 2
 ) AS cache_hit_ratio
 FROM pg_statio_user_tables;
 
--- Long-running queries (candidatos a kill)
+-- Long-running queries (kill candidates)
 SELECT
   pid,
   now() - query_start AS duration,
@@ -416,21 +416,21 @@ FROM pg_stat_activity
 WHERE state != 'idle' AND now() - query_start > interval '30 seconds'
 ORDER BY duration DESC;
 
--- Matar query travada (CUIDADO)
--- SELECT pg_cancel_backend(PID);   -- gentil
--- SELECT pg_terminate_backend(PID); -- forçado
+-- Kill a stuck query (CAREFUL)
+-- SELECT pg_cancel_backend(PID);   -- gentle
+-- SELECT pg_terminate_backend(PID); -- forced
 ```
 
 ---
 
-## Anti-patterns a Evitar
+## Anti-patterns to Avoid
 
-| Anti-pattern | Problema | Solução |
+| Anti-pattern | Problem | Solution |
 |---|---|---|
-| `ALTER TABLE ... SET NOT NULL` direto | Full scan com lock exclusivo | `CHECK NOT VALID` + `VALIDATE` |
-| `CREATE INDEX` sem `CONCURRENTLY` | Bloqueia writes até terminar | Sempre `CONCURRENTLY` em prod |
-| `UPDATE` em tabela inteira numa transação | Explode WAL, trava replicação | Batches com `SKIP LOCKED` |
-| `ALTER COLUMN TYPE` em tabela grande | Rewrite completo, lock exclusivo | Expand-contract com coluna nova |
-| `SELECT COUNT(*)` em tabela grande como check | Seq scan 10M+ rows | `pg_class.reltuples` (aproximado) |
-| Migration de schema + data juntos | Rollback complexo | Separar: schema change → deploy → data migration |
-| `DELETE` em massa sem batch | WAL bloat + lock longo | `DELETE ... WHERE id IN (SELECT id ... LIMIT N)` em loop |
+| Direct `ALTER TABLE ... SET NOT NULL` | Full scan with an exclusive lock | `CHECK NOT VALID` + `VALIDATE` |
+| `CREATE INDEX` without `CONCURRENTLY` | Blocks writes until done | Always `CONCURRENTLY` in prod |
+| `UPDATE` on a whole table in one transaction | Blows up the WAL, blocks replication | Batches with `SKIP LOCKED` |
+| `ALTER COLUMN TYPE` on a large table | Full rewrite, exclusive lock | Expand-contract with a new column |
+| `SELECT COUNT(*)` on a large table as a check | Seq scan of 10M+ rows | `pg_class.reltuples` (approximate) |
+| Schema + data migration together | Complex rollback | Separate: schema change → deploy → data migration |
+| Mass `DELETE` without batching | WAL bloat + long lock | `DELETE ... WHERE id IN (SELECT id ... LIMIT N)` in a loop |

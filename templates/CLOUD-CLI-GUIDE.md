@@ -1,156 +1,156 @@
-# Guia: Cloud Specialists + CLI Direto
+# Guide: Cloud Specialists + Direct CLI
 
-Como conectar o Claude Code diretamente nas suas clouds via CLI para validar arquitetura, investigar erros, analisar logs e operar infraestrutura — tudo conversando em linguagem natural.
+How to connect Claude Code directly to your clouds via CLI to validate architecture, investigate errors, analyze logs and operate infrastructure — all by talking in natural language.
 
-> **Este é o caso de uso mais poderoso do toolkit.** Você conecta a CLI da cloud, e o Claude Code vira seu copiloto de infra — roda comandos reais, interpreta outputs, e te guia em troubleshooting ao vivo.
-
----
-
-## Como funciona
-
-```
-Você: "por que o ECS task tá reiniciando?"
-  │
-  ▼
-Claude Code detecta contexto de AWS
-  │
-  ▼
-aws-specialist é invocado automaticamente
-  │
-  ▼
-Roda: aws ecs describe-tasks, aws logs tail, aws cloudwatch get-metric-data...
-  │
-  ▼
-Analisa os outputs e te dá o diagnóstico + sugestão de fix
-```
-
-Os cloud specialists (`aws-specialist`, `gcp-specialist`, `azure-specialist`) têm acesso à ferramenta **Bash**, o que significa que podem executar qualquer comando CLI da cloud. A única coisa que você precisa garantir é que a CLI esteja autenticada.
+> **This is the most powerful use case of the toolkit.** You connect the cloud CLI, and Claude Code becomes your infra copilot — it runs real commands, interprets outputs, and guides you through live troubleshooting.
 
 ---
 
-## 1. Setup: Autenticação das CLIs
+## How it works
+
+```
+You: "why is the ECS task restarting?"
+  │
+  ▼
+Claude Code detects the AWS context
+  │
+  ▼
+aws-specialist is invoked automatically
+  │
+  ▼
+Runs: aws ecs describe-tasks, aws logs tail, aws cloudwatch get-metric-data...
+  │
+  ▼
+Analyzes the outputs and gives you the diagnosis + suggested fix
+```
+
+The cloud specialists (`aws-specialist`, `gcp-specialist`, `azure-specialist`) have access to the **Bash** tool, which means they can run any cloud CLI command. The only thing you need to make sure of is that the CLI is authenticated.
+
+---
+
+## 1. Setup: CLI Authentication
 
 ### AWS — SSO Login
 
 ```bash
-# 1. Instale a AWS CLI v2
+# 1. Install AWS CLI v2
 # https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 
-# 2. Configure o SSO (uma vez)
+# 2. Configure SSO (once)
 aws configure sso
-# Preencha: SSO start URL, região, account ID, role name
-# Isso cria um profile em ~/.aws/config
+# Fill in: SSO start URL, region, account ID, role name
+# This creates a profile in ~/.aws/config
 
-# 3. Faça login (dura ~8h, repita quando expirar)
-aws sso login --profile meu-profile
+# 3. Log in (lasts ~8h, repeat when it expires)
+aws sso login --profile my-profile
 
-# 4. Exporte o profile pra sessão (IMPORTANTE — sem isso o Claude não sabe qual profile usar)
-export AWS_PROFILE=meu-profile
+# 4. Export the profile for the session (IMPORTANT — without this Claude doesn't know which profile to use)
+export AWS_PROFILE=my-profile
 
-# 5. Teste
+# 5. Test
 aws sts get-caller-identity
 ```
 
-**Dica pro dia a dia:** adicione no seu `.bashrc` / `.zshrc`:
+**Day-to-day tip:** add this to your `.bashrc` / `.zshrc`:
 
 ```bash
-# Profile padrão pra AWS SSO
-export AWS_PROFILE=meu-profile
+# Default profile for AWS SSO
+export AWS_PROFILE=my-profile
 
-# Alias pra login rápido
-alias awslogin='aws sso login --profile meu-profile'
+# Alias for quick login
+alias awslogin='aws sso login --profile my-profile'
 ```
 
 ### GCP — gcloud Auth
 
 ```bash
-# 1. Instale o gcloud CLI
+# 1. Install the gcloud CLI
 # https://cloud.google.com/sdk/docs/install
 
-# 2. Faça login (abre o browser)
+# 2. Log in (opens the browser)
 gcloud auth login
 
-# 3. Configure o projeto padrão
-gcloud config set project meu-projeto-id
+# 3. Set the default project
+gcloud config set project my-project-id
 
-# 4. Autentique as credenciais de aplicação (necessário pra algumas APIs)
+# 4. Authenticate application credentials (required for some APIs)
 gcloud auth application-default login
 
-# 5. Teste
+# 5. Test
 gcloud config list
-gcloud projects describe meu-projeto-id
+gcloud projects describe my-project-id
 ```
 
-**Dica pro dia a dia:** configure múltiplos projetos com `gcloud config configurations`:
+**Day-to-day tip:** set up multiple projects with `gcloud config configurations`:
 
 ```bash
-# Crie configurações nomeadas
-gcloud config configurations create producao
-gcloud config set project meu-projeto-prod
+# Create named configurations
+gcloud config configurations create production
+gcloud config set project my-project-prod
 gcloud config set compute/region us-east1
 
 gcloud config configurations create staging
-gcloud config set project meu-projeto-staging
+gcloud config set project my-project-staging
 gcloud config set compute/region us-east1
 
-# Troque entre elas
-gcloud config configurations activate producao
+# Switch between them
+gcloud config configurations activate production
 ```
 
 ### Azure — az login
 
 ```bash
-# 1. Instale o Azure CLI
+# 1. Install the Azure CLI
 # https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 
-# 2. Faça login (abre o browser)
+# 2. Log in (opens the browser)
 az login
 
-# 3. Selecione a subscription
-az account set --subscription "minha-subscription-id"
+# 3. Select the subscription
+az account set --subscription "my-subscription-id"
 
-# 4. Teste
+# 4. Test
 az account show
 ```
 
-**Dica pro dia a dia:** para múltiplas subscriptions:
+**Day-to-day tip:** for multiple subscriptions:
 
 ```bash
-# Liste subscriptions
+# List subscriptions
 az account list --output table
 
-# Troque rápido
+# Switch quickly
 alias azprod='az account set --subscription "prod-sub-id"'
 alias azstaging='az account set --subscription "staging-sub-id"'
 ```
 
-### Multi-cloud: todas conectadas ao mesmo tempo
+### Multi-cloud: all connected at the same time
 
-Você pode ter AWS, GCP e Azure autenticadas simultaneamente. O Claude Code usa o specialist correto baseado no contexto:
+You can have AWS, GCP and Azure authenticated simultaneously. Claude Code uses the right specialist based on the context:
 
 ```bash
-# Conecte tudo antes de abrir o Claude Code
-aws sso login --profile meu-profile
+# Connect everything before opening Claude Code
+aws sso login --profile my-profile
 gcloud auth login
 az login
 
-# Abra o Claude Code
+# Open Claude Code
 claude
 ```
 
 ---
 
-## 2. Permissões do Claude Code
+## 2. Claude Code Permissions
 
-Quando o Claude Code roda um comando CLI pela primeira vez, ele pede sua permissão. Você pode:
+When Claude Code runs a CLI command for the first time, it asks for your permission. You can:
 
-- **Aprovar caso a caso** — mais seguro, recomendado no início
-- **Aprovar por sessão** — aprova uma vez e vale até fechar
-- **Configurar permissões automáticas** — pra comandos read-only que você usa sempre
+- **Approve case by case** — safest, recommended at the start
+- **Approve per session** — approve once and it holds until you close it
+- **Configure automatic permissions** — for read-only commands you always use
 
-### Permissões recomendadas (read-only seguras)
+### Recommended permissions (safe read-only)
 
-Se você quer que o Claude rode comandos de leitura sem perguntar toda vez, configure em `~/.claude/settings.json`:
+If you want Claude to run read commands without asking every time, configure it in `~/.claude/settings.json`:
 
 ```json
 {
@@ -175,231 +175,231 @@ Se você quer que o Claude rode comandos de leitura sem perguntar toda vez, conf
 }
 ```
 
-> **Atenção:** NUNCA adicione permissões de escrita/delete automáticas (ex: `aws ecs update-*`, `gcloud run deploy`, `az webapp delete`). Operações destrutivas devem sempre pedir confirmação.
+> **Warning:** NEVER add automatic write/delete permissions (e.g. `aws ecs update-*`, `gcloud run deploy`, `az webapp delete`). Destructive operations must always ask for confirmation.
 
 ---
 
-## 3. Casos de uso reais
+## 3. Real use cases
 
-### Troubleshooting: "por que tá dando erro?"
+### Troubleshooting: "why is it failing?"
 
 ```bash
-# Situação: task do ECS reiniciando
-você: O serviço orders-api no ECS tá com tasks reiniciando a cada 5 minutos.
-      Investiga o que tá acontecendo.
+# Situation: ECS task restarting
+you: The orders-api service on ECS has tasks restarting every 5 minutes.
+     Investigate what is going on.
 
-# O Claude Code (via aws-specialist) vai:
-# 1. aws ecs describe-services → ver status e desired/running count
-# 2. aws ecs describe-tasks → ver stopped reason
-# 3. aws logs tail → pegar os últimos logs do container
-# 4. aws cloudwatch get-metric-data → ver CPU/memory
-# 5. Te dar o diagnóstico: "OOM kill — container usando 480MB com limit de 512MB"
-# 6. Sugerir: "aumente memoryReservation pra 1024 no task definition"
+# Claude Code (via aws-specialist) will:
+# 1. aws ecs describe-services → check status and desired/running count
+# 2. aws ecs describe-tasks → check the stopped reason
+# 3. aws logs tail → get the latest container logs
+# 4. aws cloudwatch get-metric-data → check CPU/memory
+# 5. Give you the diagnosis: "OOM kill — container using 480MB with a 512MB limit"
+# 6. Suggest: "increase memoryReservation to 1024 in the task definition"
 ```
 
 ```bash
-# Situação: Cloud Run retornando 503
-você: O serviço de auth no Cloud Run tá retornando 503 intermitente.
-      Olha os logs e descobre o que tá acontecendo.
+# Situation: Cloud Run returning 503
+you: The auth service on Cloud Run is returning intermittent 503s.
+     Look at the logs and find out what is going on.
 
-# O Claude Code (via gcp-specialist) vai:
-# 1. gcloud run services describe → ver config e status
-# 2. gcloud logging read → filtrar logs de erro
-# 3. gcloud run revisions list → ver se tem revisão falhando
-# 4. Diagnóstico: "cold start de 8s + timeout de 10s = 503 em picos"
-# 5. Sugestão: "configure min-instances=1 e aumente timeout pra 30s"
+# Claude Code (via gcp-specialist) will:
+# 1. gcloud run services describe → check config and status
+# 2. gcloud logging read → filter error logs
+# 3. gcloud run revisions list → check whether a revision is failing
+# 4. Diagnosis: "8s cold start + 10s timeout = 503 at peaks"
+# 5. Suggestion: "set min-instances=1 and increase the timeout to 30s"
 ```
 
-### Validação de arquitetura: "tá configurado certo?"
+### Architecture validation: "is it configured correctly?"
 
 ```bash
-# Validar security groups
-você: Valida os security groups do RDS de produção.
-      Tem alguma porta exposta que não deveria?
+# Validate security groups
+you: Validate the production RDS security groups.
+     Is there any port exposed that shouldn't be?
 
-# O Claude Code vai:
-# 1. aws rds describe-db-instances → pegar o SG associado
-# 2. aws ec2 describe-security-groups → listar regras de ingress/egress
-# 3. Análise: "porta 5432 aberta pra 0.0.0.0/0 — CRÍTICO"
-# 4. Fix: "restrinja pra CIDR do VPC: 10.0.0.0/16"
+# Claude Code will:
+# 1. aws rds describe-db-instances → get the associated SG
+# 2. aws ec2 describe-security-groups → list ingress/egress rules
+# 3. Analysis: "port 5432 open to 0.0.0.0/0 — CRITICAL"
+# 4. Fix: "restrict it to the VPC CIDR: 10.0.0.0/16"
 ```
 
 ```bash
-# Verificar IAM
-você: Lista as permissões da role do ECS task e diz se tem alguma
-      permissão excessiva (princípio do least privilege).
+# Check IAM
+you: List the permissions of the ECS task role and tell me if there is any
+     excessive permission (least privilege principle).
 
-# O Claude Code vai:
+# Claude Code will:
 # 1. aws iam list-attached-role-policies
-# 2. aws iam get-policy → pegar o policy document de cada uma
-# 3. Análise: "tem AmazonS3FullAccess — deveria ter apenas s3:GetObject no bucket específico"
+# 2. aws iam get-policy → get the policy document of each one
+# 3. Analysis: "it has AmazonS3FullAccess — it should only have s3:GetObject on the specific bucket"
 ```
 
-### Análise de custos: "quanto tá custando?"
+### Cost analysis: "how much is it costing?"
 
 ```bash
-# Breakdown de custos
-você: Pega o custo dos últimos 30 dias por serviço e me diz onde tá
-      o maior gasto e o que posso otimizar.
+# Cost breakdown
+you: Get the cost for the last 30 days by service and tell me where the
+     biggest spend is and what I can optimize.
 
-# O Claude Code vai:
-# 1. aws ce get-cost-and-usage → custo por serviço
-# 2. Análise: "RDS: $450/mês (63%) — db.r5.xlarge rodando 24/7"
-# 3. Sugestão: "considere Reserved Instance (economia de ~40%) ou
-#    Aurora Serverless v2 se o workload é variável"
+# Claude Code will:
+# 1. aws ce get-cost-and-usage → cost per service
+# 2. Analysis: "RDS: $450/month (63%) — db.r5.xlarge running 24/7"
+# 3. Suggestion: "consider a Reserved Instance (~40% savings) or
+#    Aurora Serverless v2 if the workload is variable"
 ```
 
-### Análise de logs: "o que aconteceu?"
+### Log analysis: "what happened?"
 
 ```bash
-# Filtrar logs por padrão
-você: Busca nos logs do CloudWatch do serviço payments-api
-      todas as ocorrências de "timeout" nas últimas 2 horas.
-      Agrupa por endpoint e me diz qual tá pior.
+# Filter logs by pattern
+you: Search the CloudWatch logs of the payments-api service
+     for all occurrences of "timeout" in the last 2 hours.
+     Group by endpoint and tell me which one is worst.
 
-# O Claude Code vai:
-# 1. aws logs filter-log-events com pattern "timeout"
-# 2. Agrupa e analisa: "POST /payments/process: 47 timeouts (89%)"
-# 3. Sugestão: "investiga o downstream — pode ser o gateway de pagamento"
+# Claude Code will:
+# 1. aws logs filter-log-events with pattern "timeout"
+# 2. Group and analyze: "POST /payments/process: 47 timeouts (89%)"
+# 3. Suggestion: "investigate the downstream — it could be the payment gateway"
 ```
 
 ```bash
-# BigQuery — analisar dados
-você: Roda uma query no BigQuery pra ver os top 10 endpoints
-      com maior latência p99 nas últimas 24h.
+# BigQuery — analyze data
+you: Run a query in BigQuery to see the top 10 endpoints
+     with the highest p99 latency in the last 24h.
 
-# O Claude Code vai:
+# Claude Code will:
 # 1. bq query --use_legacy_sql=false 'SELECT ...'
-# 2. Formata resultado em tabela
-# 3. Analisa: "GET /api/reports/export tem p99 de 12s — provavelmente precisa de paginação"
+# 2. Format the result as a table
+# 3. Analyze: "GET /api/reports/export has a p99 of 12s — it probably needs pagination"
 ```
 
-### Operações guiadas: "me ajuda a fazer X"
+### Guided operations: "help me do X"
 
 ```bash
-# Deploy guiado
-você: Preciso fazer deploy de uma nova versão do serviço users-api no ECS.
-      Me guia passo a passo — quero entender cada etapa antes de executar.
+# Guided deploy
+you: I need to deploy a new version of the users-api service on ECS.
+     Guide me step by step — I want to understand each step before executing.
 
-# O Claude Code vai:
-# 1. Mostrar a task definition atual
-# 2. Explicar o que vai mudar
-# 3. Pedir confirmação ANTES de cada comando destrutivo
-# 4. Monitorar o deploy: aws ecs wait services-stable
-# 5. Validar: aws ecs describe-services → running count == desired
+# Claude Code will:
+# 1. Show the current task definition
+# 2. Explain what will change
+# 3. Ask for confirmation BEFORE each destructive command
+# 4. Monitor the deploy: aws ecs wait services-stable
+# 5. Validate: aws ecs describe-services → running count == desired
 ```
 
 ```bash
-# Criar recurso com IaC
-você: Preciso de um bucket S3 pra armazenar uploads com:
-      - Versionamento habilitado
-      - Lifecycle: mover pra Glacier após 90 dias
-      - Bloqueio de acesso público
-      Gera o Terraform.
+# Create a resource with IaC
+you: I need an S3 bucket to store uploads with:
+     - Versioning enabled
+     - Lifecycle: move to Glacier after 90 days
+     - Public access blocked
+     Generate the Terraform.
 
-# O Claude Code vai:
-# 1. Verificar se já existe infra Terraform no projeto
-# 2. Seguir o padrão existente (module structure, naming)
-# 3. Gerar o código Terraform completo
-# 4. Sugerir: "rode terraform plan pra validar antes do apply"
+# Claude Code will:
+# 1. Check whether Terraform infra already exists in the project
+# 2. Follow the existing pattern (module structure, naming)
+# 3. Generate the complete Terraform code
+# 4. Suggest: "run terraform plan to validate before the apply"
 ```
 
 ---
 
-## 4. Dicas avançadas
+## 4. Advanced tips
 
-### Combine clouds num único pedido
-
-```bash
-você: Compara o custo de rodar nosso serviço de API (Node.js, 2 instâncias,
-      4GB RAM, ~500k req/mês) na AWS (Fargate), GCP (Cloud Run) e Azure
-      (Container Apps). Usa as CLIs pra pegar preços atuais se possível.
-```
-
-### Use ultrathink pra problemas complexos
+### Combine clouds in a single request
 
 ```bash
-você: Ultrathink: nosso serviço de pagamentos tá com latência crescente.
-      Investiga usando CloudWatch metrics (CPU, memória, network),
-      logs do ECS, e métricas do RDS. Correlaciona tudo e me dá
-      o diagnóstico mais provável.
+you: Compare the cost of running our API service (Node.js, 2 instances,
+     4GB RAM, ~500k req/month) on AWS (Fargate), GCP (Cloud Run) and Azure
+     (Container Apps). Use the CLIs to get current prices if possible.
 ```
 
-### Subagents em paralelo pra investigação multi-cloud
+### Use ultrathink for complex problems
 
 ```bash
-você: Use subagents em paralelo pra:
-      1. Verificar saúde dos serviços ECS na AWS (cluster production)
-      2. Verificar os Cloud Run services no GCP (projeto analytics)
-      3. Verificar alarmes ativos no CloudWatch
-      Consolida num status report.
+you: Ultrathink: our payments service has growing latency.
+     Investigate using CloudWatch metrics (CPU, memory, network),
+     ECS logs, and RDS metrics. Correlate everything and give me
+     the most likely diagnosis.
 ```
 
-### MCP Servers: superpoderes extras pra AWS
-
-O `aws-specialist` tem acesso a dois MCP servers que ampliam suas capacidades:
-
-| MCP Server | O que faz |
-|------------|-----------|
-| `mcp__aws-docs` | Busca e lê documentação oficial da AWS em tempo real |
-| `mcp__aws-logs` | Roda CloudWatch Log Insights queries, analisa métricas e alarmes |
-
-Isso significa que além dos comandos CLI, o Claude Code pode:
+### Parallel subagents for multi-cloud investigation
 
 ```bash
-# Buscar na documentação oficial
-você: Qual o limite de connections simultâneas do RDS PostgreSQL db.r5.large?
-# → aws-specialist consulta a doc oficial via MCP e responde com source
-
-# Rodar Log Insights queries
-você: Roda uma query no CloudWatch Logs pra achar os erros mais
-      frequentes do serviço orders-api na última hora.
-# → Usa o MCP aws-logs pra rodar a query direto, sem precisar montar o JSON do CLI
-
-# Verificar alarmes
-você: Tem algum alarme disparando agora na minha conta AWS?
-# → Usa o MCP pra listar alarmes ativos com contexto
+you: Use parallel subagents to:
+     1. Check the health of the ECS services on AWS (production cluster)
+     2. Check the Cloud Run services on GCP (analytics project)
+     3. Check active alarms in CloudWatch
+     Consolidate into a status report.
 ```
 
-Para configurar os MCP servers, consulte a documentação do Claude Code sobre [MCP servers](https://docs.anthropic.com/en/docs/claude-code/mcp).
+### MCP Servers: extra superpowers for AWS
+
+The `aws-specialist` has access to two MCP servers that expand its capabilities:
+
+| MCP Server | What it does |
+|------------|--------------|
+| `mcp__aws-docs` | Searches and reads the official AWS documentation in real time |
+| `mcp__aws-logs` | Runs CloudWatch Log Insights queries, analyzes metrics and alarms |
+
+This means that besides CLI commands, Claude Code can:
+
+```bash
+# Search the official documentation
+you: What is the limit of simultaneous connections for RDS PostgreSQL db.r5.large?
+# → aws-specialist consults the official doc via MCP and answers with the source
+
+# Run Log Insights queries
+you: Run a query in CloudWatch Logs to find the most frequent errors
+     of the orders-api service in the last hour.
+# → Uses the aws-logs MCP to run the query directly, without having to build the CLI JSON
+
+# Check alarms
+you: Are there any alarms firing right now in my AWS account?
+# → Uses the MCP to list active alarms with context
+```
+
+To configure the MCP servers, see the Claude Code documentation on [MCP servers](https://docs.anthropic.com/en/docs/claude-code/mcp).
 
 ---
 
-## 5. Checklist: tá tudo pronto?
+## 5. Checklist: is everything ready?
 
-Antes de usar os cloud specialists com CLI direto, confirme:
+Before using the cloud specialists with the direct CLI, confirm:
 
-- [ ] **AWS CLI v2** instalada (`aws --version`)
-- [ ] **gcloud CLI** instalada (`gcloud --version`)
-- [ ] **Azure CLI** instalada (`az --version`)
-- [ ] **Login ativo** na(s) cloud(s) que vai usar
-- [ ] **Profile/projeto padrão** configurado (ou exportado via env var)
-- [ ] **Testou** com comando simples (`aws sts get-caller-identity`, `gcloud config list`, `az account show`)
-- [ ] **Claude Code** aberto no terminal onde as CLIs estão autenticadas (mesma sessão shell)
+- [ ] **AWS CLI v2** installed (`aws --version`)
+- [ ] **gcloud CLI** installed (`gcloud --version`)
+- [ ] **Azure CLI** installed (`az --version`)
+- [ ] **Active login** on the cloud(s) you will use
+- [ ] **Default profile/project** configured (or exported via env var)
+- [ ] **Tested** with a simple command (`aws sts get-caller-identity`, `gcloud config list`, `az account show`)
+- [ ] **Claude Code** opened in the terminal where the CLIs are authenticated (same shell session)
 
-> **Lembrete:** o login de SSO/OAuth expira (AWS SSO ~8-12h, gcloud ~1h com refresh token, Azure ~varia). Se o Claude Code começar a dar erro de autenticação, basta rodar o login novamente no mesmo terminal.
-
----
-
-## 6. Segurança: o que ter em mente
-
-| Regra | Por quê |
-|-------|---------|
-| **Nunca dê permissão automática pra comandos de escrita** | `aws ecs update-service`, `gcloud run deploy`, `terraform apply` devem sempre pedir confirmação |
-| **Use roles/profiles com least privilege** | Se possível, use uma role read-only pra investigação e uma separada pra deploy |
-| **Cuidado com dados sensíveis nos logs** | O Claude Code pode ver outputs de comandos — evite rodar comandos que printem secrets |
-| **Revise antes de aprovar** | Leia o comando que o Claude quer rodar antes de aprovar, especialmente se envolver `delete`, `update`, `put`, `create` |
-| **Ambientes separados** | Use profiles/configurações diferentes pra prod vs staging — troque explicitamente |
+> **Reminder:** SSO/OAuth login expires (AWS SSO ~8-12h, gcloud ~1h with a refresh token, Azure ~varies). If Claude Code starts giving authentication errors, just run the login again in the same terminal.
 
 ---
 
-## Resumo
+## 6. Security: what to keep in mind
 
-| Etapa | O que fazer |
+| Rule | Why |
+|------|-----|
+| **Never give automatic permission for write commands** | `aws ecs update-service`, `gcloud run deploy`, `terraform apply` must always ask for confirmation |
+| **Use roles/profiles with least privilege** | If possible, use a read-only role for investigation and a separate one for deploy |
+| **Beware of sensitive data in logs** | Claude Code can see command outputs — avoid running commands that print secrets |
+| **Review before approving** | Read the command Claude wants to run before approving, especially if it involves `delete`, `update`, `put`, `create` |
+| **Separate environments** | Use different profiles/configurations for prod vs staging — switch explicitly |
+
+---
+
+## Summary
+
+| Step | What to do |
 |-------|-------------|
-| **1. Instalar CLIs** | AWS CLI v2, gcloud, az — as que você usa |
-| **2. Autenticar** | `aws sso login`, `gcloud auth login`, `az login` |
-| **3. Configurar profile** | `export AWS_PROFILE=x`, `gcloud config set project x`, `az account set` |
-| **4. Abrir Claude Code** | No mesmo terminal autenticado |
-| **5. Conversar** | Descreva o que quer investigar/fazer — o specialist certo é invocado automaticamente |
-| **6. Aprovar comandos** | Revise e aprove os comandos CLI que o Claude quer rodar |
+| **1. Install CLIs** | AWS CLI v2, gcloud, az — the ones you use |
+| **2. Authenticate** | `aws sso login`, `gcloud auth login`, `az login` |
+| **3. Configure profile** | `export AWS_PROFILE=x`, `gcloud config set project x`, `az account set` |
+| **4. Open Claude Code** | In the same authenticated terminal |
+| **5. Talk** | Describe what you want to investigate/do — the right specialist is invoked automatically |
+| **6. Approve commands** | Review and approve the CLI commands Claude wants to run |

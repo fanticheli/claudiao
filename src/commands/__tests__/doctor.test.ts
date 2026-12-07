@@ -73,12 +73,12 @@ describe('doctor', () => {
     mkdirSync(join(claudeDir(), 'rules'));
     writeFileSync(join(claudeDir(), 'rules', 'code-standards.md'), '# rules\n');
     const output = runDoctor();
-    expect(output).toContain('Regras globais em');
-    expect(output).not.toContain('CLAUDE.md global nao instalado');
+    expect(output).toContain('Global rules in');
+    expect(output).not.toContain('Global CLAUDE.md not installed');
   });
 
   it('still warns when there is neither a global CLAUDE.md nor global rules', () => {
-    expect(runDoctor()).toContain('CLAUDE.md global nao instalado');
+    expect(runDoctor()).toContain('Global CLAUDE.md not installed');
   });
 
   it('ignores the skills directory managed by Claude Code', () => {

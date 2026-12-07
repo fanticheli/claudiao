@@ -17,13 +17,13 @@ export function localConfigPath() {
 }
 
 export function readDatabaseConfig(path = localConfigPath()) {
-  if (!existsSync(path)) throw new Error(`${path} não existe. Copie o local.example.json do claudiao e preencha a seção "db".`);
+  if (!existsSync(path)) throw new Error(`${path} does not exist. Copy claudiao's local.example.json and fill in the "db" section.`);
   const config = JSON.parse(readFileSync(path, 'utf-8'));
   const db = config?.db;
   if (!db || typeof db !== 'object' || !db.databases || typeof db.databases !== 'object') {
-    throw new Error(`${path} não tem a seção "db.databases".`);
+    throw new Error(`${path} has no "db.databases" section.`);
   }
-  if (typeof db.vaultAddress !== 'string' || db.vaultAddress === '') throw new Error('db.vaultAddress não definido no local.json.');
+  if (typeof db.vaultAddress !== 'string' || db.vaultAddress === '') throw new Error('db.vaultAddress is not set in local.json.');
   return db;
 }
 
@@ -36,7 +36,7 @@ export function parseArguments(argv, db) {
   if (rest.length > 0 && MODES.has(rest[0])) mode = rest.shift();
   const target = db.databases[database]?.[mode];
   if (!target || typeof target.vaultRole !== 'string' || typeof target.host !== 'string' || typeof target.database !== 'string') {
-    throw new Error(`db.databases.${database}.${mode} precisa de vaultRole, host e database no local.json.`);
+    throw new Error(`db.databases.${database}.${mode} needs vaultRole, host and database in local.json.`);
   }
   return { database, mode, target, claudeArguments: rest };
 }
@@ -59,14 +59,14 @@ export function buildEnvironment(base, db, selection, credentials) {
 
 function ensureVaultSession(db, environment) {
   const lookup = spawnSync('vault', ['token', 'lookup'], { env: environment, stdio: 'ignore' });
-  if (lookup.error) throw new Error('CLI do vault não encontrada no PATH.');
+  if (lookup.error) throw new Error('vault CLI not found in PATH.');
   if (lookup.status === 0) return;
   const method = db.vaultLoginMethod ?? DEFAULT_LOGIN_METHOD;
-  process.stderr.write(`Sessão do Vault expirada ou ausente. Abrindo o login (${method})...\n`);
+  process.stderr.write(`Vault session expired or missing. Opening the login (${method})...\n`);
   const loginArguments = ['login', `-method=${method}`, '-no-print'];
   if (typeof db.vaultLoginRole === 'string' && db.vaultLoginRole !== '') loginArguments.push(`role=${db.vaultLoginRole}`);
   const login = spawnSync('vault', loginArguments, { env: environment, stdio: ['inherit', 'ignore', 'inherit'] });
-  if (login.status !== 0) throw new Error('Login no Vault falhou.');
+  if (login.status !== 0) throw new Error('Vault login failed.');
 }
 
 function readCredentials(vaultRole, environment) {
@@ -77,14 +77,14 @@ function readCredentials(vaultRole, environment) {
   });
   if (read.status !== 0) throw new Error(`vault read database/creds/${vaultRole} falhou.`);
   const data = JSON.parse(read.stdout)?.data;
-  if (typeof data?.username !== 'string' || typeof data?.password !== 'string') throw new Error('Resposta do Vault sem username/password.');
+  if (typeof data?.username !== 'string' || typeof data?.password !== 'string') throw new Error('Vault response without username/password.');
   return { username: data.username, password: data.password };
 }
 
 function banner(selection) {
   const title = selection.mode === 'edit'
-    ? `PRODUÇÃO: ${selection.database.toUpperCase()} em modo ESCRITA (edit)`
-    : `${selection.database.toUpperCase()} em modo LEITURA (ro)`;
+    ? `PRODUCTION: ${selection.database.toUpperCase()} in WRITE mode (edit)`
+    : `${selection.database.toUpperCase()} in READ mode (ro)`;
   const color = process.stderr.isTTY ? (selection.mode === 'edit' ? '\u001b[1;37;41m' : '\u001b[1;30;42m') : '';
   const reset = process.stderr.isTTY ? '\u001b[0m' : '';
   const line = '='.repeat(62);

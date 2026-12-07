@@ -114,7 +114,7 @@ describe('validateAgentFrontmatter', () => {
     const result = validateAgentFrontmatter(file);
     expect(
       result.issues.some(
-        (i) => i.field === 'description' && i.message.includes('gatilho'),
+        (i) => i.field === 'description' && i.message.includes('trigger'),
       ),
     ).toBe(true);
   });

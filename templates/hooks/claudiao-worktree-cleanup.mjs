@@ -82,7 +82,7 @@ function git(args) {
 
 function blockingChanges(path) {
   const status = git(['-C', path, 'status', '--porcelain']);
-  if (status.status !== 0) return ['status-indisponivel'];
+  if (status.status !== 0) return ['status-unavailable'];
   return status.stdout
     .split('\n')
     .filter((line) => line.length > 0)
@@ -128,7 +128,7 @@ export function handlePostToolUse(payload) {
   return {
     hookSpecificOutput: {
       hookEventName: 'PostToolUse',
-      additionalContext: `[worktree] Registrado para limpeza no fim da sessão (remove se estiver limpo e publicado no remoto): ${additions.map((entry) => entry.path).join(', ')}. Para subagente, prefira o modo worktree nativo, que se limpa sozinho.`,
+      additionalContext: `[worktree] Registered for cleanup at session end (removed if clean and pushed to the remote): ${additions.map((entry) => entry.path).join(', ')}. For subagents, prefer the native worktree mode, which cleans up by itself.`,
     },
   };
 }
@@ -151,7 +151,7 @@ function main() {
   }
   if (payload?.hook_event_name === 'SessionEnd') {
     const kept = handleSessionEnd(payload).filter((result) => result.outcome.startsWith('kept'));
-    if (kept.length > 0) process.stderr.write(`[worktree] Mantidos: ${kept.map((r) => `${r.path} (${r.outcome})`).join(', ')}\n`);
+    if (kept.length > 0) process.stderr.write(`[worktree] Kept: ${kept.map((r) => `${r.path} (${r.outcome})`).join(', ')}\n`);
     return;
   }
   const output = handlePostToolUse(payload);

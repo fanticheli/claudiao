@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 export const MIN_TRANSCRIPT_BYTES = 300_000;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const EDIT_TOOL_PATTERN = /"name":"(Edit|Write|MultiEdit|NotebookEdit)"/;
-export const CLEAR_REMINDER = 'Sessão longa: depois do handoff, rode /clear e comece a próxima tarefa do zero.';
+export const CLEAR_REMINDER = 'Long session: after the handoff, run /clear and start the next task from scratch.';
 
 function firstLineTimestamp(transcriptPath) {
   const fd = openSync(transcriptPath, 'r');
@@ -91,10 +91,10 @@ export function decide(payload, { homeDir = homedir(), tempDir = tmpdir() } = {}
   if (existsSync(handoffPath) && statSync(handoffPath).mtimeMs > sessionStart) return null;
 
   writeFileSync(marker, String(Date.now()));
-  const action = existsSync(handoffPath) ? 'Reescreva' : 'Crie';
+  const action = existsSync(handoffPath) ? 'Rewrite' : 'Create';
   return {
     decision: 'block',
-    reason: `${action} ${handoffPath} antes de encerrar: o que esta sessão fez, momento da implementação, pendências com dono e como medir. Substitua o conteúdo, sem acumular histórico, e garanta a linha "LEIA PRIMEIRO" no topo do MEMORY.md. Se a sessão não teve entrega nem decisão, responda só "handoff sem mudança" e encerre.`,
+    reason: `${action} ${handoffPath} before ending: what this session did, where the implementation stands, open items with an owner and how to measure them. Replace the content instead of accumulating history, and make sure the "READ FIRST" line (or an existing "LEIA PRIMEIRO" line, without duplicating it) is at the top of MEMORY.md. If the session had no delivery and no decision, answer only "handoff unchanged" and stop.`,
     systemMessage: CLEAR_REMINDER,
   };
 }

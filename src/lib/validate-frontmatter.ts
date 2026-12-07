@@ -41,7 +41,7 @@ export function validateAgentFrontmatter(filePath: string): ValidationResult {
   const name = typeof data.name === 'string' ? data.name : '';
 
   if (!data.name || typeof data.name !== 'string' || data.name.trim() === '') {
-    issues.push({ field: 'name', severity: 'error', message: 'campo `name` ausente ou vazio' });
+    issues.push({ field: 'name', severity: 'error', message: '`name` field missing or empty' });
   }
 
   if (!data.description || typeof data.description !== 'string') {
@@ -51,7 +51,7 @@ export function validateAgentFrontmatter(filePath: string): ValidationResult {
       issues.push({
         field: 'description',
         severity: 'warn',
-        message: `description muito curta (${data.description.length} chars, mínimo ${MIN_DESCRIPTION_LENGTH})`,
+        message: `description too short (${data.description.length} chars, minimum ${MIN_DESCRIPTION_LENGTH})`,
       });
     }
     const lowered = data.description.toLowerCase();
@@ -60,15 +60,15 @@ export function validateAgentFrontmatter(filePath: string): ValidationResult {
       issues.push({
         field: 'description',
         severity: 'warn',
-        message: 'description sem gatilho explícito ("use when", "when user says", "ative quando")',
+        message: 'description without an explicit trigger ("use when", "when user says", "ative quando")',
       });
     }
   }
 
   if (data.tools && typeof data.tools !== 'string' && !isStringArray(data.tools)) {
-    // Claude Code aceita tanto string CSV ("Read, Write") quanto array YAML
-    // (- Read\n  - Write). Rejeitamos apenas formatos que não sejam nenhum dos dois.
-    issues.push({ field: 'tools', severity: 'error', message: 'campo `tools` deve ser string CSV ou array de strings' });
+    // Claude Code accepts both a CSV string ("Read, Write") and a YAML array
+    // (- Read\n  - Write). We only reject formats that are neither.
+    issues.push({ field: 'tools', severity: 'error', message: '`tools` field must be a CSV string or an array of strings' });
   }
 
   return { file: filePath, name, issues };
@@ -84,7 +84,7 @@ export function validateSkillFrontmatter(filePath: string): ValidationResult {
   const name = typeof data.name === 'string' ? data.name : '';
 
   if (!data.name || typeof data.name !== 'string' || data.name.trim() === '') {
-    issues.push({ field: 'name', severity: 'error', message: 'campo `name` ausente ou vazio' });
+    issues.push({ field: 'name', severity: 'error', message: '`name` field missing or empty' });
   }
 
   if (!data.description || typeof data.description !== 'string') {
@@ -93,7 +93,7 @@ export function validateSkillFrontmatter(filePath: string): ValidationResult {
     issues.push({
       field: 'description',
       severity: 'warn',
-      message: `description muito curta (${data.description.length} chars, mínimo ${MIN_DESCRIPTION_LENGTH})`,
+      message: `description too short (${data.description.length} chars, minimum ${MIN_DESCRIPTION_LENGTH})`,
     });
   }
 
@@ -119,7 +119,7 @@ export function validateCommandFrontmatter(filePath: string): ValidationResult {
     issues.push({
       field: 'description',
       severity: 'warn',
-      message: `description muito curta (${data.description.length} chars, mínimo ${MIN_DESCRIPTION_LENGTH})`,
+      message: `description too short (${data.description.length} chars, minimum ${MIN_DESCRIPTION_LENGTH})`,
     });
   }
 
@@ -127,7 +127,7 @@ export function validateCommandFrontmatter(filePath: string): ValidationResult {
     issues.push({
       field: 'allowed-tools',
       severity: 'error',
-      message: 'campo `allowed-tools` deve ser string CSV ou array de strings',
+      message: '`allowed-tools` field must be a CSV string or an array of strings',
     });
   }
 

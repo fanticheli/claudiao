@@ -171,12 +171,12 @@ def main():
 
     if args.hook:
         return
-    print(f"credenciais distintas detectadas: {len(secrets)}")
-    print(f"{'mascaradas' if args.apply else 'seriam mascaradas'}: {total} ocorrências em {len(changed)} arquivos")
+    print(f"distinct credentials detected: {len(secrets)}")
+    print(f"{'masked' if args.apply else 'would be masked'}: {total} occurrences in {len(changed)} files")
     for path, count in changed[:40]:
         print(f"  {count:4}  {path.replace(HOME, '~')}")
     for path, count in skipped:
-        print(f"  PULADO (em uso, alterado há < {args.skip_recent_minutes:g} min): {count} em {path.replace(HOME, '~')}")
+        print(f"  SKIPPED (in use, changed < {args.skip_recent_minutes:g} min ago): {count} in {path.replace(HOME, '~')}")
 
 
 if __name__ == '__main__':

@@ -1,234 +1,234 @@
 ---
 name: pr-template
-description: Template padronizado para Pull Requests — título, descrição, checklist de review e labels. Use quando criar ou revisar PRs.
+description: Standardized template for Pull Requests — title, description, review checklist and labels. Use when creating or reviewing PRs.
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 
 # PR Template
 
-Templates de PR estruturados pra facilitar review e reduzir fricção.
-Versões: padrão, hotfix, refactor, revert, breaking change.
+Structured PR templates to make review easier and reduce friction.
+Versions: standard, hotfix, refactor, revert, breaking change.
 
-## Quando ativar
+## When to activate
 
-- Criando uma PR
-- Formatando descrição de PR
-- Querendo template padronizado
-- Precisando de template específico (hotfix, revert, breaking change)
+- Creating a PR
+- Formatting a PR description
+- Wanting a standardized template
+- Needing a specific template (hotfix, revert, breaking change)
 
-## Regras Universais
+## Universal Rules
 
-- **Título:** conventional commit em inglês, ≤70 chars, imperativo, lowercase
+- **Title:** conventional commit in English, ≤70 chars, imperative, lowercase
   - ✅ `feat(auth): add Google OAuth2 login`
   - ❌ `Added login` / `login feat` / `feat: added some stuff`
-- **Body:** em português, direto ao ponto
-- **PR size:** ≤400 linhas (diff). Maior exige justificativa no body
-- **Link pra issue:** sempre referencie (`Closes #123`) pra auto-close
+- **Body:** in the language the user writes in, straight to the point
+- **PR size:** ≤400 lines (diff). Larger requires justification in the body
+- **Link to issue:** always reference it (`Closes #123`) to auto-close
 
 ---
 
-## Template: PR Padrão
+## Template: Standard PR
 
 ```markdown
-## O que foi feito
-<!-- Bullets objetivos, 1-2 linhas cada -->
+## What was done
+<!-- Objective bullets, 1-2 lines each -->
 -
 
-## Por quê
-<!-- Problema que resolve ou feature que entrega. Link issue. -->
+## Why
+<!-- Problem it solves or feature it delivers. Link the issue. -->
 -
 
 Closes #
 
-## Como testar
-<!-- Passos reproduzíveis -->
+## How to test
+<!-- Reproducible steps -->
 1.
 2.
 3.
 
-## Screenshots / Vídeos
-<!-- Antes/depois se UI muda. Demo curto se fluxo novo. -->
+## Screenshots / Videos
+<!-- Before/after if the UI changes. Short demo if it is a new flow. -->
 
 ## Checklist
 
-### Qualidade
-- [ ] Testes adicionados/atualizados
-- [ ] `npm run typecheck` passa (TypeScript sem erros)
-- [ ] `npm run lint` passa
-- [ ] Sem secrets hardcoded
-- [ ] Sem `console.log` esquecido
-- [ ] PR ≤400 linhas (ou justificativa)
+### Quality
+- [ ] Tests added/updated
+- [ ] `npm run typecheck` passes (TypeScript with no errors)
+- [ ] `npm run lint` passes
+- [ ] No hardcoded secrets
+- [ ] No leftover `console.log`
+- [ ] PR ≤400 lines (or justification)
 
-### Segurança (se tocou auth, endpoint, dados)
-- [ ] Input validation no backend
-- [ ] Authorization guard correto
-- [ ] Sem PII em logs
-- [ ] Rate limit se endpoint sensível
+### Security (if it touched auth, endpoint, data)
+- [ ] Input validation on the backend
+- [ ] Correct authorization guard
+- [ ] No PII in logs
+- [ ] Rate limit if sensitive endpoint
 
-### Banco (se tocou schema)
-- [ ] Migration reversível
-- [ ] Sem `ALTER TABLE ... SET NOT NULL` direto em tabela grande
-- [ ] `CREATE INDEX CONCURRENTLY` em prod
-- [ ] Plano de rollback documentado
+### Database (if it touched schema)
+- [ ] Reversible migration
+- [ ] No direct `ALTER TABLE ... SET NOT NULL` on a large table
+- [ ] `CREATE INDEX CONCURRENTLY` in prod
+- [ ] Rollback plan documented
 
-### UI (se tocou frontend)
-- [ ] A11y (labels, focus, contraste) verificada
-- [ ] Responsivo 320px → desktop
-- [ ] Estados: loading, empty, error, success
-- [ ] Dark mode (se aplicável)
+### UI (if it touched frontend)
+- [ ] A11y (labels, focus, contrast) verified
+- [ ] Responsive 320px → desktop
+- [ ] States: loading, empty, error, success
+- [ ] Dark mode (if applicable)
 
-### Observabilidade
-- [ ] Logs estruturados com correlation ID
-- [ ] Métrica de negócio instrumentada (se fluxo crítico)
-- [ ] Alerta configurado para erro/latência
+### Observability
+- [ ] Structured logs with correlation ID
+- [ ] Business metric instrumented (if critical flow)
+- [ ] Alert configured for error/latency
 
-### Documentação
-- [ ] README atualizado se comando/API mudou
-- [ ] Changelog entrada adicionada
-- [ ] ADR criado se decisão arquitetural
+### Documentation
+- [ ] README updated if command/API changed
+- [ ] Changelog entry added
+- [ ] ADR created if architectural decision
 
 ## Performance Impact
-<!-- Mede antes e depois em cenários realistas -->
-- Antes: [ex: P95 450ms, 12 queries por request]
-- Depois: [ex: P95 180ms, 3 queries por request]
-- Como medi: [profiler, k6, EXPLAIN ANALYZE]
+<!-- Measure before and after in realistic scenarios -->
+- Before: [e.g. P95 450ms, 12 queries per request]
+- After: [e.g. P95 180ms, 3 queries per request]
+- How I measured: [profiler, k6, EXPLAIN ANALYZE]
 
 ## Breaking Changes
-<!-- Nenhum OU detalhe impacto e migração -->
-Nenhum
+<!-- None OR detail the impact and migration -->
+None
 ```
 
 ---
 
-## Template: PR de Hotfix
+## Template: Hotfix PR
 
 ```markdown
-## Incidente
+## Incident
 <!-- Link: PagerDuty, Sentry, ticket -->
 -
 
 ## Root cause
-<!-- Uma causa raiz, não "várias coisas" -->
+<!-- A single root cause, not "several things" -->
 -
 
 ## Fix
-<!-- Mínimo viável. Não aproveita pra refatorar. -->
+<!-- Minimum viable. Do not take the chance to refactor. -->
 -
 
-## Como validar
-1. Reprodução local do incidente
-2. Fix aplicado → reprodução não dispara mais
-3. Teste de regressão incluído
+## How to validate
+1. Local reproduction of the incident
+2. Fix applied → reproduction no longer triggers
+3. Regression test included
 
 ## Rollback plan
-<!-- Como reverter em <5min se fix causar problema -->
+<!-- How to revert in <5min if the fix causes a problem -->
 -
 
 ## Follow-up (post-incident)
-- [ ] Postmortem agendado
-- [ ] Teste que previne regressão
-- [ ] Monitoramento adicional (se detecção foi tardia)
-- [ ] Issue pra fix estrutural (se houver)
+- [ ] Postmortem scheduled
+- [ ] Test that prevents regression
+- [ ] Additional monitoring (if detection was late)
+- [ ] Issue for structural fix (if any)
 ```
 
 ---
 
-## Template: PR de Refactor
+## Template: Refactor PR
 
 ```markdown
-## O que foi refatorado
+## What was refactored
 -
 
-## Por quê agora
-<!-- Refactor precisa de trigger: bug recorrente, feature bloqueada, tech debt crítico -->
+## Why now
+<!-- A refactor needs a trigger: recurring bug, blocked feature, critical tech debt -->
 -
 
-## Equivalência funcional
-<!-- Comportamento observável não muda — como você garantiu? -->
-- [ ] Testes existentes continuam passando
-- [ ] Cobertura não caiu
-- [ ] Comportamento manual idêntico (gravei antes/depois se UI)
+## Functional equivalence
+<!-- Observable behavior does not change — how did you ensure that? -->
+- [ ] Existing tests still pass
+- [ ] Coverage did not drop
+- [ ] Identical manual behavior (recorded before/after if UI)
 
-## O que fica melhor
-- [ex: menos acoplamento, mais testável, menor cognitive load]
+## What gets better
+- [e.g. less coupling, more testable, lower cognitive load]
 
-## O que fica pior (honestidade)
-- [ex: mais arquivos, indireção adicional, dep nova]
+## What gets worse (honesty)
+- [e.g. more files, additional indirection, new dep]
 
-## Migração
-<!-- Outros módulos precisam mudar? Quando? -->
-- Nenhuma OU [descrição]
+## Migration
+<!-- Do other modules need to change? When? -->
+- None OR [description]
 ```
 
 ---
 
-## Template: PR Breaking Change
+## Template: Breaking Change PR
 
 ```markdown
-## Breaking Change: [API / contrato / comportamento]
+## Breaking Change: [API / contract / behavior]
 
-## O que mudou
-- Antes: [interface antiga]
-- Depois: [interface nova]
+## What changed
+- Before: [old interface]
+- After: [new interface]
 
-## Por quê
-<!-- Motivo forte — compliance, bug estrutural, limite de escala -->
+## Why
+<!-- Strong reason — compliance, structural bug, scale limit -->
 -
 
-## Impacto
-- Clientes afetados: [lista de consumidores]
-- Ações necessárias por cliente:
-  - [Cliente A]: atualizar SDK para v2.x
-  - [Cliente B]: nenhuma (usa endpoint antigo que ficará)
+## Impact
+- Affected clients: [list of consumers]
+- Required actions per client:
+  - [Client A]: update SDK to v2.x
+  - [Client B]: none (uses the old endpoint, which will remain)
 
-## Período de transição
-- v1 ativa até: [data]
-- Warning header (`Deprecation: true`) desde: [data]
-- Removido em: [versão]
+## Transition period
+- v1 active until: [date]
+- Warning header (`Deprecation: true`) since: [date]
+- Removed in: [version]
 
-## Como comunicar
-- [ ] Email para stakeholders enviado
-- [ ] Changelog com guia de migração
-- [ ] Doc de upgrade em /docs/migration-vX-to-vY.md
-- [ ] Canal #api-announcements notificado
+## How to communicate
+- [ ] Email sent to stakeholders
+- [ ] Changelog with migration guide
+- [ ] Upgrade doc at /docs/migration-vX-to-vY.md
+- [ ] Channel #api-announcements notified
 ```
 
 ---
 
-## Template: PR de Revert
+## Template: Revert PR
 
 ```markdown
-## Revertido: [título do PR original] (#NNN)
+## Reverted: [original PR title] (#NNN)
 
-## Motivo
-<!-- Seja específico. "Causou erro em X sob condição Y." -->
+## Reason
+<!-- Be specific. "Caused an error in X under condition Y." -->
 -
 
-## Evidência
-<!-- Log, métrica, trace do Sentry mostrando o impacto -->
+## Evidence
+<!-- Log, metric, Sentry trace showing the impact -->
 -
 
-## Próximos passos
-- [ ] Root cause documentado em #NNNN
-- [ ] Novo PR com fix + testes que previnem a regressão
-- [ ] Postmortem se o revert foi durante incidente
+## Next steps
+- [ ] Root cause documented in #NNNN
+- [ ] New PR with fix + tests that prevent the regression
+- [ ] Postmortem if the revert happened during an incident
 
-## Impacto do revert
-- [ ] Dados persistidos sob lógica nova: [plano pra corrigir]
-- [ ] Features lançadas que dependiam: [comunicação]
+## Revert impact
+- [ ] Data persisted under the new logic: [plan to fix it]
+- [ ] Released features that depended on it: [communication]
 ```
 
 ---
 
-## Anti-patterns em PRs
+## PR Anti-patterns
 
-| Anti-pattern | Por que é problema | Como evitar |
+| Anti-pattern | Why it is a problem | How to avoid |
 |---|---|---|
-| PR >1000 linhas | Review impossível, bugs passam | Split por commit atômico ou feature flag |
-| Commit "wip" ou "fix stuff" | Histórico inútil | Squash antes de merge OU commits atômicos |
-| Sem descrição | Reviewer tem que adivinhar | Use o template — mesmo que curto |
-| "Como testar: siga o que fiz" | Não-reproduzível | Steps numerados, comando exato |
-| Refactor + feature no mesmo PR | Review pesado, rollback complexo | 2 PRs: refactor primeiro, feature depois |
-| Breaking change sem aviso | Consumidores quebrados em prod | Template de breaking change + comunicação |
-| Testes "depois" em TODO | Nunca chega | Teste no mesmo PR ou bloqueia merge |
+| PR >1000 lines | Review is impossible, bugs slip through | Split by atomic commit or feature flag |
+| "wip" or "fix stuff" commit | Useless history | Squash before merge OR atomic commits |
+| No description | Reviewer has to guess | Use the template — even if short |
+| "How to test: follow what I did" | Not reproducible | Numbered steps, exact command |
+| Refactor + feature in the same PR | Heavy review, complex rollback | 2 PRs: refactor first, feature later |
+| Breaking change without notice | Consumers broken in prod | Breaking change template + communication |
+| Tests "later" in a TODO | Never arrives | Test in the same PR or block the merge |

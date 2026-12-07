@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const INJECTED_PROMPT = /^\s*<(task-notification|system-reminder|local-command|bash-input|bash-stdout|bash-stderr|command-name|command-message)/;
 
-export const BREVITY_REMINDER = '[brevity] Abra com a conclusão em 1-2 frases, em linguagem simples. Só uma pergunta por resposta, sem menu de opções a/b/c: recomende um caminho. Nenhum ID, sigla ou nome interno (card, PR, lease, gate) sem dizer o que é. Detalhe só o necessário.';
+export const BREVITY_REMINDER = '[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or internal name (card, PR, lease, gate) without saying what it is. Only the detail that is needed.';
 
 export function decide(payload) {
   if (payload?.hook_event_name !== 'UserPromptSubmit') return null;

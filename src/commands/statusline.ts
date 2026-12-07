@@ -15,76 +15,76 @@ import { banner, success, warn, error, info, heading, dim, separator, raw } from
 
 export async function installStatusline(options?: { force?: boolean; dryRun?: boolean }): Promise<void> {
   banner();
-  heading('Instalando statusline do claudiao');
+  heading('Installing the claudiao statusline');
 
   const dryRun = options?.dryRun ?? false;
   const force = options?.force ?? false;
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteração será feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
   const current = getInstalledStatusline();
 
   if (current && !isClaudiaoStatusline(current.command) && !force) {
-    warn('Já existe uma statusLine configurada em settings.json que não foi instalada pelo claudiao.');
+    warn('settings.json already has a statusLine that was not installed by claudiao.');
     dim(`Atual: ${current.command}`);
     raw('');
     const { confirm } = await inquirer.prompt<{ confirm: boolean }>([
       {
         type: 'confirm',
         name: 'confirm',
-        message: 'Substituir pela statusline do claudiao? (a atual será perdida)',
+        message: 'Replace it with the claudiao statusline? (the current one will be lost)',
         default: false,
       },
     ]);
     if (!confirm) {
-      warn('Cancelado. Use --force pra pular essa pergunta.');
+      warn('Cancelled. Use --force to skip this question.');
       return;
     }
   }
 
-  raw(chalk.dim('  context-bar: mostra dir, branch, modelo, % de contexto usado e custo da sessão.'));
-  raw(chalk.dim('  Cores: verde <60%, amarelo 60-85%, vermelho >85%.'));
+  raw(chalk.dim('  context-bar: shows dir, branch, model, context % used and session cost.'));
+  raw(chalk.dim('  Colors: green <60%, yellow 60-85%, red >85%.'));
   raw('');
 
   if (dryRun) {
-    info(`[dry-run] Copiaria template pra ${STATUSLINE_DEST}`);
-    info(`[dry-run] Registraria statusLine em ${SETTINGS_FILE}`);
+    info(`[dry-run] Would copy the template to ${STATUSLINE_DEST}`);
+    info(`[dry-run] Would register the statusLine in ${SETTINGS_FILE}`);
     return;
   }
 
   const dest = copyStatuslineScript();
-  success(`Script copiado pra ${dest}`);
+  success(`Script copied to ${dest}`);
 
   const entry = buildStatuslineEntry();
   writeStatuslineIntoSettings(entry);
-  success(`statusLine registrada em ${SETTINGS_FILE}`);
+  success(`statusLine registered in ${SETTINGS_FILE}`);
 
   separator();
-  raw(chalk.green.bold('  Statusline do claudiao ativa.'));
+  raw(chalk.green.bold('  claudiao statusline active.'));
   separator();
 
-  raw(chalk.bold('  Próximos passos:'));
-  raw(`  ${chalk.cyan('1.')} Abra uma nova sessão do Claude Code`);
-  raw(`  ${chalk.cyan('2.')} A barra aparece no rodapé com o uso de contexto em tempo real`);
-  raw(`  ${chalk.cyan('3.')} Rode ${chalk.yellow('claudiao statusline list')} pra ver o status`);
-  raw(`  ${chalk.cyan('4.')} Rode ${chalk.yellow('claudiao statusline uninstall')} pra remover`);
+  raw(chalk.bold('  Next steps:'));
+  raw(`  ${chalk.cyan('1.')} Open a new Claude Code session`);
+  raw(`  ${chalk.cyan('2.')} The bar shows up in the footer with real-time context usage`);
+  raw(`  ${chalk.cyan('3.')} Run ${chalk.yellow('claudiao statusline list')} to see the status`);
+  raw(`  ${chalk.cyan('4.')} Run ${chalk.yellow('claudiao statusline uninstall')} to remove it`);
   raw('');
 }
 
 export async function uninstallStatusline(options?: { yes?: boolean }): Promise<void> {
   banner();
-  heading('Removendo statusline do claudiao');
+  heading('Removing the claudiao statusline');
 
   const current = getInstalledStatusline();
   if (!current) {
-    info('Nenhuma statusLine configurada. Nada a remover.');
+    info('No statusLine configured. Nothing to remove.');
     return;
   }
   if (!isClaudiaoStatusline(current.command)) {
-    warn('A statusLine atual não foi instalada pelo claudiao — não será tocada.');
+    warn('The current statusLine was not installed by claudiao, so it will not be touched.');
     dim(`Atual: ${current.command}`);
     return;
   }
@@ -94,42 +94,42 @@ export async function uninstallStatusline(options?: { yes?: boolean }): Promise<
       {
         type: 'confirm',
         name: 'confirm',
-        message: `Remover statusLine do claudiao de ${SETTINGS_FILE}? (o script em ~/.claude/statusline/ não é apagado)`,
+        message: `Remove the claudiao statusLine from ${SETTINGS_FILE}? (the script in ~/.claude/statusline/ is not deleted)`,
         default: false,
       },
     ]);
     if (!confirm) {
-      warn('Cancelado.');
+      warn('Cancelled.');
       return;
     }
   }
 
   const { removed, reason } = removeStatuslineFromSettings();
   if (!removed) {
-    error(`Não foi removida: ${reason ?? 'motivo desconhecido'}`);
+    error(`Not removed: ${reason ?? 'unknown reason'}`);
     return;
   }
 
-  success('statusLine removida de settings.json');
-  dim(`Script em ${STATUSLINE_DEST} foi mantido (remova manualmente se quiser).`);
+  success('statusLine removed from settings.json');
+  dim(`Script at ${STATUSLINE_DEST} was kept (remove it manually if you want).`);
   raw('');
 }
 
 export function listStatusline(): void {
   banner();
-  heading('Statusline do claudiao');
+  heading('claudiao statusline');
 
   const current = getInstalledStatusline();
   if (!current) {
-    info('Nenhuma statusLine configurada.');
+    info('No statusLine configured.');
     raw('');
-    dim(`Instale com: ${chalk.yellow('claudiao statusline install')}`);
+    dim(`Install with: ${chalk.yellow('claudiao statusline install')}`);
     raw('');
     return;
   }
 
   const managed = isClaudiaoStatusline(current.command);
-  const label = managed ? chalk.green('gerenciada pelo claudiao') : chalk.yellow('não gerenciada pelo claudiao');
+  const label = managed ? chalk.green('managed by claudiao') : chalk.yellow('not managed by claudiao');
   raw(`  ${chalk.bold('statusLine')} ${chalk.dim('—')} ${label}`);
   dim(`type=${current.type}`);
   dim(`command=${current.command}`);
@@ -140,7 +140,7 @@ export function listStatusline(): void {
     dim(`  ~/.claude/statusline/${STATUSLINE_SCRIPT}`);
     raw('');
   } else {
-    raw(chalk.dim('  Pra substituir pela do claudiao, use:'));
+    raw(chalk.dim('  To replace it with the claudiao one, use:'));
     dim(`  claudiao statusline install --force`);
     raw('');
   }

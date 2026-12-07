@@ -1,29 +1,29 @@
 ---
 name: python-patterns
-description: Patterns e boilerplates Python prontos — Repository Pattern, Settings, FastAPI estruturado, pytest fixtures. Use quando iniciar módulos ou precisar de referência.
+description: Ready-to-use Python patterns and boilerplates — Repository Pattern, Settings, structured FastAPI, pytest fixtures. Use when starting modules or needing a reference.
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 
 # Python Patterns
 
-Patterns e boilerplates Python de uso imediato. Exemplos assumem Python
+Ready-to-use Python patterns and boilerplates. Examples assume Python
 3.12+, SQLAlchemy 2.x async, FastAPI e Pydantic v2.
 
-## Quando ativar
+## When to activate
 
-- Criando novo módulo/serviço Python
-- Configurando projeto FastAPI ou Django
-- Implementando Repository Pattern com SQLAlchemy
-- Criando fixtures de teste com pytest
-- Configurando settings com Pydantic
-- Precisando de handler de exceções, retry policy ou idempotency key
+- Creating a new Python module/service
+- Setting up a FastAPI or Django project
+- Implementing the Repository Pattern with SQLAlchemy
+- Creating test fixtures with pytest
+- Configuring settings with Pydantic
+- Needing an exception handler, retry policy or idempotency key
 
 ---
 
 ## Repository Pattern (SQLAlchemy 2.x + async)
 
-Repository base com métodos essenciais. Herde e tipe pra cada modelo.
+Base repository with the essential methods. Inherit and type it for each model.
 
 ```python
 # app/repositories/base.py
@@ -40,21 +40,21 @@ ModelT = TypeVar("ModelT", bound=DeclarativeBase)
 
 
 class RepositoryError(Exception):
-    """Base para erros do repository (app-level)."""
+    """Base for repository errors (app-level)."""
 
 
 class NotFoundError(RepositoryError):
-    """Registro não encontrado quando esperado existir."""
+    """Record not found when expected to exist."""
 
 
 class ConflictError(RepositoryError):
-    """Violação de constraint (unique, FK, check)."""
+    """Constraint violation (unique, FK, check)."""
 
 
 class BaseRepository(Generic[ModelT]):
-    """Repository base assíncrono.
+    """Async base repository.
 
-    Herde e defina `model`:
+    Inherit and define `model`:
         class AnimalRepository(BaseRepository[Animal]):
             model = Animal
     """
@@ -125,7 +125,7 @@ class BaseRepository(Generic[ModelT]):
         return obj
 
     async def update(self, id: Any, **changes: Any) -> ModelT:
-        """UPDATE ... RETURNING * em 1 round-trip."""
+        """UPDATE ... RETURNING * in 1 round-trip."""
         if not changes:
             return await self.get_or_raise(id)
         stmt = (
@@ -162,7 +162,7 @@ class BaseRepository(Generic[ModelT]):
         return result.scalar_one()
 
     async def bulk_create(self, items: list[dict[str, Any]]) -> list[ModelT]:
-        """INSERT em massa com RETURNING (uma round-trip pra N rows)."""
+        """Bulk INSERT with RETURNING (one round-trip for N rows)."""
         if not items:
             return []
         from sqlalchemy import insert
@@ -189,7 +189,7 @@ class BaseRepository(Generic[ModelT]):
         return stmt
 ```
 
-Uso concreto:
+Concrete usage:
 
 ```python
 # app/repositories/animals.py
@@ -203,7 +203,7 @@ class AnimalRepository(BaseRepository[Animal]):
     model = Animal
 
     async def by_farm(self, farm_id: int) -> list[Animal]:
-        """Query customizada com eager loading (evita N+1)."""
+        """Custom query with eager loading (avoids N+1)."""
         stmt = (
             self._build_query(farm_id=farm_id)
             .options(selectinload(Animal.tags))
@@ -248,7 +248,7 @@ class Settings(BaseSettings):
     # Redis
     redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
 
-    # Auth (Secret pra não vazar em repr/log)
+    # Auth (Secret so it does not leak in repr/log)
     jwt_secret: SecretStr
     jwt_expiration_minutes: int = Field(default=15, ge=1)
     refresh_token_expiration_days: int = Field(default=7, ge=1)
@@ -260,7 +260,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Singleton cacheado — chame como Depends(get_settings) no FastAPI."""
+    """Cached singleton — call it as Depends(get_settings) in FastAPI."""
     return Settings()  # type: ignore[call-arg]
 ```
 
@@ -343,7 +343,7 @@ AnimalRepoDep = Annotated[AnimalRepository, Depends(get_animal_repo)]
 
 ---
 
-## Retry com tenacity (chamadas externas)
+## Retry with tenacity (external calls)
 
 ```python
 from tenacity import (
@@ -362,7 +362,7 @@ import httpx
     reraise=True,
 )
 async def fetch_external_data(url: str) -> dict:
-    """Retry apenas em erros transientes. 4xx (exceto 429) não tem retry."""
+    """Retry only on transient errors. 4xx (except 429) is not retried."""
     async with httpx.AsyncClient(timeout=10.0) as client:
         response = await client.get(url)
         response.raise_for_status()
@@ -379,23 +379,23 @@ from typing import Any
 
 
 def idempotency_key(*parts: Any) -> str:
-    """Gera key determinística para operações idempotentes.
+    """Generates a deterministic key for idempotent operations.
 
-    Uso: cache de chamadas LLM/payment/webhook pra permitir retry seguro.
+    Usage: cache of LLM/payment/webhook calls to allow safe retry.
     """
     raw = ":".join(str(p) for p in parts)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-# Exemplo: processamento de entrevista
+# Example: interview processing
 async def process_interview(interview_id: str, audio_sha: str, model: str) -> Analysis:
     key = idempotency_key(interview_id, audio_sha, model)
 
     cached = await cache_repo.find_one(idempotency_key=key)
     if cached and cached.status == "done":
-        return cached.result  # já processado, retorna cache
+        return cached.result  # already processed, return the cache
 
-    # processa...
+    # process...
     result = await analyzer.run(interview_id)
     await cache_repo.upsert(
         conflict_columns=["idempotency_key"],
@@ -437,7 +437,7 @@ def event_loop():
 async def engine() -> AsyncGenerator[AsyncEngine, None]:
     engine = create_async_engine(
         "postgresql+asyncpg://test:test@localhost/test_db",
-        poolclass=NullPool,  # evita conexão reutilizada entre testes
+        poolclass=NullPool,  # avoids a connection reused between tests
     )
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -449,7 +449,7 @@ async def engine() -> AsyncGenerator[AsyncEngine, None]:
 
 @pytest_asyncio.fixture
 async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
-    """Sessão por teste com rollback automático (tests isolados)."""
+    """Per-test session with automatic rollback (isolated tests)."""
     connection = await engine.connect()
     transaction = await connection.begin()
     session_maker = get_session_maker(bind=connection)
@@ -463,7 +463,7 @@ async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
 
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
-    """HTTP client com override do session pra usar a mesma do test."""
+    """HTTP client with a session override to use the same session as the test."""
     from app.api.deps import get_session
 
     async def _override():
@@ -478,7 +478,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
 ---
 
-## Structured Logging (pt-BR mental, JSON no wire)
+## Structured Logging (human-readable in your head, JSON on the wire)
 
 ```python
 # app/logging_config.py
@@ -509,22 +509,22 @@ def configure_logging(level: str = "INFO") -> None:
     )
 
 
-# Uso
+# Usage
 logger = structlog.get_logger()
 logger.info("user.login.success", user_id=user.id, method="password")
 ```
 
 ---
 
-## Antipadrões Python a Evitar
+## Python Anti-patterns to Avoid
 
-| Antipadrão | Problema | Solução |
+| Anti-pattern | Problem | Solution |
 |---|---|---|
-| `except Exception: pass` | Engole bugs silenciosamente | Catch específico + log estruturado |
-| Mutable default args (`def f(x=[])`) | State shared entre calls | `def f(x=None): x = x or []` |
-| `datetime.now()` sem `tz` | Comparação timezone-naive quebra | `datetime.now(tz=UTC)` sempre |
-| Loop com `await` em cada item | Serial, lento | `asyncio.gather(*[task(x) for x in items])` |
-| Pydantic `.dict()` em pydantic v2 | Deprecated, vira warn | `.model_dump()` |
-| Pool SQLAlchemy sem `pool_pre_ping` | Conexão morta em RDS mata request | `pool_pre_ping=True` sempre |
-| `any`/`dict[str, Any]` em domain model | Zero type safety | Pydantic model ou dataclass tipada |
-| `os.environ['X']` espalhado | Config implícito, hard to test | `Settings` com `pydantic-settings` |
+| `except Exception: pass` | Silently swallows bugs | Specific catch + structured log |
+| Mutable default args (`def f(x=[])`) | State shared between calls | `def f(x=None): x = x or []` |
+| `datetime.now()` sem `tz` | Timezone-naive comparison breaks | Always `datetime.now(tz=UTC)` |
+| Loop with `await` on each item | Serial, slow | `asyncio.gather(*[task(x) for x in items])` |
+| Pydantic `.dict()` in pydantic v2 | Deprecated, becomes a warning | `.model_dump()` |
+| SQLAlchemy pool without `pool_pre_ping` | Dead connection on RDS kills the request | Always `pool_pre_ping=True` |
+| `any`/`dict[str, Any]` in a domain model | Zero type safety | Pydantic model or typed dataclass |
+| `os.environ['X']` scattered around | Implicit config, hard to test | `Settings` with `pydantic-settings` |

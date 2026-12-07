@@ -97,7 +97,7 @@ describe('round 4 finding 2: transient git failures are retried each turn and ne
     assert.ok(d.state.repos[repo]?.lateBaseline);
     const result = d.openPr();
     assert.ok(result, 'stop must not be silent');
-    assert.match(result.message ?? result.deny, /Não consegui verificar/);
+    assert.match(result.message ?? result.deny, /Could not verify/);
   });
 
   test('a new prompt clears the unavailable mark and tracks again', () => {

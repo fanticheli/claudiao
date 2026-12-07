@@ -53,7 +53,7 @@ describe('claudiao-db', () => {
       const file = join(sandbox, 'local.json');
       writeFileSync(file, '{"jiraSlack":{}}');
       assert.throws(() => readDatabaseConfig(file), /db\.databases/);
-      assert.throws(() => readDatabaseConfig(join(sandbox, 'missing.json')), /não existe/);
+      assert.throws(() => readDatabaseConfig(join(sandbox, 'missing.json')), /does not exist/);
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
     }

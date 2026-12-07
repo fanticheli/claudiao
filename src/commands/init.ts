@@ -29,12 +29,12 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   banner();
 
   if (dryRun) {
-    info('[dry-run] Nenhuma alteracao sera feita');
+    info('[dry-run] No changes will be made');
     raw('');
   }
 
   // Check prerequisites
-  heading('Verificando pre-requisitos...');
+  heading('Checking prerequisites...');
 
   const hasNode = process.version;
   success(`Node.js ${hasNode}`);
@@ -42,15 +42,15 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   if (!dryRun) {
     try {
       execSync('which claude', { stdio: 'pipe' });
-      success('Claude Code encontrado');
+      success('Claude Code found');
     } catch (err) {
       // expected: Claude Code is a peer install; we warn and keep going
-      warn('Claude Code nao encontrado no PATH');
-      dim('Instale com: npm install -g @anthropic-ai/claude-code');
+      warn('Claude Code not found in PATH');
+      dim('Install it with: npm install -g @anthropic-ai/claude-code');
       debug(`which claude failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   } else {
-    info('[dry-run] Verificaria se Claude Code esta no PATH');
+    info('[dry-run] Would check whether Claude Code is in PATH');
   }
 
   // Resolve sources
@@ -59,29 +59,29 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   const globalMdSource = getGlobalMdSource();
 
   // Create ~/.claude/
-  dryRunnable({ dryRun }, () => ensureDir(CLAUDE_DIR), 'Criaria diretorio ~/.claude/ (se nao existir)');
+  dryRunnable({ dryRun }, () => ensureDir(CLAUDE_DIR), 'Would create the ~/.claude/ directory (if missing)');
 
   // [1/4] Install CLAUDE.md global
-  heading('[1/4] CLAUDE.md Global');
-  dim('Regras universais de codigo, git workflow, lista de agentes/skills');
+  heading('[1/4] Global CLAUDE.md');
+  dim('Universal code rules, git workflow, list of agents/skills');
   raw('');
 
   if (globalMdSource) {
     dryRunnable({ dryRun }, () => {
       const result = createSymlink(globalMdSource, CLAUDE_MD);
       if (result.status === 'created' || result.status === 'backup') {
-        success('~/.claude/CLAUDE.md instalado');
+        success('~/.claude/CLAUDE.md installed');
       } else if (result.status === 'skipped') {
-        info('CLAUDE.md ja estava instalado');
+        info('CLAUDE.md was already installed');
       }
-    }, `Linkaria ${globalMdSource} -> ~/.claude/CLAUDE.md`);
+    }, `Would link ${globalMdSource} -> ~/.claude/CLAUDE.md`);
   } else {
-    warn('global-CLAUDE.md nao encontrado');
+    warn('global-CLAUDE.md not found');
   }
 
   // [2/4] Install agents
-  heading('[2/4] Agentes');
-  dim('Especialistas que o Claude Code invoca automaticamente pelo contexto');
+  heading('[2/4] Agents');
+  dim('Specialists that Claude Code invokes automatically based on context');
   raw('');
 
   let agentCount = 0;
@@ -102,16 +102,16 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
         const source = join(agentsSource, file);
         try {
           const meta = parseAgentFile(source);
-          info(`[dry-run] Linkaria agente: ${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
+          info(`[dry-run] Would link agent: ${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
         } catch (err) {
           // expected: agent file may have malformed frontmatter in dry-run preview;
           // fall back to filename so the preview still lists every file.
-          info(`[dry-run] Linkaria agente: ${file.replace('.md', '')}`);
+          info(`[dry-run] Would link agent: ${file.replace('.md', '')}`);
           debug(`parseAgentFile(${file}) failed: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
       raw('');
-      info(`[dry-run] ${agentCount} agentes seriam processados`);
+      info(`[dry-run] ${agentCount} agents would be processed`);
     } else {
       let installed = 0;
       let skipped = 0;
@@ -137,13 +137,13 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
           if (result.status === 'created' || result.status === 'backup') {
             if (hasWarnings(validation)) {
               const warns = validation.issues.filter((i) => i.severity === 'warn');
-              warn(`${meta.name} instalado com avisos: ${warns.map((i) => i.message).join('; ')}`);
+              warn(`${meta.name} installed with warnings: ${warns.map((i) => i.message).join('; ')}`);
             } else {
               success(`${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
             }
             installed++;
           } else {
-            raw(`  ${chalk.yellow('⏭')} ${meta.name} ${chalk.dim('— ja instalado')}`);
+            raw(`  ${chalk.yellow('⏭')} ${meta.name} ${chalk.dim('— already installed')}`);
             skipped++;
           }
         } catch (err) {
@@ -159,19 +159,19 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
 
       raw('');
       const parts = [
-        `${chalk.green(String(installed) + ' novos')}`,
-        `${chalk.dim(String(skipped) + ' ja existiam')}`,
+        `${chalk.green(String(installed) + ' new')}`,
+        `${chalk.dim(String(skipped) + ' already existed')}`,
       ];
-      if (invalid > 0) parts.push(chalk.red(`${invalid} ignorados (frontmatter invalido)`));
+      if (invalid > 0) parts.push(chalk.red(`${invalid} ignored (invalid frontmatter)`));
       info(parts.join(' | '));
     }
   } else {
-    warn('Nenhum agente encontrado. Use `claudiao create agent` pra criar.');
+    warn('No agents found. Use `claudiao create agent` to create one.');
   }
 
   // [3/4] Install skills
   heading('[3/4] Skills');
-  dim('Skills com templates/checklists invocaveis como /skill-name (ex: /pr-template)');
+  dim('Skills with templates/checklists invoked as /skill-name (e.g. /pr-template)');
   raw('');
 
   let skillCount = 0;
@@ -190,10 +190,10 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
 
     if (dryRun) {
       for (const dir of skillDirs) {
-        info(`[dry-run] Linkaria skill: /${dir}`);
+        info(`[dry-run] Would link skill: /${dir}`);
       }
       raw('');
-      info(`[dry-run] ${skillCount} skills seriam processadas`);
+      info(`[dry-run] ${skillCount} skills would be processed`);
     } else {
       let installed = 0;
       let skipped = 0;
@@ -215,7 +215,7 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
           }
           if (hasWarnings(validation)) {
             const warns = validation.issues.filter((i) => i.severity === 'warn');
-            warn(`/${dir} com avisos: ${warns.map((i) => i.message).join('; ')}`);
+            warn(`/${dir} with warnings: ${warns.map((i) => i.message).join('; ')}`);
           }
         }
 
@@ -224,26 +224,26 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
           success(`/${dir}`);
           installed++;
         } else {
-          raw(`  ${chalk.yellow('⏭')} /${dir} ${chalk.dim('— ja instalada')}`);
+          raw(`  ${chalk.yellow('⏭')} /${dir} ${chalk.dim('— already installed')}`);
           skipped++;
         }
       }
 
       raw('');
       const parts = [
-        `${chalk.green(String(installed) + ' novas')}`,
-        `${chalk.dim(String(skipped) + ' ja existiam')}`,
+        `${chalk.green(String(installed) + ' new')}`,
+        `${chalk.dim(String(skipped) + ' already existed')}`,
       ];
-      if (invalid > 0) parts.push(chalk.red(`${invalid} ignoradas (frontmatter invalido)`));
+      if (invalid > 0) parts.push(chalk.red(`${invalid} ignored (invalid frontmatter)`));
       info(parts.join(' | '));
     }
   } else {
-    warn('Nenhuma skill encontrada. Use `claudiao create skill` pra criar.');
+    warn('No skills found. Use `claudiao create skill` to create one.');
   }
 
   // [4/4] Install slash commands
   heading('[4/4] Slash Commands');
-  dim('Comandos /xxx standalone em ~/.claude/commands/ (ex: fluxos completos como /bug, /eod)');
+  dim('Standalone /xxx commands in ~/.claude/commands/ (e.g. complete flows such as /bug, /eod)');
   raw('');
 
   let commandCount = 0;
@@ -265,16 +265,16 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
         const source = join(commandsSource, file);
         try {
           const meta = parseCommandFile(source);
-          info(`[dry-run] Linkaria command: /${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
+          info(`[dry-run] Would link command: /${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
         } catch (err) {
           // expected: command file may have malformed frontmatter in dry-run
           // preview; fall back to filename so the preview lists every file.
-          info(`[dry-run] Linkaria command: /${file.replace('.md', '')}`);
+          info(`[dry-run] Would link command: /${file.replace('.md', '')}`);
           debug(`parseCommandFile(${file}) failed: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
       raw('');
-      info(`[dry-run] ${commandCount} commands seriam processados`);
+      info(`[dry-run] ${commandCount} commands would be processed`);
     } else {
       let installed = 0;
       let skipped = 0;
@@ -299,41 +299,41 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
         if (result.status === 'created' || result.status === 'backup') {
           if (hasWarnings(validation)) {
             const warns = validation.issues.filter((i) => i.severity === 'warn');
-            warn(`/${meta.name} instalado com avisos: ${warns.map((i) => i.message).join('; ')}`);
+            warn(`/${meta.name} installed with warnings: ${warns.map((i) => i.message).join('; ')}`);
           } else {
             success(`/${meta.name} ${chalk.dim('— ' + meta.description.slice(0, 60))}`);
           }
           installed++;
         } else {
-          raw(`  ${chalk.yellow('⏭')} /${meta.name} ${chalk.dim('— ja instalado')}`);
+          raw(`  ${chalk.yellow('⏭')} /${meta.name} ${chalk.dim('— already installed')}`);
           skipped++;
         }
       }
 
       raw('');
       const parts = [
-        `${chalk.green(String(installed) + ' novos')}`,
-        `${chalk.dim(String(skipped) + ' ja existiam')}`,
+        `${chalk.green(String(installed) + ' new')}`,
+        `${chalk.dim(String(skipped) + ' already existed')}`,
       ];
-      if (invalid > 0) parts.push(chalk.red(`${invalid} ignorados (frontmatter invalido)`));
+      if (invalid > 0) parts.push(chalk.red(`${invalid} ignored (invalid frontmatter)`));
       info(parts.join(' | '));
     }
   } else {
-    dim('Nenhum slash command no repositorio (opcional — adicione commands/ no repo externo).');
+    dim('No slash commands in the repository (optional: add commands/ to the external repo).');
   }
 
-  // Ask about statusline (opt-in, substitui só se user confirmar)
+  // Ask about statusline (opt-in, replaces only if the user confirms)
   let statuslineInstalled = false;
   if (dryRun) {
     raw('');
-    info('[dry-run] Pulando prompt de statusline');
+    info('[dry-run] Skipping the statusline prompt');
   } else {
     raw('');
     const { wantStatusline } = await inquirer.prompt<{ wantStatusline: boolean }>([
       {
         type: 'confirm',
         name: 'wantStatusline',
-        message: 'Instalar statusline do claudiao? (mostra dir, branch, modelo, % de contexto, custo)',
+        message: 'Install the claudiao statusline? (shows dir, branch, model, context %, cost)',
         default: true,
       },
     ]);
@@ -346,7 +346,7 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
       } catch (err) {
         // expected: install can fail if settings.json is locked or template
         // missing. Surface and continue — init still finishes with agents/skills.
-        error(`Falha ao instalar statusline: ${err instanceof Error ? err.message : String(err)}`);
+        error(`Failed to install the statusline: ${err instanceof Error ? err.message : String(err)}`);
         debug(`statusline install failed: ${err instanceof Error ? err.stack : String(err)}`);
       }
     }
@@ -356,28 +356,28 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   let attributionDisabled = false;
   if (dryRun) {
     raw('');
-    info('[dry-run] Desativaria a atribuicao do Claude Code em commits e PRs');
+    info('[dry-run] Would disable Claude Code attribution in commits and PRs');
   } else {
     try {
       const result = disableAttribution();
       attributionDisabled = true;
       raw('');
       if (result.changed) {
-        success('Atribuicao do Claude Code desativada (sem "Generated with" / "Co-Authored-By")');
+        success('Claude Code attribution disabled (no "Generated with" / "Co-Authored-By")');
       } else {
-        info('Atribuicao do Claude Code ja estava desativada');
+        info('Claude Code attribution was already disabled');
       }
     } catch (err) {
       // expected: settings.json can be locked or malformed; keep going so the
       // rest of init still finishes. User can retry via `claudiao attribution off`.
-      error(`Falha ao desativar atribuicao: ${err instanceof Error ? err.message : String(err)}`);
+      error(`Failed to disable attribution: ${err instanceof Error ? err.message : String(err)}`);
       debug(`disableAttribution failed: ${err instanceof Error ? err.stack : String(err)}`);
     }
   }
 
   // Save config — preserve existing repoPath if current source is unavailable
   if (dryRun) {
-    info('[dry-run] Salvaria configuracao em .claudiao.json');
+    info('[dry-run] Would save the configuration to .claudiao.json');
   } else {
     let existingConfig: Record<string, unknown> = {};
     if (existsSync(CONFIG_FILE)) {
@@ -401,33 +401,33 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
   // Summary — all composite formatted lines routed through raw() so quiet
   // mode can hush the block at once.
   separator();
-  raw(chalk.green.bold('  Pronto! claudiao configurado.'));
+  raw(chalk.green.bold('  Done! claudiao is configured.'));
   separator();
 
-  raw(chalk.bold('  O que foi instalado:'));
-  if (globalMdSource) raw(`  ${chalk.green('✓')} CLAUDE.md global com regras e configuracoes`);
-  if (agentCount > 0) raw(`  ${chalk.green('✓')} ${agentCount} agentes especializados`);
+  raw(chalk.bold('  What was installed:'));
+  if (globalMdSource) raw(`  ${chalk.green('✓')} Global CLAUDE.md with rules and settings`);
+  if (agentCount > 0) raw(`  ${chalk.green('✓')} ${agentCount} specialized agents`);
   if (skillCount > 0) raw(`  ${chalk.green('✓')} ${skillCount} skills`);
   if (commandCount > 0) raw(`  ${chalk.green('✓')} ${commandCount} slash commands`);
-  if (statuslineInstalled) raw(`  ${chalk.green('✓')} Statusline de contexto no rodape do Claude Code`);
-  if (attributionDisabled) raw(`  ${chalk.green('✓')} Atribuicao do Claude Code desativada em commits e PRs`);
+  if (statuslineInstalled) raw(`  ${chalk.green('✓')} Context statusline in the Claude Code footer`);
+  if (attributionDisabled) raw(`  ${chalk.green('✓')} Claude Code attribution disabled in commits and PRs`);
   raw('');
 
   raw(chalk.bold('  Proximos passos:'));
-  raw(`  ${chalk.cyan('1.')} Abra o terminal e rode ${chalk.yellow('claude')} em qualquer projeto`);
-  raw(`  ${chalk.cyan('2.')} Os agentes sao ativados automaticamente pelo contexto`);
-  raw(`  ${chalk.cyan('3.')} Use skills digitando o comando (ex: ${chalk.yellow('/security-checklist')})`);
+  raw(`  ${chalk.cyan('1.')} Open a terminal and run ${chalk.yellow('claude')} in any project`);
+  raw(`  ${chalk.cyan('2.')} Agents are activated automatically based on context`);
+  raw(`  ${chalk.cyan('3.')} Use skills by typing the command (e.g. ${chalk.yellow('/security-checklist')})`);
   raw('');
-  raw(chalk.bold('  Comandos uteis:'));
-  raw(`  ${chalk.yellow('claudiao list agents')}     Lista todos os agentes instalados`);
-  raw(`  ${chalk.yellow('claudiao list skills')}     Lista todas as skills`);
-  raw(`  ${chalk.yellow('claudiao list commands')}   Lista todos os slash commands`);
-  raw(`  ${chalk.yellow('claudiao create agent')}    Cria um novo agente`);
-  raw(`  ${chalk.yellow('claudiao doctor')}          Verifica se tudo esta ok`);
+  raw(chalk.bold('  Useful commands:'));
+  raw(`  ${chalk.yellow('claudiao list agents')}     Lists all installed agents`);
+  raw(`  ${chalk.yellow('claudiao list skills')}     Lists all skills`);
+  raw(`  ${chalk.yellow('claudiao list commands')}   Lists all slash commands`);
+  raw(`  ${chalk.yellow('claudiao create agent')}    Creates a new agent`);
+  raw(`  ${chalk.yellow('claudiao doctor')}          Checks that everything is OK`);
   raw('');
 
   if (invalidCount > 0) {
-    warn(`${invalidCount} item(s) nao foram instalados por frontmatter invalido. Rode ${chalk.yellow('claudiao doctor')} pra detalhes.`);
+    warn(`${invalidCount} item(s) were not installed due to invalid frontmatter. Run ${chalk.yellow('claudiao doctor')} for details.`);
     process.exitCode = 1;
   }
 }
