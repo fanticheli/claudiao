@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { CLAUDE_DIR, getTemplatesPath } from '../lib/paths.js';
+import { CLAUDE_DIR, CLAUDE_SKILLS_DIR, getTemplatesPath } from '../lib/paths.js';
+import { deprecationMessage, deprecationsInUse, linkedDeprecatedSkills } from '../lib/deprecations.js';
 import { HOOKS_DIR, readSettings } from '../lib/hooks.js';
 import { readConfig } from '../lib/disabled.js';
 import { readLocalConfig, repoRoots } from '../lib/local-config.js';
@@ -29,6 +30,10 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   for (const module of MODULES) {
     const state = active.includes(module.id) ? 'active' : 'inactive';
     dim(`${module.id.padEnd(11)} ${state.padEnd(8)} ${module.description}`);
+  }
+  const savedModules: unknown[] = Array.isArray(config.modules) ? config.modules : [];
+  for (const deprecation of deprecationsInUse({ modules: savedModules, skills: linkedDeprecatedSkills(CLAUDE_SKILLS_DIR) })) {
+    warn(deprecationMessage(deprecation));
   }
 
   heading('Dependencies');
