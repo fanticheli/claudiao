@@ -8,12 +8,14 @@ const MIN_LENGTH = 10;
 const QUOTE = String.raw`(?:\\*["']|)`;
 const VALUE = String.raw`([^\s"'\\@&;|]+)`;
 
-export const SECRET_PATTERNS = [
-  new RegExp(String.raw`PGPASSWORD=` + QUOTE + String.raw`([^\s"'\\]+)`, 'g'),
-  new RegExp(String.raw`(?:PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN)\w{0,40}=` + QUOTE + VALUE, 'g'),
-  new RegExp(String.raw`password=` + QUOTE + VALUE, 'g'),
-  /(?:postgres(?:ql)?|redshift|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^:/\s"'@]+:([^@\s"']+)@/g,
+export const SECRET_KINDS = [
+  { kind: 'pgpassword', pattern: new RegExp(String.raw`PGPASSWORD=` + QUOTE + String.raw`([^\s"'\\]+)`, 'g') },
+  { kind: 'env-secret', pattern: new RegExp(String.raw`(?:PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN)\w{0,40}=` + QUOTE + VALUE, 'g') },
+  { kind: 'password-param', pattern: new RegExp(String.raw`password=` + QUOTE + VALUE, 'g') },
+  { kind: 'connection-url', pattern: /(?:postgres(?:ql)?|redshift|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^:/\s"'@]+:([^@\s"']+)@/g },
 ];
+
+export const SECRET_PATTERNS = SECRET_KINDS.map(({ pattern }) => pattern);
 
 const PLACEHOLDER = /^\$|\$\{|<[^>]*>|\*\*\*|your|fake|example|dummy|password|changeme|placeholder|redacted|xxxx|secret_here|test|process\.env|environ|getenv|env_var|vault|arn:|ssm/i;
 const PREFILTER = /PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN|password=|:\/\/[^/\s]{1,200}@/;
@@ -36,18 +38,22 @@ function trimTrailing(value) {
   return value.replace(/\\+$/, '').replace(/\)+$/, '');
 }
 
-export function collectSecrets(text) {
-  const found = new Set();
+export function classifySecrets(text) {
+  const found = new Map();
   if (!PREFILTER.test(text)) return found;
-  for (const pattern of SECRET_PATTERNS) {
+  for (const { kind, pattern } of SECRET_KINDS) {
     for (const match of text.matchAll(pattern)) {
       const value = trimTrailing(match[1]);
       for (const candidate of new Set([value, percentDecoded(value)])) {
-        if (looksLikeSecret(candidate)) found.add(candidate);
+        if (looksLikeSecret(candidate) && !found.has(candidate)) found.set(candidate, kind);
       }
     }
   }
   return found;
+}
+
+export function collectSecrets(text) {
+  return new Set(classifySecrets(text).keys());
 }
 
 function jsonEscaped(value) {
@@ -89,7 +95,15 @@ export function readText(path) {
   }
 }
 
-function atomicWrite(path, text) {
+export function redactText(text) {
+  const secrets = classifySecrets(text);
+  const kinds = {};
+  for (const kind of secrets.values()) kinds[kind] = (kinds[kind] ?? 0) + 1;
+  const { text: redacted, count } = redact(text, buildMatcher(secrets.keys()));
+  return { text: redacted, count, kinds };
+}
+
+export function atomicWrite(path, text) {
   const mode = statSync(path).mode & 0o777;
   const tempDir = mkdtempSync(join(dirname(path), '.redact-'));
   const tempPath = join(tempDir, 'file');
@@ -105,7 +119,7 @@ function atomicWrite(path, text) {
 export function redactFile(path) {
   const text = readText(path);
   if (text === null) return 0;
-  const { text: redacted, count } = redact(text, buildMatcher(collectSecrets(text)));
+  const { text: redacted, count } = redactText(text);
   if (count > 0) atomicWrite(path, redacted);
   return count;
 }

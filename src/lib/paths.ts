@@ -28,6 +28,7 @@ export const CONFIG_FILE = join(CLAUDE_DIR, '.claudiao.json');
 export const STABLE_GLOBAL_MD = join(CLAUDE_DIR, 'claudiao', 'global-CLAUDE.md');
 export const STABLE_GLOBAL_MD_IMPORT = '~/.claude/claudiao/global-CLAUDE.md';
 export const CLAUDE_BIN_DIR = join(CLAUDE_DIR, 'bin');
+export const CLAUDE_PROJECTS_DIR = join(CLAUDE_DIR, 'projects');
 export const CLAUDIAO_HOME = join(homedir(), '.claudiao');
 export const LOCAL_CONFIG_FILE = join(CLAUDIAO_HOME, 'local.json');
 export const USER_BIN_DIR = join(homedir(), '.local', 'bin');
