@@ -12,12 +12,13 @@ import {
   hasErrors,
   hasWarnings,
 } from '../lib/validate-frontmatter.js';
+import { runGlobalMdStep } from './global-md-step.js';
 import { banner, success, warn, error, heading, info, dim, raw, debug } from '../lib/format.js';
 import { dryRunnable } from '../lib/dry-run.js';
 import { disabledNames, readConfig } from '../lib/disabled.js';
 import { belongsToActiveModule, resolveActiveModules } from '../lib/modules.js';
 
-export function update(options?: { force?: boolean; dryRun?: boolean }): void {
+export async function update(options?: { force?: boolean; dryRun?: boolean }): Promise<void> {
   const force = options?.force ?? false;
   const dryRun = options?.dryRun ?? false;
   let invalidCount = 0;
@@ -51,6 +52,9 @@ export function update(options?: { force?: boolean; dryRun?: boolean }): void {
       }
     }, `Would run git pull in ${repoPath}`);
   }
+
+  heading('Global CLAUDE.md');
+  await runGlobalMdStep({ dryRun, createIfMissing: false, interactive: process.stdin.isTTY === true });
 
   // Re-link new agents
   const agentsSource = getAgentsSource();

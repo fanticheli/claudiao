@@ -164,8 +164,8 @@ program
   .description('Updates agents and skills from the repository (git pull + relink)')
   .option('--force', 'Relinks all agents and skills, not only new ones')
   .option('--dry-run', 'Shows what would be done without doing it')
-  .action((options: { force?: boolean; dryRun?: boolean }) => {
-    update(options);
+  .action(async (options: { force?: boolean; dryRun?: boolean }) => {
+    await update(options);
   });
 
 // ============================================================

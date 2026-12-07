@@ -76,11 +76,13 @@ claudiao rules install  # installs the global rules in ~/.claude/rules
 claudiao doctor         # checks that everything is in place
 ```
 
-`init` creates `~/.claude/CLAUDE.md` as a link to the package template; if you already have a file there, it is saved first as a backup (`CLAUDE.md.bak`). `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
+`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template (`@<path>/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
 
 After that, open Claude Code in any project with `claude`. There is no activation step.
 
-> The global `CLAUDE.md` is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. Because the file is a link, editing `~/.claude/CLAUDE.md` changes the source file: in a package installed with npm, the edit is lost on the next update. To customize it for good, keep `global-CLAUDE.md` in an [external repository](#external-repository) or replace the link with your own copy.
+> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` only refreshes the import line when the package moves. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
+>
+> Up to 1.x, `~/.claude/CLAUDE.md` was a link to the package template, so editing it changed the package. `claudiao update` and `claudiao init` convert that link into your own file and save the previous content as `CLAUDE.md.bak`; move any personal edit from the backup into `## Personal rules`.
 
 ## Concepts
 
@@ -176,7 +178,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 | `claudiao update [--force]` | Runs `git pull` on the external repository (if any) and recreates the links. `--force` redoes all of them, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
 
-`doctor` checks the Claude Code installation, the `~/.claude` directory, the global `CLAUDE.md`, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots` and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
+`doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
 
 ### Agents, skills and commands
 
@@ -383,7 +385,7 @@ Items in the external repository take priority over the package ones when the na
 
 ```text
 ~/.claude/
-├── CLAUDE.md                  link to the global template
+├── CLAUDE.md                  your file, imports the global template
 ├── .claudiao.json             claudião state
 ├── settings.json              hooks, permissions and statusline (merged, never overwritten)
 ├── agents/*.md                links to the package or the external repository
@@ -394,7 +396,8 @@ Items in the external repository take priority over the package ones when the na
 └── statusline/context-bar.mjs copy
 ```
 
-- **`CLAUDE.md`, agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
+- **`CLAUDE.md` is your file.** It imports the package template with `@<path>`, so template changes take effect without reinstalling and your `## Personal rules` survive updates.
+- **Agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
 - **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, run `claudiao install` (or `hooks install`) again; `rules install` does not overwrite a changed rule without `--force`.
 - **`settings.json` is changed with an atomic merge.** Hooks, permissions and settings from other sources are kept.
 - **Files you created** in `~/.claude/agents/` or `~/.claude/skills/` show up as `local` and are only touched if the name matches a template (`init` keeps a backup before creating the link) or if you run `claudiao remove`.
