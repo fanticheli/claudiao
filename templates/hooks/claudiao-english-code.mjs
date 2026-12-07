@@ -115,7 +115,7 @@ if (isPortugueseIdentifier(stem)) {
 for (const name of declaredNames(input.content, language)) {
   if (!isPortugueseIdentifier(name)) continue;
   const detail = hasNonAscii(name) ? 'non-ASCII character' : portugueseWordsInIdentifier(name).join(', ');
-  problems.push(`identificador "${name}" (${detail})`);
+  problems.push(`identifier "${name}" (${detail})`);
 }
 
 if (problems.length === 0) process.exit(0);

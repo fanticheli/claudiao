@@ -94,7 +94,7 @@ export function decide(payload, { homeDir = homedir(), tempDir = tmpdir() } = {}
   const action = existsSync(handoffPath) ? 'Rewrite' : 'Create';
   return {
     decision: 'block',
-    reason: `${action} ${handoffPath} before ending: what this session did, where the implementation stands, open items with an owner and how to measure them. Replace the content instead of accumulating history, and make sure the "READ FIRST" line is at the top of MEMORY.md. If the session had no delivery and no decision, answer only "handoff unchanged" and stop.`,
+    reason: `${action} ${handoffPath} before ending: what this session did, where the implementation stands, open items with an owner and how to measure them. Replace the content instead of accumulating history, and make sure the "READ FIRST" line (or an existing "LEIA PRIMEIRO" line, without duplicating it) is at the top of MEMORY.md. If the session had no delivery and no decision, answer only "handoff unchanged" and stop.`,
     systemMessage: CLEAR_REMINDER,
   };
 }

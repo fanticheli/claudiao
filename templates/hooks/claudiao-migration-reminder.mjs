@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // claudiao-managed hook — migration reminder
-// Triggers: lembra /sql-templates ao criar migrations
+// Triggers: reminds /sql-templates when creating migrations
 // Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';

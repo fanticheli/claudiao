@@ -50,7 +50,7 @@ const READ_ONLY_VIOLATIONS = [
   [/\bgofmt\b[^\n;|&]*\s-w\b|\bbiome\b[^\n;|&]*\s--(write|apply)\b/, 'formatter that writes'],
   [/\b(jest|vitest)\b[^\n;|&]*\s(-u|--updateSnapshot|--update)\b/, 'snapshot update'],
   [/\bfind\b[^\n;|&]*\s(-delete|-exec\s+\S*(rm|mv|sed|tee))\b/, 'find that writes'],
-  [/\b(bash|sh|zsh|dash)\s+-\w*c\b/, 'shell aninhado'],
+  [/\b(bash|sh|zsh|dash)\s+-\w*c\b/, 'nested shell'],
   [/\b(python3?|node|deno|bun|ruby|perl)\s+(-\w+\s+)*-(c|e|p)\b/, 'inline code'],
   [/\bcurl\b[^\n;|&]*\s(-o|-O|--output|--remote-name)\b|\bwget\b/, 'download to a file'],
   [/\bdbt\s+(run|seed|build|snapshot|run-operation)\b|\bprisma\s+(migrate|db\s+(push|seed|execute))\b/, 'database write'],
@@ -507,7 +507,7 @@ function incrementalReviewReason(files, changedLines, reviewed) {
 function blockReason(files, changedLines) {
   return [
     `[review-gate] PR blocked: ${changedLines} lines changed (real git diff) without an independent review.`,
-    `Arquivos: ${files.join(', ')}`,
+    `Files: ${files.join(', ')}`,
     '',
     'Before opening the PR, you must:',
     `1. Call the Agent tool with subagent_type "${REVIEWER}"${reviewerModel(changedLines)}. The prompt must cite these files, the user's original request (verbatim) and what you say you did. Do not give an opinion on quality. Tests belong to CI: do not run them before the PR.`,

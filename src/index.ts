@@ -257,7 +257,7 @@ const enableCommand = program
   .command('enable')
   .description('Re-enables a disabled agent, skill or command and links it again');
 
-for (const [type, label] of [['agent', 'agente'], ['skill', 'skill'], ['command', 'slash command']] as const) {
+for (const [type, label] of [['agent', 'agent'], ['skill', 'skill'], ['command', 'slash command']] as const) {
   enableCommand
     .command(`${type} <name>`)
     .description(`Re-enables a removed ${label}`)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // claudiao-managed hook — security reminder
-// Triggers: lembra /security-checklist ao editar endpoints/auth/routes
+// Triggers: reminds /security-checklist when editing endpoints/auth/routes
 // Cross-platform (Node.js). Does NOT block. Only reminds.
 
 import { readFileSync } from 'node:fs';
