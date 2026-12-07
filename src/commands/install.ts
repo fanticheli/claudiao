@@ -5,7 +5,7 @@ import {
   CLAUDE_AGENTS_DIR, CLAUDE_BIN_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_SKILLS_DIR, USER_BIN_DIR,
   getAgentsSource, getCommandsSource, getSkillsSource, getTemplatesPath,
 } from '../lib/paths.js';
-import { HOOKS_DIR, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
+import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
 import { MODULES, belongsToActiveModule, isModuleId, resolveActiveModules, type ModuleId } from '../lib/modules.js';
@@ -94,6 +94,12 @@ function syncHookScripts(categories: HookCategory[], dryRun: boolean): string[] 
     }
   }
   return changed;
+}
+
+export function removeObsoleteHookFiles(dryRun: boolean): string[] {
+  const present = OBSOLETE_HOOK_FILES.filter((file) => existsSync(join(HOOKS_DIR, file)));
+  if (!dryRun) for (const file of present) rmSync(join(HOOKS_DIR, file));
+  return present;
 }
 
 function pointsTo(target: string, source: string): boolean {
@@ -191,6 +197,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   const configChanged = !sameJson(config, plan.config);
 
   const hookFiles = syncHookScripts(categoriesForModules(active), dryRun);
+  const obsoleteFiles = removeObsoleteHookFiles(dryRun);
   const items = syncItems(active, dryRun);
   const rules = syncModuleRules(active, dryRun);
   const bins = syncBins(active, dryRun);
@@ -202,6 +209,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   const prefix = dryRun ? 'Would change' : 'Changed';
   if (settingsChanged) success(`${prefix}: settings.json (claudiao-* hooks and managed deny rules)`);
   for (const file of hookFiles) success(`${prefix}: hooks/${file}`);
+  for (const file of obsoleteFiles) success(`${prefix}: removed hooks/${file} (no longer used)`);
   for (const label of items.linked) success(`${prefix}: link ${label}`);
   for (const label of items.unlinked) success(`${prefix}: removed link ${label} (inactive module)`);
   for (const name of rules.installed) success(`${prefix}: rules/${name}`);
@@ -214,7 +222,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   for (const name of rules.keptInactive) warn(`Kept: rules/${name} belongs to an inactive module but was edited locally; remove it by hand if you no longer want it`);
   for (const name of mcp.failed) warn(`Failed: claude mcp add ${name}`);
 
-  const total = hookFiles.length + items.linked.length + items.unlinked.length + rules.installed.length + rules.removed.length + bins.length + mcp.added.length
+  const total = hookFiles.length + obsoleteFiles.length + items.linked.length + items.unlinked.length + rules.installed.length + rules.removed.length + bins.length + mcp.added.length
     + (settingsChanged ? 1 : 0) + (configChanged ? 1 : 0);
   raw('');
   if (total === 0) dim('No changes: the installation is up to date.');

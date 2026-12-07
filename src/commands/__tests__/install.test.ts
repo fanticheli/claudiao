@@ -77,7 +77,7 @@ describe('claudiao install', () => {
     const afterFirst = snapshot(tmpRoot);
     expect(Object.keys(afterFirst)).toEqual(expect.arrayContaining([
       'claude/hooks/claudiao-eslint-fix.mjs',
-      'claude/hooks/claudiao-redact-secrets.py',
+      'claude/hooks/claudiao-redact-secrets.mjs',
       'claude/bin/claudiao-db.mjs',
       'local-bin/claudiao-db',
       'claude/commands/eod.md',
@@ -103,6 +103,15 @@ describe('claudiao install', () => {
     expect(settings.hooks.PreToolUse[0].hooks[0].command).toBe('/x/sql-write-guard.mjs');
     expect(readFileSync(join(claudeDir(), 'commands', 'bug.md'), 'utf-8')).toContain('local copy');
     expect(lstatSync(join(claudeDir(), 'commands', 'eod.md')).isSymbolicLink()).toBe(true);
+  });
+
+  it('removes the python redactor left by 1.x installs', async () => {
+    mkdirSync(join(claudeDir(), 'hooks'), { recursive: true });
+    writeFileSync(join(claudeDir(), 'hooks', 'claudiao-redact-secrets.py'), 'print(1)\n');
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    expect(readdirSync(join(claudeDir(), 'hooks'))).not.toContain('claudiao-redact-secrets.py');
+    expect(readdirSync(join(claudeDir(), 'hooks'))).toContain('claudiao-redact-secrets.mjs');
   });
 
   it('writes nothing in dry-run', async () => {

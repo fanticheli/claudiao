@@ -15,7 +15,7 @@ const DEPENDENCY_PURPOSE: Record<string, string> = {
   eslint: 'quality module (eslint --fix)',
   tsc: 'quality module (typecheck)',
   gitleaks: 'security module (scan before commit)',
-  jq: 'scripts auxiliares',
+  jq: 'helper scripts',
   bwrap: 'Claude Code native sandbox (bubblewrap)',
   socat: 'Claude Code native sandbox',
 };
@@ -35,7 +35,7 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   const dependencies = dependencyStatus(cwd);
   for (const [name, present] of Object.entries(dependencies)) {
     if (present) success(`${name} found`);
-    else warn(`${name} ausente: ${DEPENDENCY_PURPOSE[name] ?? ''}`);
+    else warn(`${name} missing: ${DEPENDENCY_PURPOSE[name] ?? ''}`);
   }
 
   heading('Installed vs package');
@@ -57,7 +57,7 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   } else {
     const orphans = orphanWorktrees(roots);
     if (orphans.length === 0) success('No orphan worktrees');
-    for (const orphan of orphans) warn(`${orphan.path} [${orphan.branch}] ${orphan.reason === 'prunable' ? 'pasta sumiu (git worktree prune)' : 'mergeado e limpo'}`);
+    for (const orphan of orphans) warn(`${orphan.path} [${orphan.branch}] ${orphan.reason === 'prunable' ? 'folder is gone (git worktree prune)' : 'merged and clean'}`);
     issues += orphans.length;
   }
 

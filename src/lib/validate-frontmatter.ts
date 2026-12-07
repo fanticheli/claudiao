@@ -45,7 +45,7 @@ export function validateAgentFrontmatter(filePath: string): ValidationResult {
   }
 
   if (!data.description || typeof data.description !== 'string') {
-    issues.push({ field: 'description', severity: 'error', message: 'campo `description` ausente' });
+    issues.push({ field: 'description', severity: 'error', message: 'missing `description` field' });
   } else {
     if (data.description.length < MIN_DESCRIPTION_LENGTH) {
       issues.push({
@@ -88,7 +88,7 @@ export function validateSkillFrontmatter(filePath: string): ValidationResult {
   }
 
   if (!data.description || typeof data.description !== 'string') {
-    issues.push({ field: 'description', severity: 'error', message: 'campo `description` ausente' });
+    issues.push({ field: 'description', severity: 'error', message: 'missing `description` field' });
   } else if (data.description.length < MIN_DESCRIPTION_LENGTH) {
     issues.push({
       field: 'description',
@@ -114,7 +114,7 @@ export function validateCommandFrontmatter(filePath: string): ValidationResult {
     : basename(filePath, '.md');
 
   if (!data.description || typeof data.description !== 'string') {
-    issues.push({ field: 'description', severity: 'error', message: 'campo `description` ausente' });
+    issues.push({ field: 'description', severity: 'error', message: 'missing `description` field' });
   } else if (data.description.length < MIN_DESCRIPTION_LENGTH) {
     issues.push({
       field: 'description',

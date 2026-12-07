@@ -75,7 +75,7 @@ function readCredentials(vaultRole, environment) {
     encoding: 'utf-8',
     stdio: ['ignore', 'pipe', 'inherit'],
   });
-  if (read.status !== 0) throw new Error(`vault read database/creds/${vaultRole} falhou.`);
+  if (read.status !== 0) throw new Error(`vault read database/creds/${vaultRole} failed.`);
   const data = JSON.parse(read.stdout)?.data;
   if (typeof data?.username !== 'string' || typeof data?.password !== 'string') throw new Error('Vault response without username/password.');
   return { username: data.username, password: data.password };
