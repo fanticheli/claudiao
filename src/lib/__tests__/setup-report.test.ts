@@ -33,18 +33,18 @@ describe('package context report', () => {
   it('leaves the jira-slack-flow rule out of the default install', () => {
     const context = packageContext(templates, defaultModules());
     expect(context.loaded.map((file) => file.path)).toEqual(['global-CLAUDE.md', 'rules/code-standards.md']);
-    expect(context.notLoaded.map((file) => file.path)).toEqual(['rules/jira-slack-flow.md']);
+    expect(context.notLoaded.map((file) => file.path)).toEqual(['rules/jira-slack-flow.md', 'rules/strict-code.md']);
   });
 
   it('loads the jira-slack-flow rule when the module is active', () => {
     const context = packageContext(templates, [...defaultModules(), 'jira-slack']);
     expect(context.loaded.map((file) => file.path)).toContain('rules/jira-slack-flow.md');
-    expect(context.notLoaded).toEqual([]);
+    expect(context.notLoaded.map((file) => file.path)).toEqual(['rules/strict-code.md']);
   });
 
   it('keeps the global CLAUDE.md free of the Jira+Slack flow', () => {
     const global = readFileSync(join(templates, 'global-CLAUDE.md'), 'utf-8');
-    expect(global).not.toMatch(/fanti-flow|\/bug-close|\/eod/);
+    expect(global).not.toMatch(/fanti-flow|jira-slack-flow|\/bug-close|\/eod/);
   });
 });
 

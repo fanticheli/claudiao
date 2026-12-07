@@ -4,13 +4,13 @@ argument-hint: <feature description or path to a doc/PRD>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-You are going to plan a feature: create an epic in Jira and break it down into well-detailed stories. **fanti-flow** flow.
+You are going to plan a feature: create an epic in Jira and break it down into well-detailed stories. **jira-slack-flow** flow.
 
 **User input**: $ARGUMENTS
 
 ## Steps
 
-1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/jira-slack-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
 2. **Collect the feature context**:
    - If $ARGUMENTS is a file path, read its contents.
@@ -59,7 +59,7 @@ You are going to plan a feature: create an epic in Jira and break it down into w
    ## Estimate
    ```
 
-   All with the `auto-fanti-flow` label.
+   All with the label from `jiraSlack.jira.label` (default `auto-fanti-flow`).
 
 7. **Full hierarchical preview**:
    ```

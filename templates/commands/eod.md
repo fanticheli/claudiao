@@ -4,13 +4,13 @@ argument-hint: <optional, extra context for the day>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-You are going to wrap up the user's day: update Jira cards and post a status to Slack. **fanti-flow** flow.
+You are going to wrap up the user's day: update Jira cards and post a status to Slack. **jira-slack-flow** flow.
 
 **User input (extra context)**: $ARGUMENTS
 
 ## Steps
 
-1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/jira-slack-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
 2. **Discover today's activity** — for each repo listed in the skill's "Local repo → Project key" map, run in parallel:
    ```bash

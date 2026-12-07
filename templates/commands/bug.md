@@ -4,13 +4,13 @@ argument-hint: <short bug description>
 allowed-tools: Read, Bash, Grep, Glob, AskUserQuestion
 ---
 
-You are going to create a bug card in Jira following the **fanti-flow** flow.
+You are going to create a bug card in Jira following the **jira-slack-flow** flow.
 
 **User input**: $ARGUMENTS
 
 ## Steps
 
-1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/fanti-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
+1. **Load config**: read `~/.claudiao/local.json` (`jiraSlack` section: projects, repo → project map, transitions, channels and approvers) and `~/.claude/skills/jira-slack-flow-config/SKILL.md` (templates and standards). Without the `jiraSlack` section, stop and ask the user to fill it in from `local.example.json`.
 
 2. **Identify the Jira project** following the order defined in the skill:
    - `--project=KEY` flag in the input?
@@ -33,7 +33,7 @@ You are going to create a bug card in Jira following the **fanti-flow** flow.
 5. **Build the payload** following the **"Bug card" template** in the skill:
    - Issue type: the name used in the workspace (usually `Bug` in EN or `Problema` in PT) — see the skill
    - Priority: derive it from the severity (only if the project has this field — check via `getJiraIssueTypeMetaWithFields`)
-   - Labels: `auto-fanti-flow` + any the user asked for
+   - Labels: the label from `jiraSlack.jira.label` (default `auto-fanti-flow`) + any the user asked for
    - Reporter + Assignee: the user (account_id from the skill / `atlassianUserInfo`)
    - Description in the language the user writes in (unless the skill defines another language)
 
@@ -65,5 +65,5 @@ You are going to create a bug card in Jira following the **fanti-flow** flow.
 - ❌ Create without searching for duplicates
 - ❌ Post to Slack without asking for the channel (unless the skill defines a default)
 - ❌ Write the card in a language other than the one the user writes in (or the one the skill defines)
-- ❌ Forget the `auto-fanti-flow` label
+- ❌ Forget the flow label (`jiraSlack.jira.label`, default `auto-fanti-flow`)
 - ❌ Skip the preview "because it's simple"

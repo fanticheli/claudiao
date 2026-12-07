@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ROOT } from '../paths.js';
-import { planSetup, applyDenyRules, categoriesForModules } from '../setup.js';
+import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, STRICT_MODULE_MIGRATION } from '../setup.js';
 import { MODULES, SECURITY_DENY_RULES, defaultModules, resolveActiveModules, belongsToActiveModule } from '../modules.js';
 import type { SettingsJson } from '../hooks.js';
 
@@ -130,6 +130,47 @@ describe('modules', () => {
   it('maps every module hook id to a real hook category', () => {
     const ids = categoriesForModules(['core', 'quality', 'security']).map((c) => c.id);
     expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup']));
-    expect(ids).toHaveLength(15);
+    expect(ids).toHaveLength(13);
+    expect(ids).not.toContain('no-comments');
+    expect(categoriesForModules(['strict']).map((c) => c.id)).toEqual(['no-comments', 'english-code']);
+  });
+});
+
+describe('strict module', () => {
+  const strictHook = (script: string): SettingsJson => ({
+    hooks: { PreToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: `${HOOKS_DIR}/${script}`, timeout: 5 }] }] },
+  });
+
+  it('is off by default and owns the blocking style hooks and the strict-code rule', () => {
+    expect(defaultModules()).toEqual(['core', 'quality', 'security']);
+    expect(belongsToActiveModule('rules', 'strict-code.md', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('rules', 'strict-code.md', ['core', 'strict'])).toBe(true);
+  });
+
+  it('is added for a 1.x config that saved modules with core', () => {
+    const result = migrateConfig({ modules: ['core', 'quality'] }, {});
+    expect(result.addedStrict).toBe(true);
+    expect(result.config.modules).toEqual(['core', 'strict', 'quality']);
+    expect(result.config.migrations).toEqual([STRICT_MODULE_MIGRATION]);
+  });
+
+  it('is added when no modules were saved but the hooks are registered', () => {
+    for (const script of ['claudiao-no-comments.mjs', 'claudiao-english-code.mjs', 'claudiao-no-comments.sh']) {
+      const result = migrateConfig({}, strictHook(script));
+      expect(result.addedStrict).toBe(true);
+      expect(result.config.modules).toEqual(['core', 'strict', 'quality', 'security']);
+    }
+  });
+
+  it('is not added for a new install, and the migration is recorded only once', () => {
+    const fresh = migrateConfig({}, {});
+    expect(fresh).toEqual({ config: { migrations: [STRICT_MODULE_MIGRATION] }, addedStrict: false });
+    const turnedOff = migrateConfig({ modules: ['core'], migrations: [STRICT_MODULE_MIGRATION] }, strictHook('claudiao-no-comments.mjs'));
+    expect(turnedOff.addedStrict).toBe(false);
+    expect(turnedOff.config.modules).toEqual(['core']);
+  });
+
+  it('does not add strict to a saved selection without core', () => {
+    expect(migrateConfig({ modules: ['quality'] }, strictHook('claudiao-no-comments.mjs')).addedStrict).toBe(false);
   });
 });

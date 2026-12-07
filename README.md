@@ -7,7 +7,7 @@
 
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
-The package ships 19 agents, 12 skills, 5 slash commands and 19 hooks, organized into modules you can turn on and off.
+The package ships 19 agents, 13 skills, 5 slash commands and 19 hooks, organized into modules you can turn on and off.
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
 
@@ -133,10 +133,11 @@ Since v1.12.0, hooks, permission rules, MCPs and part of the agents, skills and 
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | `code-standards` rule; code standard hooks (`no-comments`, `english-code`, `commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
+| `core` | on | `code-standards` rule; commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
+| `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
 | `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
-| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `fanti-flow-config` skill and the `jira-slack-flow` rule |
+| `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `jira-slack-flow-config` skill (with `fanti-flow-config` as a deprecated alias) and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
 | `aws-docs` | off | AWS documentation MCP with a pinned version |
 
@@ -255,12 +256,13 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 | | `prompt-engineer` | Creating and optimizing LLM prompts |
 | | `dod-specialist` | Measurable, progressive Definition of Done |
 
-### 12 skills
+### 13 skills
 
 | Skill | Purpose |
 |---|---|
 | `/architecture-decision` | ADR with context, options, trade-offs and decision |
-| `/fanti-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module) |
+| `/jira-slack-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module). The card label comes from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) |
+| `/fanti-flow-config` | Deprecated alias that points to `/jira-slack-flow-config` (`jira-slack` module) |
 | `/meet-dod` | Turns a meeting summary into a Definition of Done |
 | `/pm-templates` | User story, sprint planning, retrospective |
 | `/pr-template` | Standardized PR with a review checklist and labels |
@@ -288,8 +290,8 @@ Nothing is published to Jira or Slack without a preview and explicit approval.
 
 | Hook | Module | Event | Type | Behavior |
 |---|---|---|---|---|
-| `no-comments` | `core` | `PreToolUse` | block | Denies an edit that adds a comment to source code. Existing comments and non-code files (`.md`, `.json`, `.yaml`) are not affected |
-| `english-code` | `core` | `PreToolUse` | block | Denies a new code file whose name or identifiers are in Portuguese |
+| `no-comments` | `strict` | `PreToolUse` | block | Denies an edit that adds a comment to source code. Existing comments and non-code files (`.md`, `.json`, `.yaml`) are not affected |
+| `english-code` | `strict` | `PreToolUse` | block | Denies a new code file whose name or identifiers are in Portuguese |
 | `commit-message` | `core` | `PreToolUse` | block | Denies a commit outside `type(scope): description`, in Portuguese or with AI attribution |
 | `no-attribution` | `core` | `PreToolUse` | block | Denies AI trailers in commits, PRs, issues, cards or messages, including text coming from a file (`--body-file`, `-F`) or behind wrappers (`bash -c`, `xargs`, `timeout`) |
 | `review-gate` | `core` | `PreToolUse`, `SubagentStop`, `UserPromptSubmit` | block | Denies opening a PR (`gh pr create` and equivalents) when the diff against the base branch exceeds 60 lines without an `independent-reviewer` review. See details below |
@@ -319,11 +321,12 @@ The `review-gate` makes sure large PRs go through an independent review before t
 - the reviewer runs on Sonnet, and the gate asks for Opus when the diff exceeds 400 lines;
 - the user releases the gate by ending their message with `skip review` (`sem review` is also accepted).
 
-### 2 global rules
+### 3 global rules
 
 | Rule | Module | Contents |
 |---|---|---|
-| `code-standards.md` | `core` | No comments in code, new files in English, semantic commits in English without attribution, and credential handling. It is the contract that the `core` blocking hooks enforce |
+| `code-standards.md` | `core` | Semantic commits in English without attribution, credential handling and PRs with only what was asked. It is the contract that the `core` blocking hooks enforce |
+| `strict-code.md` | `strict` | No comments in code and new files in English, enforced by the `no-comments` and `english-code` hooks |
 | `jira-slack-flow.md` | `jira-slack` | When to use `/bug`, `/bug-close`, `/eod` and `/plan`, how the Jira project is chosen and the preview + approval rule. Only loaded when the module is on |
 
 ### Guides

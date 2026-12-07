@@ -8,7 +8,7 @@ Respond in the language the user writes in.
 
 ## 2. Universal Code Rules
 
-Commit format, comments, English identifiers and inline credentials are covered by `~/.claude/rules/code-standards.md`.
+Commit format and inline credentials are covered by `~/.claude/rules/code-standards.md`; with the `strict` module, `~/.claude/rules/strict-code.md` adds no comments in code and English identifiers.
 
 - **TypeScript strict mode** in every TS project — no `any`, complete typing
 - **Input validation** on every public endpoint (Zod, class-validator, Pydantic)

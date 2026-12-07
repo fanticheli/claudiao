@@ -114,6 +114,32 @@ describe('claudiao install', () => {
     expect(readdirSync(join(claudeDir(), 'hooks'))).toContain('claudiao-redact-secrets.mjs');
   });
 
+  it('leaves the strict hooks out of a new install', async () => {
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    const settings = readFileSync(join(claudeDir(), 'settings.json'), 'utf-8');
+    expect(settings).not.toContain('claudiao-no-comments.mjs');
+    expect(settings).not.toContain('claudiao-english-code.mjs');
+    expect(readdirSync(join(claudeDir(), 'rules'))).toEqual(['code-standards.md']);
+  });
+
+  it('keeps the strict hooks of a 1.x config that saved modules, and does not add them back once turned off', async () => {
+    writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'quality', 'security'] }));
+    const { install } = await import('../install.js');
+    await install({ runner: fakeRunner(new Set(['context7']), []) });
+    const config = JSON.parse(readFileSync(join(claudeDir(), '.claudiao.json'), 'utf-8'));
+    expect(config.modules).toEqual(['core', 'strict', 'quality', 'security']);
+    expect(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8')).toContain('claudiao-no-comments.mjs');
+    expect(readdirSync(join(claudeDir(), 'rules'))).toContain('strict-code.md');
+
+    vi.resetModules();
+    await (await import('../install.js')).install({ modules: 'core,quality,security', runner: fakeRunner(new Set(['context7']), []) });
+    vi.resetModules();
+    await (await import('../install.js')).install({ runner: fakeRunner(new Set(['context7']), []) });
+    expect(JSON.parse(readFileSync(join(claudeDir(), '.claudiao.json'), 'utf-8')).modules).toEqual(['core', 'quality', 'security']);
+    expect(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8')).not.toContain('claudiao-no-comments.mjs');
+  });
+
   it('writes nothing in dry-run', async () => {
     const before = snapshot(tmpRoot);
     const { install } = await import('../install.js');

@@ -1,5 +1,5 @@
 import { HOOK_CATEGORIES, mergeHooks, removeHookCategories, type HookCategory, type SettingsJson } from './hooks.js';
-import { MODULES, type ModuleId } from './modules.js';
+import { MODULES, defaultModules, resolveActiveModules, type ModuleId } from './modules.js';
 import type { ClaudiaoConfig } from './disabled.js';
 
 export interface ManagedState {
@@ -9,6 +9,32 @@ export interface ManagedState {
 export interface SetupConfig extends ClaudiaoConfig {
   modules?: ModuleId[];
   managed?: ManagedState;
+  migrations?: string[];
+}
+
+export const STRICT_MODULE_MIGRATION = 'strict-module';
+const STRICT_SCRIPTS = /claudiao-(no-comments|english-code)\.(mjs|sh)$/;
+
+export interface ConfigMigration {
+  config: SetupConfig;
+  addedStrict: boolean;
+}
+
+export function strictHooksRegistered(settings: SettingsJson): boolean {
+  return Object.values(settings.hooks ?? {}).some((list) =>
+    (list ?? []).some((matcher) => matcher.hooks.some((hook) => hook.type === 'command' && STRICT_SCRIPTS.test(hook.command))),
+  );
+}
+
+export function migrateConfig(config: SetupConfig, settings: SettingsJson): ConfigMigration {
+  const done = config.migrations ?? [];
+  if (done.includes(STRICT_MODULE_MIGRATION)) return { config, addedStrict: false };
+  const saved = Array.isArray(config.modules) ? resolveActiveModules(config.modules) : null;
+  const usedStrictHooks = saved ? saved.includes('core') : strictHooksRegistered(settings);
+  const migrations = [...done, STRICT_MODULE_MIGRATION];
+  if (!usedStrictHooks || saved?.includes('strict')) return { config: { ...config, migrations }, addedStrict: false };
+  const modules = resolveActiveModules([...(saved ?? defaultModules()), 'strict']);
+  return { config: { ...config, modules, migrations }, addedStrict: true };
 }
 
 export interface SetupInput {

@@ -1,4 +1,4 @@
-# Jira+Slack flow (fanti-flow)
+# Jira+Slack flow (jira-slack-flow)
 
 A system of slash commands for communicating with Jira and Slack via Claude Code, with **mandatory preview + approval** before any write.
 
@@ -22,11 +22,11 @@ In order: 1) `--project=KEY` flag in the input  2) the repo's CWD  3) branch pre
 - **Nothing goes to Jira/Slack without explicit approval** — always preview + prompt `yes` / `adjust` / `cancel` (the Portuguese `sim` / `ajustar` / `cancelar` are also accepted)
 - **Ask for the Slack channel** before posting (policy: decide on the spot)
 - **Search for duplicates** before creating a card — do not pollute the board
-- **`auto-fanti-flow` label** on everything it creates — traceability
+- **Label** from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) on everything it creates — traceability
 
 ## Config and customization
 
-- Card templates and patterns: `fanti-flow-config` skill (`~/.claude/skills/fanti-flow-config/SKILL.md`)
+- Card templates and patterns: `jira-slack-flow-config` skill (`~/.claude/skills/jira-slack-flow-config/SKILL.md`)
 - Projects, channels and approvers: `~/.claudiao/local.json`, `jiraSlack` section (model in `local.example.json`)
 
 ## Typical day flow

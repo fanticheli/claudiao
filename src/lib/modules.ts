@@ -1,4 +1,4 @@
-export type ModuleId = 'core' | 'quality' | 'security' | 'jira-slack' | 'db-wrapper' | 'aws-docs';
+export type ModuleId = 'core' | 'strict' | 'quality' | 'security' | 'jira-slack' | 'db-wrapper' | 'aws-docs';
 
 export interface McpServerDefinition {
   name: string;
@@ -41,15 +41,28 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Code standards rule, review gate, brevity, handoff, worktree cleanup and Context7',
+    description: 'Commit and credential standards, review gate, brevity, handoff, worktree cleanup and Context7',
     enabledByDefault: true,
-    hooks: ['no-comments', 'english-code', 'commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
+    hooks: ['commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
     agents: [],
     commands: [],
     skills: [],
     rules: ['code-standards.md'],
     denyRules: [],
     mcpServers: [{ name: 'context7', command: ['npx', '-y', CONTEXT7_PACKAGE] }],
+    bins: [],
+  },
+  {
+    id: 'strict',
+    description: 'Blocking hooks for no comments in code and new files in English, plus the strict-code rule',
+    enabledByDefault: false,
+    hooks: ['no-comments', 'english-code'],
+    agents: [],
+    commands: [],
+    skills: [],
+    rules: ['strict-code.md'],
+    denyRules: [],
+    mcpServers: [],
     bins: [],
   },
   {
@@ -85,7 +98,7 @@ export const MODULES: ModuleDefinition[] = [
     hooks: [],
     agents: [],
     commands: ['bug', 'bug-close', 'eod', 'plan'],
-    skills: ['fanti-flow-config'],
+    skills: ['jira-slack-flow-config', 'fanti-flow-config'],
     rules: ['jira-slack-flow.md'],
     denyRules: [],
     mcpServers: [],

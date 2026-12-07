@@ -9,7 +9,7 @@ import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, ty
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
 import { MODULES, belongsToActiveModule, isModuleId, resolveActiveModules, type ModuleId } from '../lib/modules.js';
-import { categoriesForModules, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
+import { categoriesForModules, migrateConfig, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
 import { syncModuleRules } from '../lib/rules.js';
 import { heading, info, success, warn, dim, raw } from '../lib/format.js';
 
@@ -175,7 +175,10 @@ export function syncMcpServers(active: ModuleId[], dryRun: boolean, run: Command
 
 export async function install(options: InstallOptions = {}): Promise<void> {
   const dryRun = options.dryRun ?? false;
-  const config = readConfig() as SetupConfig;
+  const savedConfig = readConfig() as SetupConfig;
+  const settings = readSettingsForWrite();
+  const migration = migrateConfig(savedConfig, settings);
+  const config = migration.config;
 
   let active = resolveActiveModules(config.modules);
   if (options.modules !== undefined) {
@@ -190,11 +193,13 @@ export async function install(options: InstallOptions = {}): Promise<void> {
 
   heading(dryRun ? 'claudiao install (dry-run)' : 'claudiao install');
   info(`Active modules: ${active.join(', ')}`);
+  if (migration.addedStrict && options.modules === undefined) {
+    info(`${dryRun ? 'Would add' : 'Added'} the strict module: since 2.0 the no-comments and english-code hooks live there and are off for new installs; you used them, so they stay on (turn off with --modules)`);
+  }
 
-  const settings = readSettingsForWrite();
   const plan = planSetup({ settings, config, activeModules: active, hooksDir: HOOKS_DIR });
   const settingsChanged = !sameJson(settings, plan.settings);
-  const configChanged = !sameJson(config, plan.config);
+  const configChanged = !sameJson(savedConfig, plan.config);
 
   const hookFiles = syncHookScripts(categoriesForModules(active), dryRun);
   const obsoleteFiles = removeObsoleteHookFiles(dryRun);
