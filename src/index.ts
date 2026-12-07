@@ -179,9 +179,6 @@ program
     doctor();
   });
 
-// ============================================================
-// redact
-// ============================================================
 program
   .command('redact')
   .description('Replaces secrets found in past session transcripts (~/.claude/projects) with [REDACTED]')

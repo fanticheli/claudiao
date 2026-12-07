@@ -33,7 +33,8 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   }
   const savedModules: unknown[] = Array.isArray(config.modules) ? config.modules : [];
   for (const deprecation of deprecationsInUse({ modules: savedModules, skills: linkedDeprecatedSkills(CLAUDE_SKILLS_DIR) })) {
-    warn(deprecationMessage(deprecation));
+    if (deprecation.kind === 'module') warn(deprecationMessage(deprecation));
+    else dim(`${deprecationMessage(deprecation)} (the jira-slack module installs both; nothing to do unless you call the old name)`);
   }
 
   heading('Dependencies');

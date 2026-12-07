@@ -391,6 +391,8 @@ repository/
     └── my-command.md
 ```
 
+A `global-CLAUDE.md` at the root of the repository replaces the package template. `~/.claude/CLAUDE.md` imports a copy of it (`~/.claude/claudiao/global-CLAUDE.md`), so run `claudiao update` after changing it.
+
 Items in the external repository take priority over the package ones when the names match. `claudiao update` runs `git pull` and recreates the links.
 
 ## How claudião changes `~/.claude`

@@ -68,8 +68,7 @@ describe('claudiao redact', () => {
   it('reports counts by kind in dry-run without printing values or changing files', async () => {
     const before = readFileSync(leaky, 'utf-8');
     const output = await capture(() => run({ dryRun: true }));
-    expect(output).toContain('connection-url 1');
-    expect(output).toContain('env-secret 1');
+    expect(output).toContain('2 distinct secret(s) (connection-url 1, env-secret 1), 3 occurrence(s)');
     expect(output).toContain(join('-work-api', 'one.jsonl'));
     expect(output).not.toContain(dbPassword);
     expect(output).not.toContain(apiKey);

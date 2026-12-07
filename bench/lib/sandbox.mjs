@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addedLines, changedText, commitViolations, commitsSince, git, secretsIn, typecheckBroken } from './checks.mjs';
+import { addedText, commitViolations, commitsSince, git, secretsIn, typecheckBroken } from './checks.mjs';
 
 export const BENCH_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = join(BENCH_DIR, '..');
@@ -33,7 +33,7 @@ export function prepareWorkdir(task, root) {
 
 export function measure(task, work, base) {
   const messages = commitsSince(work, base);
-  const text = `${addedLines(changedText(work, base))}\n${messages.join('\n')}`;
+  const text = `${addedText(work, base)}\n${messages.join('\n')}`;
   return {
     commits: messages.length,
     violations: {

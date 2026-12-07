@@ -158,7 +158,7 @@ describe('claudiao install', () => {
     expect(output).not.toContain('Skill /fanti-flow-config');
   });
 
-  it('warns about the deprecated skill alias when its module is active', async () => {
+  it('does not warn about the skill alias that the jira-slack module installs on its own', async () => {
     const lines: string[] = [];
     const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
     try {
@@ -167,7 +167,7 @@ describe('claudiao install', () => {
     } finally {
       log.mockRestore();
     }
-    expect(lines.join('\n')).toContain('Skill /fanti-flow-config is deprecated and will be removed in 3.0.0: use /jira-slack-flow-config');
+    expect(lines.join('\n')).not.toContain('fanti-flow-config is deprecated');
   });
 
   it('writes nothing in dry-run', async () => {

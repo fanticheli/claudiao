@@ -8,7 +8,7 @@ import {
 import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
-import { deprecationMessage, deprecationsInUse, linkedDeprecatedSkills } from '../lib/deprecations.js';
+import { deprecationMessage, deprecationsInUse } from '../lib/deprecations.js';
 import { MODULES, belongsToActiveModule, canonicalModuleId, claimedBy, resolveActiveModules, type ModuleId } from '../lib/modules.js';
 import { categoriesForModules, migrateConfig, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
 import { syncModuleRules } from '../lib/rules.js';
@@ -209,11 +209,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   info(`Active modules: ${active.join(', ')}`);
   const savedIds: unknown[] = Array.isArray(savedConfig.modules) ? savedConfig.modules : [];
   const requestedIds = options.modules === undefined ? [] : options.modules.split(',').map((value) => value.trim());
-  const activeSkills = MODULES.filter((module) => active.includes(module.id)).flatMap((module) => module.skills ?? []);
-  const deprecations = deprecationsInUse({
-    modules: [...savedIds, ...requestedIds],
-    skills: [...new Set([...activeSkills, ...linkedDeprecatedSkills(CLAUDE_SKILLS_DIR)])],
-  });
+  const deprecations = deprecationsInUse({ modules: [...savedIds, ...requestedIds], skills: [] });
   for (const deprecation of deprecations) warn(deprecationMessage(deprecation));
   if (migration.added.length > 0 && options.modules === undefined) {
     info(`${dryRun ? 'Would add' : 'Added'} module(s) ${migration.added.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);

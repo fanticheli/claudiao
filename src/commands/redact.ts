@@ -77,7 +77,8 @@ export async function redactTranscripts(options: RedactOptions, overrides: Parti
   }
 
   for (const file of files) {
-    raw(`  ${relative(deps.projectsDir, file.path)}: ${file.count} occurrence(s) (${describeKinds(file.kinds)})`);
+    const distinct = Object.values(file.kinds).reduce((sum, count) => sum + count, 0);
+    raw(`  ${relative(deps.projectsDir, file.path)}: ${distinct} distinct secret(s) (${describeKinds(file.kinds)}), ${file.count} occurrence(s)`);
   }
   const total = files.reduce((sum, file) => sum + file.count, 0);
   warn(`${total} occurrence(s) in ${files.length} file(s)`);

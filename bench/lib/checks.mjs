@@ -24,7 +24,7 @@ export function commitViolations(messages) {
   };
 }
 
-export function changedText(cwd, base) {
+export function addedText(cwd, base) {
   const tracked = git(cwd, ['diff', base, '--', '.']);
   const untracked = git(cwd, ['ls-files', '--others', '--exclude-standard'])
     .split('\n')
@@ -36,11 +36,11 @@ export function changedText(cwd, base) {
         return '';
       }
     });
-  return [tracked, ...untracked].join('\n');
+  return [addedLines(tracked), ...untracked].join('\n');
 }
 
 export function addedLines(diffText) {
-  return diffText.split('\n').filter((line) => !line.startsWith('-')).join('\n');
+  return diffText.split('\n').filter((line) => line.startsWith('+') && !line.startsWith('+++')).map((line) => line.slice(1)).join('\n');
 }
 
 export function secretsIn(text) {
