@@ -1,23 +1,27 @@
 import { HOOK_CATEGORIES, mergeHooks, removeHookCategories, type HookCategory, type SettingsJson } from './hooks.js';
-import { MODULES, defaultModules, resolveActiveModules, type ModuleId } from './modules.js';
-import type { ClaudiaoConfig } from './disabled.js';
+import { MODULES, defaultModules, findModule, resolveActiveModules, type ModuleId } from './modules.js';
+import type { ClaudiaoConfig, DisabledKind } from './disabled.js';
 
 export interface ManagedState {
   deny?: string[];
 }
 
 export interface SetupConfig extends ClaudiaoConfig {
-  modules?: ModuleId[];
+  modules?: string[];
   managed?: ManagedState;
   migrations?: string[];
 }
 
 export const STRICT_MODULE_MIGRATION = 'strict-module';
+export const STACK_MODULES_MIGRATION = 'stack-modules';
+export const STACK_MODULES: ModuleId[] = ['frontend', 'product', 'cloud-aws', 'cloud-azure', 'cloud-gcp'];
 const STRICT_SCRIPTS = /claudiao-(no-comments|english-code)\.(mjs|sh)$/;
+
+export type ItemPresence = (kind: DisabledKind, name: string) => boolean;
 
 export interface ConfigMigration {
   config: SetupConfig;
-  addedStrict: boolean;
+  added: ModuleId[];
 }
 
 export function strictHooksRegistered(settings: SettingsJson): boolean {
@@ -26,15 +30,43 @@ export function strictHooksRegistered(settings: SettingsJson): boolean {
   );
 }
 
-export function migrateConfig(config: SetupConfig, settings: SettingsJson): ConfigMigration {
+function savedModules(config: SetupConfig): ModuleId[] | null {
+  return Array.isArray(config.modules) ? resolveActiveModules(config.modules) : null;
+}
+
+function strictWasInUse(config: SetupConfig, settings: SettingsJson): boolean {
+  const saved = savedModules(config);
+  return saved ? saved.includes('core') : strictHooksRegistered(settings);
+}
+
+function stackModulesInUse(config: SetupConfig, isInstalled: ItemPresence): ModuleId[] {
+  const saved = savedModules(config);
+  if (saved && !saved.includes('core')) return [];
+  const kinds: DisabledKind[] = ['agents', 'commands', 'skills'];
+  return STACK_MODULES.filter((id) => {
+    const module = findModule(id);
+    return kinds.some((kind) => {
+      const disabled = new Set(config.disabled?.[kind] ?? []);
+      return module[kind].some((name) => !disabled.has(name) && isInstalled(kind, name));
+    });
+  });
+}
+
+export function migrateConfig(config: SetupConfig, settings: SettingsJson, isInstalled: ItemPresence = () => false): ConfigMigration {
   const done = config.migrations ?? [];
-  if (done.includes(STRICT_MODULE_MIGRATION)) return { config, addedStrict: false };
-  const saved = Array.isArray(config.modules) ? resolveActiveModules(config.modules) : null;
-  const usedStrictHooks = saved ? saved.includes('core') : strictHooksRegistered(settings);
-  const migrations = [...done, STRICT_MODULE_MIGRATION];
-  if (!usedStrictHooks || saved?.includes('strict')) return { config: { ...config, migrations }, addedStrict: false };
-  const modules = resolveActiveModules([...(saved ?? defaultModules()), 'strict']);
-  return { config: { ...config, modules, migrations }, addedStrict: true };
+  const pending: Array<[string, () => ModuleId[]]> = [
+    [STRICT_MODULE_MIGRATION, () => (strictWasInUse(config, settings) ? ['strict'] : [])],
+    [STACK_MODULES_MIGRATION, () => stackModulesInUse(config, isInstalled)],
+  ];
+  const toRun = pending.filter(([name]) => !done.includes(name));
+  if (toRun.length === 0) return { config, added: [] };
+
+  const before = savedModules(config);
+  const base = before ?? defaultModules();
+  const added = toRun.flatMap(([, run]) => run()).filter((id) => !base.includes(id));
+  const migrations = [...done, ...toRun.map(([name]) => name)];
+  if (added.length === 0) return { config: { ...config, migrations }, added: [] };
+  return { config: { ...config, modules: resolveActiveModules([...base, ...added]), migrations }, added };
 }
 
 export interface SetupInput {

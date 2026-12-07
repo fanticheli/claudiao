@@ -112,7 +112,7 @@ list
 // ============================================================
 program
   .command('install')
-  .description('Installs the modules from .claudiao.json (core, quality, security, jira-slack, db-wrapper, aws-docs) idempotently')
+  .description('Installs the modules saved in .claudiao.json idempotently (see claudiao doctor for the list)')
   .argument('[legacyType]', 'Removed in v1.4.0: plugins are handled by `claude /plugin install`')
   .argument('[legacyName]', 'Removed in v1.4.0')
   .option('--modules <list>', 'Sets the active modules (CSV) and saves them to .claudiao.json')

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ROOT } from '../paths.js';
-import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, STRICT_MODULE_MIGRATION } from '../setup.js';
+import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, STACK_MODULES_MIGRATION, STRICT_MODULE_MIGRATION, type ItemPresence } from '../setup.js';
 import { MODULES, SECURITY_DENY_RULES, defaultModules, resolveActiveModules, belongsToActiveModule } from '../modules.js';
 import type { SettingsJson } from '../hooks.js';
 
@@ -93,8 +93,8 @@ describe('applyDenyRules', () => {
 
 describe('modules', () => {
   it('falls back to the default modules and drops unknown ids', () => {
-    expect(resolveActiveModules(undefined)).toEqual(['core', 'quality', 'security']);
-    expect(resolveActiveModules(['aws-docs', 'nope', 'core'])).toEqual(['core', 'aws-docs']);
+    expect(resolveActiveModules(undefined)).toEqual(['core', 'quality', 'security', 'frontend']);
+    expect(resolveActiveModules(['aws-docs', 'nope', 'core'])).toEqual(['core', 'cloud-aws']);
   });
 
   it('assigns unclaimed items to core and claimed items to their module', () => {
@@ -140,37 +140,76 @@ describe('strict module', () => {
   const strictHook = (script: string): SettingsJson => ({
     hooks: { PreToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: `${HOOKS_DIR}/${script}`, timeout: 5 }] }] },
   });
+  const ALL_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION];
 
   it('is off by default and owns the blocking style hooks and the strict-code rule', () => {
-    expect(defaultModules()).toEqual(['core', 'quality', 'security']);
+    expect(defaultModules()).toEqual(['core', 'quality', 'security', 'frontend']);
     expect(belongsToActiveModule('rules', 'strict-code.md', defaultModules())).toBe(false);
     expect(belongsToActiveModule('rules', 'strict-code.md', ['core', 'strict'])).toBe(true);
   });
 
   it('is added for a 1.x config that saved modules with core', () => {
     const result = migrateConfig({ modules: ['core', 'quality'] }, {});
-    expect(result.addedStrict).toBe(true);
+    expect(result.added).toEqual(['strict']);
     expect(result.config.modules).toEqual(['core', 'strict', 'quality']);
-    expect(result.config.migrations).toEqual([STRICT_MODULE_MIGRATION]);
+    expect(result.config.migrations).toEqual(ALL_MIGRATIONS);
   });
 
   it('is added when no modules were saved but the hooks are registered', () => {
     for (const script of ['claudiao-no-comments.mjs', 'claudiao-english-code.mjs', 'claudiao-no-comments.sh']) {
       const result = migrateConfig({}, strictHook(script));
-      expect(result.addedStrict).toBe(true);
-      expect(result.config.modules).toEqual(['core', 'strict', 'quality', 'security']);
+      expect(result.added).toEqual(['strict']);
+      expect(result.config.modules).toEqual(['core', 'strict', 'quality', 'security', 'frontend']);
     }
   });
 
-  it('is not added for a new install, and the migration is recorded only once', () => {
+  it('is not added for a new install, and each migration is recorded only once', () => {
     const fresh = migrateConfig({}, {});
-    expect(fresh).toEqual({ config: { migrations: [STRICT_MODULE_MIGRATION] }, addedStrict: false });
-    const turnedOff = migrateConfig({ modules: ['core'], migrations: [STRICT_MODULE_MIGRATION] }, strictHook('claudiao-no-comments.mjs'));
-    expect(turnedOff.addedStrict).toBe(false);
+    expect(fresh).toEqual({ config: { migrations: ALL_MIGRATIONS }, added: [] });
+    const turnedOff = migrateConfig({ modules: ['core'], migrations: ALL_MIGRATIONS }, strictHook('claudiao-no-comments.mjs'), () => true);
+    expect(turnedOff.added).toEqual([]);
     expect(turnedOff.config.modules).toEqual(['core']);
   });
 
   it('does not add strict to a saved selection without core', () => {
-    expect(migrateConfig({ modules: ['quality'] }, strictHook('claudiao-no-comments.mjs')).addedStrict).toBe(false);
+    expect(migrateConfig({ modules: ['quality'] }, strictHook('claudiao-no-comments.mjs')).added).toEqual([]);
+  });
+});
+
+describe('stack modules', () => {
+  const installed = (names: string[]): ItemPresence => (_kind, name) => names.includes(name);
+
+  it('put cloud, frontend and product items in their own modules', () => {
+    expect(belongsToActiveModule('agents', 'aws-specialist', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('agents', 'azure-specialist', ['core', 'cloud-azure'])).toBe(true);
+    expect(belongsToActiveModule('agents', 'react-specialist', defaultModules())).toBe(true);
+    expect(belongsToActiveModule('skills', 'product-templates', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('agents', 'architect', defaultModules())).toBe(true);
+  });
+
+  it('accepts aws-docs as an alias of cloud-aws', () => {
+    expect(resolveActiveModules(['core', 'aws-docs'])).toEqual(['core', 'cloud-aws']);
+  });
+
+  it('keeps the stack modules a 1.x install was using, ignoring disabled items', () => {
+    const result = migrateConfig(
+      { modules: ['core', 'quality'], disabled: { agents: ['gcp-specialist', 'product-owner'] }, migrations: [STRICT_MODULE_MIGRATION] },
+      {},
+      installed(['react-specialist', 'azure-specialist', 'gcp-specialist', 'product-owner']),
+    );
+    expect(result.added).toEqual(['frontend', 'cloud-azure']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'frontend', 'cloud-azure']);
+  });
+
+  it('keeps them for an install without saved modules when their agents are linked', () => {
+    const result = migrateConfig({ migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['aws-specialist']));
+    expect(result.added).toEqual(['cloud-aws']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'frontend', 'cloud-aws']);
+  });
+
+  it('does not add a module the saved config already has through its alias', () => {
+    const result = migrateConfig({ modules: ['core', 'aws-docs'], migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['aws-specialist']));
+    expect(result.added).toEqual([]);
+    expect(result.config.modules).toEqual(['core', 'aws-docs']);
   });
 });

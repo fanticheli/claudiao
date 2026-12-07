@@ -1,4 +1,15 @@
-export type ModuleId = 'core' | 'strict' | 'quality' | 'security' | 'jira-slack' | 'db-wrapper' | 'aws-docs';
+export type ModuleId =
+  | 'core'
+  | 'strict'
+  | 'quality'
+  | 'security'
+  | 'frontend'
+  | 'product'
+  | 'cloud-aws'
+  | 'cloud-azure'
+  | 'cloud-gcp'
+  | 'jira-slack'
+  | 'db-wrapper';
 
 export interface McpServerDefinition {
   name: string;
@@ -92,6 +103,71 @@ export const MODULES: ModuleDefinition[] = [
     bins: [],
   },
   {
+    id: 'frontend',
+    description: 'React and UX/UI specialists and the UI review checklist',
+    enabledByDefault: true,
+    hooks: [],
+    agents: ['react-specialist', 'uxui-specialist'],
+    commands: [],
+    skills: ['ui-review-checklist'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'product',
+    description: 'Product and project management agents and the PRD, RICE, user story and sprint templates',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['product-owner', 'project-manager', 'idea-refiner', 'dod-specialist'],
+    commands: [],
+    skills: ['pm-templates', 'product-templates'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'cloud-aws',
+    description: 'AWS specialist and the AWS documentation MCP with a pinned version (needs uvx)',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['aws-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [{ name: 'aws-docs', command: ['uvx', AWS_DOCS_PACKAGE] }],
+    bins: [],
+  },
+  {
+    id: 'cloud-azure',
+    description: 'Azure specialist',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['azure-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'cloud-gcp',
+    description: 'GCP specialist',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['gcp-specialist'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
     id: 'jira-slack',
     description: '/bug, /bug-close, /eod and /plan commands and the jira-slack-flow rule, reading projects and channels from ~/.claudiao/local.json',
     enabledByDefault: false,
@@ -117,25 +193,19 @@ export const MODULES: ModuleDefinition[] = [
     mcpServers: [],
     bins: [{ name: 'claudiao-db', template: 'bin/claudiao-db.mjs' }],
   },
-  {
-    id: 'aws-docs',
-    description: 'AWS documentation MCP with a pinned version',
-    enabledByDefault: false,
-    hooks: [],
-    agents: [],
-    commands: [],
-    skills: [],
-    rules: [],
-    denyRules: [],
-    mcpServers: [{ name: 'aws-docs', command: ['uvx', AWS_DOCS_PACKAGE] }],
-    bins: [],
-  },
 ];
 
 export const MODULE_IDS = MODULES.map((module) => module.id);
 
+export const MODULE_ALIASES: Record<string, ModuleId> = { 'aws-docs': 'cloud-aws' };
+
 export function isModuleId(value: string): value is ModuleId {
   return (MODULE_IDS as string[]).includes(value);
+}
+
+export function canonicalModuleId(value: string): ModuleId | null {
+  if (isModuleId(value)) return value;
+  return MODULE_ALIASES[value] ?? null;
 }
 
 export function defaultModules(): ModuleId[] {
@@ -144,7 +214,10 @@ export function defaultModules(): ModuleId[] {
 
 export function resolveActiveModules(configured: unknown): ModuleId[] {
   if (!Array.isArray(configured)) return defaultModules();
-  const valid = configured.filter((value): value is ModuleId => typeof value === 'string' && isModuleId(value));
+  const valid = configured.flatMap((value) => {
+    const id = typeof value === 'string' ? canonicalModuleId(value) : null;
+    return id ? [id] : [];
+  });
   return MODULE_IDS.filter((id) => valid.includes(id));
 }
 

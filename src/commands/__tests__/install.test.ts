@@ -140,6 +140,23 @@ describe('claudiao install', () => {
     expect(readFileSync(join(claudeDir(), 'settings.json'), 'utf-8')).not.toContain('claudiao-no-comments.mjs');
   });
 
+  it('shows in dry-run which modules and items come in and go out', async () => {
+    writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'quality', 'aws-docs'], migrations: ['strict-module', 'stack-modules'] }));
+    const lines: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+    try {
+      const { install } = await import('../install.js');
+      await install({ modules: 'core,quality,product', dryRun: true, runner: fakeRunner(new Set(['context7']), []) });
+    } finally {
+      log.mockRestore();
+    }
+    const output = lines.join('\n');
+    expect(output).toContain('Would turn on: product');
+    expect(output).toContain('Would turn off: cloud-aws');
+    expect(output).toMatch(/Would change: link agents\/product-owner \[product\]/);
+    expect(output).toContain('Module aws-docs is now called cloud-aws');
+  });
+
   it('writes nothing in dry-run', async () => {
     const before = snapshot(tmpRoot);
     const { install } = await import('../install.js');

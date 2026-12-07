@@ -56,7 +56,7 @@ Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 | `eslint`, `tsc` (in the project) | `quality` module | ✓ |
 | `gitleaks` | `security` module (without it, the hook only warns) | ✓ |
 | `jq`, `bwrap`, `socat` | Claude Code sandbox | ✓ |
-| `uvx` | `aws-docs` module | |
+| `uvx` | `cloud-aws` module | |
 | `vault` | `db-wrapper` module | |
 
 ## Installation
@@ -133,13 +133,17 @@ Since v1.12.0, hooks, permission rules, MCPs and part of the agents, skills and 
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | `code-standards` rule; commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; agents and skills that belong to no other module; Context7 MCP with a pinned version |
+| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; Context7 MCP with a pinned version |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
 | `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
 | `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `jira-slack-flow-config` skill (with `fanti-flow-config` as a deprecated alias) and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
-| `aws-docs` | off | AWS documentation MCP with a pinned version |
+| `frontend` | on | `react-specialist` and `uxui-specialist` agents and the `ui-review-checklist` skill |
+| `product` | off | `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` agents and the `pm-templates` and `product-templates` skills |
+| `cloud-aws` | off | `aws-specialist` agent and the AWS documentation MCP with a pinned version (needs `uvx`). `aws-docs`, its name before 2.0, still works as an alias |
+| `cloud-azure` | off | `azure-specialist` agent |
+| `cloud-gcp` | off | `gcp-specialist` agent |
 
 ```bash
 claudiao install --modules core,quality,security,jira-slack --dry-run   # shows the plan
