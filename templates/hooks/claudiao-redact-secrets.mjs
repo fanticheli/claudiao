@@ -13,12 +13,13 @@ export const SECRET_KINDS = [
   { kind: 'env-secret', pattern: new RegExp(String.raw`(?:PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN)\w{0,40}=` + QUOTE + VALUE, 'g') },
   { kind: 'password-param', pattern: new RegExp(String.raw`password=` + QUOTE + VALUE, 'g') },
   { kind: 'connection-url', pattern: /(?:postgres(?:ql)?|redshift|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^:/\s"'@]+:([^@\s"']+)@/g },
+  { kind: 'github-token', pattern: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/g, selfEvident: true },
 ];
 
 export const SECRET_PATTERNS = SECRET_KINDS.map(({ pattern }) => pattern);
 
 const PLACEHOLDER = /^\$|\$\{|<[^>]*>|\*\*\*|your|fake|example|dummy|password|changeme|placeholder|redacted|xxxx|secret_here|test|process\.env|environ|getenv|env_var|vault|arn:|ssm/i;
-const PREFILTER = /PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN|password=|:\/\/[^/\s]{1,200}@/;
+const PREFILTER = /PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN|password=|:\/\/[^/\s]{1,200}@|gh[pousr]_|github_pat_/;
 const CHARACTER_CLASSES = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/];
 
 export function looksLikeSecret(value) {
@@ -41,11 +42,11 @@ function trimTrailing(value) {
 export function classifySecrets(text) {
   const found = new Map();
   if (!PREFILTER.test(text)) return found;
-  for (const { kind, pattern } of SECRET_KINDS) {
+  for (const { kind, pattern, selfEvident } of SECRET_KINDS) {
     for (const match of text.matchAll(pattern)) {
       const value = trimTrailing(match[1]);
       for (const candidate of new Set([value, percentDecoded(value)])) {
-        if (looksLikeSecret(candidate) && !found.has(candidate)) found.set(candidate, kind);
+        if ((selfEvident || looksLikeSecret(candidate)) && !found.has(candidate)) found.set(candidate, kind);
       }
     }
   }

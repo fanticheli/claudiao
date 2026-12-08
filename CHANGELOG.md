@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `LICENSE` file with the MIT text that `package.json` already declared.
 - Weekly `Adoption metrics` workflow (repo only, not in the npm package): saves npm daily downloads, GitHub clones and views per day, top referrers and the number of CI jobs per day (each one clones the repo, so they can be subtracted from the clone count) as CSV files in the `metrics` branch, before GitHub's 14-day traffic window drops them.
 
+### Fixed
+
+- `claudiao redact` and the `redact-secrets` hook now find GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` and fine-grained `github_pat_`) by their prefix. Before, a token pasted into a prompt was blocked by the credentials hook but stayed in the transcript, because the redactor only knew passwords, secret variables and connection URLs.
+
 ## [2.2.1] — 2026-12-08
 
 ### Fixed
