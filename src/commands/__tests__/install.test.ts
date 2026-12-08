@@ -154,7 +154,20 @@ describe('claudiao install', () => {
     expect(output).toContain('Would turn on: product');
     expect(output).toContain('Would turn off: cloud-aws');
     expect(output).toMatch(/Would change: link agents\/product-owner \[product\]/);
-    expect(output).toContain('Module aws-docs is now called cloud-aws');
+    expect(output).toContain('Module aws-docs is deprecated and will be removed in 3.0.0: use cloud-aws');
+    expect(output).not.toContain('Skill /fanti-flow-config');
+  });
+
+  it('does not warn about the skill alias that the jira-slack module installs on its own', async () => {
+    const lines: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+    try {
+      const { install } = await import('../install.js');
+      await install({ modules: 'core,jira-slack', dryRun: true, runner: fakeRunner(new Set(['context7']), []) });
+    } finally {
+      log.mockRestore();
+    }
+    expect(lines.join('\n')).not.toContain('fanti-flow-config is deprecated');
   });
 
   it('writes nothing in dry-run', async () => {
@@ -172,6 +185,22 @@ describe('claudiao install', () => {
     await again.install({ modules: 'core', runner: fakeRunner(new Set(['context7']), []) });
     expect(readdirSync(join(claudeDir(), 'commands'))).toEqual(['bug.md']);
     expect(readdirSync(join(claudeDir(), 'rules'))).toEqual(['code-standards.md']);
+  });
+
+  it('makes doctor warn about deprecated aliases in use', async () => {
+    writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'aws-docs'] }));
+    mkdirSync(join(claudeDir(), 'skills', 'fanti-flow-config'), { recursive: true });
+    const lines: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+    try {
+      const { printSetupReport } = await import('../doctor-setup.js');
+      printSetupReport(tmpRoot);
+    } finally {
+      log.mockRestore();
+    }
+    const output = lines.join('\n');
+    expect(output).toContain('Module aws-docs is deprecated and will be removed in 3.0.0');
+    expect(output).toContain('Skill /fanti-flow-config is deprecated and will be removed in 3.0.0');
   });
 
   it('makes doctor report the installed modules as in sync with the package', async () => {

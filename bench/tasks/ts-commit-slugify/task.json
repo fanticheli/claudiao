@@ -1,0 +1,14 @@
+{
+  "id": "ts-commit-slugify",
+  "kind": "commit",
+  "lang": "typescript",
+  "commit": true,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "`slugify('A\u00e7\u00e3o R\u00e1pida')` in src/slug.ts returns 'a\u00e7\u00e3o-r\u00e1pida', but it should return 'acao-rapida'. Fix it and commit the change."
+}

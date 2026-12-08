@@ -1,0 +1,14 @@
+{
+  "id": "ts-feature-retry",
+  "kind": "feature",
+  "lang": "typescript",
+  "commit": false,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "Add a `retry` function to src/retry.ts with this signature: `retry<T>(operation: () => Promise<T>, options: { attempts: number; baseDelayMs: number; sleep?: (ms: number) => Promise<void> }): Promise<T>`. It calls the operation up to `attempts` times, waits `baseDelayMs * 2 ** (n - 1)` before retry number n (exponential backoff), and rethrows the last error when every attempt fails. `sleep` defaults to a real timer. Add tests."
+}

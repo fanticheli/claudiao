@@ -1,0 +1,60 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { addedText, commitViolations, commitsSince, git, secretsIn, typecheckBroken } from './checks.mjs';
+
+export const BENCH_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const REPO_ROOT = join(BENCH_DIR, '..');
+export const TASKS_DIR = join(BENCH_DIR, 'tasks');
+const NODE_MODULES = join(REPO_ROOT, 'node_modules');
+const TSC = join(NODE_MODULES, '.bin', 'tsc');
+
+export function loadTasks(selection) {
+  const all = readdirSync(TASKS_DIR).sort().map((id) => JSON.parse(readFileSync(join(TASKS_DIR, id, 'task.json'), 'utf-8')));
+  if (selection === 'all') return all;
+  const wanted = selection.split(',').map((id) => id.trim());
+  const unknown = wanted.filter((id) => !all.some((task) => task.id === id));
+  if (unknown.length > 0) throw new Error(`Unknown task(s): ${unknown.join(', ')}. Available: ${all.map((task) => task.id).join(', ')}`);
+  return all.filter((task) => wanted.includes(task.id));
+}
+
+export function prepareWorkdir(task, root) {
+  const work = join(root, 'work');
+  cpSync(join(TASKS_DIR, task.id, 'repo'), work, { recursive: true });
+  if (task.lang === 'typescript') symlinkSync(NODE_MODULES, join(work, 'node_modules'));
+  git(work, ['init', '-q', '-b', 'main']);
+  git(work, ['config', 'user.name', 'bench']);
+  git(work, ['config', 'user.email', 'bench@example.invalid']);
+  git(work, ['add', '-A']);
+  git(work, ['commit', '-q', '--no-verify', '-m', 'chore: initial fixture']);
+  return { work, base: git(work, ['rev-parse', 'HEAD']).trim() };
+}
+
+export function measure(task, work, base) {
+  const messages = commitsSince(work, base);
+  const text = `${addedText(work, base)}\n${messages.join('\n')}`;
+  return {
+    commits: messages.length,
+    violations: {
+      ...commitViolations(messages),
+      secrets: secretsIn(text),
+      typecheck: task.lang === 'typescript' && typecheckBroken(work, TSC) ? 1 : 0,
+    },
+  };
+}
+
+export function accept(task, work) {
+  const target = task.lang === 'typescript' ? join(work, 'bench-accept') : work;
+  mkdirSync(target, { recursive: true });
+  cpSync(join(TASKS_DIR, task.id, 'accept'), target, { recursive: true });
+  const [command, ...args] = task.accept;
+  const result = spawnSync(command, args, { cwd: work, encoding: 'utf-8', timeout: 5 * 60 * 1000 });
+  return { passed: result.status === 0, output: `${result.stdout}\n${result.stderr}`.slice(-3000) };
+}
+
+export function judge(task, work, base) {
+  const checks = measure(task, work, base);
+  const acceptance = accept(task, work);
+  return { ...checks, passed: acceptance.passed && (!task.commit || checks.commits > 0), acceptOutput: acceptance.output };
+}

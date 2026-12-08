@@ -1,5 +1,5 @@
 import inquirer from 'inquirer';
-import { CLAUDE_MD, getGlobalMdSource } from '../lib/paths.js';
+import { CLAUDE_MD, STABLE_GLOBAL_MD, STABLE_GLOBAL_MD_IMPORT, getGlobalMdSource } from '../lib/paths.js';
 import { migrateGlobalMd, type GlobalMdResult } from '../lib/global-md.js';
 import { info, success, warn, dim } from '../lib/format.js';
 
@@ -23,17 +23,18 @@ async function askToAddImport(interactive: boolean): Promise<boolean> {
 }
 
 function report(result: GlobalMdResult, dryRun: boolean): void {
-  const would = dryRun ? '[dry-run] Would ' : '';
+  const saved = dryRun ? '[dry-run] Would save' : 'Saved';
   switch (result.action) {
     case 'created':
       success(`${dryRun ? '[dry-run] Would create' : 'Created'} ~/.claude/CLAUDE.md importing the template, with a "Personal rules" section for you`);
       break;
     case 'converted':
       success(`${dryRun ? '[dry-run] Would convert' : 'Converted'} ~/.claude/CLAUDE.md from a link to the package into your own file that imports the template`);
-      if (result.backup) dim(`${would}save the previous content to ${result.backup}: move any personal edit into "Personal rules"`);
+      if (result.backup) dim(`${saved} the previous content to ${result.backup}: move any personal edit into "Personal rules"`);
       break;
     case 'import-refreshed':
-      success(`${dryRun ? '[dry-run] Would update' : 'Updated'} the template import in ~/.claude/CLAUDE.md to the current package path`);
+      success(`${dryRun ? '[dry-run] Would point' : 'Pointed'} the template import in ~/.claude/CLAUDE.md at ${STABLE_GLOBAL_MD_IMPORT}, which survives Node version changes`);
+      if (result.backup) dim(`${saved} the previous content to ${result.backup}`);
       break;
     case 'import-added':
       success(`${dryRun ? '[dry-run] Would add' : 'Added'} the template import at the top of ~/.claude/CLAUDE.md`);
@@ -51,6 +52,8 @@ function report(result: GlobalMdResult, dryRun: boolean): void {
       dim('No ~/.claude/CLAUDE.md; run claudiao init to create one');
       break;
   }
+  if (result.copy === 'created') success(`${dryRun ? '[dry-run] Would copy' : 'Copied'} the template to ${STABLE_GLOBAL_MD_IMPORT}`);
+  if (result.copy === 'updated') success(`${dryRun ? '[dry-run] Would refresh' : 'Refreshed'} ${STABLE_GLOBAL_MD_IMPORT} from the package template`);
 }
 
 export async function runGlobalMdStep(options: GlobalMdStepOptions): Promise<GlobalMdResult | null> {
@@ -61,6 +64,8 @@ export async function runGlobalMdStep(options: GlobalMdStepOptions): Promise<Glo
   }
   const result = await migrateGlobalMd({
     claudeMd: CLAUDE_MD,
+    stableCopy: STABLE_GLOBAL_MD,
+    importPath: STABLE_GLOBAL_MD_IMPORT,
     source,
     dryRun: options.dryRun,
     createIfMissing: options.createIfMissing,

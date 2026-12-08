@@ -43,6 +43,8 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 
 It works with any stack. The agents cover Node.js, Python, React, databases, AWS, Azure and GCP, plus review, testing, architecture and product.
 
+Does it help? [BENCHMARK.md](./BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao, under the same model, and compares acceptance tests passing, tokens, cost, time and rule violations.
+
 ## Requirements
 
 - Node.js 18 or later
@@ -76,11 +78,11 @@ claudiao rules install  # installs the global rules in ~/.claude/rules
 claudiao doctor         # checks that everything is in place
 ```
 
-`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template (`@<path>/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
+`init` creates `~/.claude/CLAUDE.md` as **your own file**: its first line imports the package template through a stable copy (`@~/.claude/claudiao/global-CLAUDE.md`, Claude Code's import syntax) and below it there is a `## Personal rules` section for you. If you already have a `CLAUDE.md` without the import, `init` asks before adding the import line at the top and changes nothing else. `init` also offers the statusline and disables Claude Code's automatic attribution in commits and PRs.
 
 After that, open Claude Code in any project with `claude`. There is no activation step.
 
-> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` only refreshes the import line when the package moves. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
+> The global template is opinionated (senior level, TypeScript strict, conventional commits) and is meant as a starting point. Claude answers in the language you write in. To customize it, write under `## Personal rules` in `~/.claude/CLAUDE.md`: the file is yours, updates never touch that section, and `claudiao update` refreshes the stable copy from the package. To replace the template itself, keep `global-CLAUDE.md` in an [external repository](#external-repository).
 >
 > Up to 1.x, `~/.claude/CLAUDE.md` was a link to the package template, so editing it changed the package. `claudiao update` and `claudiao init` convert that link into your own file and save the previous content as `CLAUDE.md.bak`; move any personal edit from the backup into `## Personal rules`.
 
@@ -182,6 +184,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 | `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
 | `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
+| `claudiao redact [--dry-run] [--since <date>] [--project <path>] [-y]` | Replaces secrets found in past session transcripts (`~/.claude/projects`) with `[REDACTED]`, using the same patterns as the redaction hook. `--dry-run` shows how many secrets of each kind each file has, never the values. Asks before changing anything (`-y` skips the question) and skips transcripts changed in the last 5 minutes |
 
 `doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
 
@@ -388,6 +391,8 @@ repository/
     └── my-command.md
 ```
 
+A `global-CLAUDE.md` at the root of the repository replaces the package template. `~/.claude/CLAUDE.md` imports a copy of it (`~/.claude/claudiao/global-CLAUDE.md`), so run `claudiao update` after changing it.
+
 Items in the external repository take priority over the package ones when the names match. `claudiao update` runs `git pull` and recreates the links.
 
 ## How claudião changes `~/.claude`
@@ -405,7 +410,7 @@ Items in the external repository take priority over the package ones when the na
 └── statusline/context-bar.mjs copy
 ```
 
-- **`CLAUDE.md` is your file.** It imports the package template with `@<path>`, so template changes take effect without reinstalling and your `## Personal rules` survive updates.
+- **`CLAUDE.md` is your file.** It imports `~/.claude/claudiao/global-CLAUDE.md`, a copy of the package template that `init` and `update` refresh. The copy lives outside the Node prefix, so the import keeps working when you switch Node versions, and your `## Personal rules` survive updates.
 - **Agents, skills and commands are symbolic links.** Editing the template takes effect immediately, without reinstalling.
 - **Hooks, rules and the statusline are copies.** Claude Code runs these files, and you may want to diverge from the package version. After updating claudião, `claudiao update` lists the copies that differ from the package and `claudiao update --force` replaces them (rules are saved to `.bak` first); `claudiao install` writes the ones that are missing.
 - **`settings.json` is changed with an atomic merge.** Hooks, permissions and settings from other sources are kept.
@@ -433,6 +438,7 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 | An agent or skill does not show up in Claude Code | Broken link or disabled item | `claudiao doctor`, then `claudiao enable list` |
 | A hook behaves like an old version | Hooks are copies | `claudiao install` |
 | A local rule or hook was not updated | Copies are not replaced on their own | `claudiao update` lists them; `claudiao update --force` replaces them (rules go to `.bak` first) |
+| After switching Node versions (nvm, volta, fnm) or the npm prefix, Claude Code ignores the global template | An import still points at the old package path | `claudiao update` (points the import at `~/.claude/claudiao/global-CLAUDE.md`) |
 | The statusline was not installed | There was already a statusline from another source | `claudiao statusline install --force` |
 
 ## Uninstalling
@@ -459,7 +465,7 @@ npm run typecheck
 npm test                   # vitest (src), node:test (hooks) and unittest (session-insights skill)
 ```
 
-CI runs `npm test` on Node 18, 20 and 22. Conventions and architecture decisions are in [CLAUDE.md](./CLAUDE.md).
+CI runs `npm test` on Node 18, 20 and 22. The benchmark lives in `bench/` and is not part of the published package; see [BENCHMARK.md](./BENCHMARK.md). Conventions and architecture decisions are in [CLAUDE.md](./CLAUDE.md).
 
 ## License
 

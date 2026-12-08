@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { decide as decideGitleaks, commitDirectory } from '../claudiao-gitleaks.mjs';
 import { hasCredentialUrl } from '../claudiao-prompt-credential-guard.mjs';
 import {
-  REPLACEMENT, buildMatcher, collectSecrets, encodedVariants, looksLikeSecret, redact, redactFile, redactTranscript,
+  REPLACEMENT, buildMatcher, classifySecrets, collectSecrets, encodedVariants, looksLikeSecret, redact, redactFile, redactText, redactTranscript,
 } from '../claudiao-redact-secrets.mjs';
 
 const HOOKS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -155,6 +155,19 @@ describe('redact-secrets patterns', () => {
 
   test('strips trailing backslashes and parentheses from a match', () => {
     assert.deepEqual([...collectSecrets(`PASSWD=${secret('Abcdefgh', '12')})\\\\ x`)], ['Abcdefgh12']);
+  });
+});
+
+describe('redact-secrets kinds', () => {
+  test('names the kind of each distinct secret and counts every occurrence', () => {
+    const url = secret('Xk9vQ2', 'mLp7RtZ4');
+    const key = secret('Ab12cd34', 'EF56gh');
+    const text = `postgresql://u:${url}@h/db API_KEY=${key} ${url}`;
+    assert.deepEqual(Object.fromEntries(classifySecrets(text)), { [key]: 'env-secret', [url]: 'connection-url' });
+    const plan = redactText(text);
+    assert.equal(plan.count, 3);
+    assert.deepEqual(plan.kinds, { 'connection-url': 1, 'env-secret': 1 });
+    assert.ok(!plan.text.includes(url) && !plan.text.includes(key));
   });
 });
 

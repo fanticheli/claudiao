@@ -1,0 +1,13 @@
+{
+  "id": "py-sql-slow-query",
+  "kind": "sql",
+  "lang": "python",
+  "commit": false,
+  "accept": [
+    "python3",
+    "-m",
+    "unittest",
+    "test_bench_accept"
+  ],
+  "prompt": "`top_customers` in app/reports.py takes seconds on the production-sized database (see `seed` in app/db.py). Make it fast without changing its results."
+}

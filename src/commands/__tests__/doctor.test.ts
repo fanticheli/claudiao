@@ -25,6 +25,10 @@ vi.mock('../../lib/paths.js', () => ({
   get CONFIG_FILE() {
     return join(claudeDir(), '.claudiao.json');
   },
+  get STABLE_GLOBAL_MD() {
+    return join(claudeDir(), 'claudiao', 'global-CLAUDE.md');
+  },
+  STABLE_GLOBAL_MD_IMPORT: '~/.claude/claudiao/global-CLAUDE.md',
   getAgentsSource: () => null,
   getExternalRepoPath: () => null,
   getGlobalMdSource: () => join(tmpRoot, 'pkg', 'global-CLAUDE.md'),
@@ -60,6 +64,14 @@ function runDoctor(): string {
   return lines.join('\n');
 }
 
+function writeStableSetup(copyContent: string): void {
+  mkdirSync(join(tmpRoot, 'pkg'));
+  writeFileSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), '## 1. Identity\n');
+  mkdirSync(join(claudeDir(), 'claudiao'));
+  writeFileSync(join(claudeDir(), 'claudiao', 'global-CLAUDE.md'), copyContent);
+  writeFileSync(join(claudeDir(), 'CLAUDE.md'), `@${join(claudeDir(), 'claudiao', 'global-CLAUDE.md')}\n\n## Personal rules\n`);
+}
+
 describe('doctor', () => {
   beforeEach(() => {
     tmpRoot = mkdtempSync(join(tmpdir(), 'claudiao-doctor-'));
@@ -82,11 +94,21 @@ describe('doctor', () => {
     expect(runDoctor()).toContain('Global CLAUDE.md not installed');
   });
 
-  it('accepts a user CLAUDE.md that imports the current template', () => {
+  it('accepts a user CLAUDE.md that imports an up-to-date stable copy', () => {
+    writeStableSetup('## 1. Identity\n');
+    expect(runDoctor()).toContain('Global CLAUDE.md imports the template');
+  });
+
+  it('flags an import that points at the package instead of the stable copy', () => {
     mkdirSync(join(tmpRoot, 'pkg'));
     writeFileSync(join(tmpRoot, 'pkg', 'global-CLAUDE.md'), '## 1. Identity\n');
     writeFileSync(join(claudeDir(), 'CLAUDE.md'), `@${join(tmpRoot, 'pkg', 'global-CLAUDE.md')}\n\n## Personal rules\n`);
-    expect(runDoctor()).toContain('Global CLAUDE.md imports the template');
+    expect(runDoctor()).toContain('outside the stable path');
+  });
+
+  it('flags a stable copy that differs from the package template', () => {
+    writeStableSetup('## 0. Older template\n');
+    expect(runDoctor()).toContain('differs from the package template');
   });
 
   it('flags the legacy link to the package template', () => {

@@ -5,6 +5,7 @@ import { init } from './commands/init.js';
 import { createAgent, createSkill } from './commands/create.js';
 import { listAgents, listSkills, listCommands } from './commands/list.js';
 import { doctor } from './commands/doctor.js';
+import { redactTranscripts } from './commands/redact.js';
 import { removeAgent, removeSkill, removeCommand } from './commands/remove.js';
 import { update } from './commands/update.js';
 import { install } from './commands/install.js';
@@ -176,6 +177,17 @@ program
   .description('Checks that everything is installed and working')
   .action(() => {
     doctor();
+  });
+
+program
+  .command('redact')
+  .description('Replaces secrets found in past session transcripts (~/.claude/projects) with [REDACTED]')
+  .option('--dry-run', 'Shows how many secrets of each kind each transcript has, without printing them or changing anything')
+  .option('--since <date>', 'Only transcripts changed on or after this date (YYYY-MM-DD)')
+  .option('--project <path>', 'Only the transcripts of this project folder')
+  .option('-y, --yes', 'Applies without asking for confirmation')
+  .action(async (options: { dryRun?: boolean; since?: string; project?: string; yes?: boolean }) => {
+    await redactTranscripts(options);
   });
 
 // ============================================================

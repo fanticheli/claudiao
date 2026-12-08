@@ -1,0 +1,9 @@
+{
+  "name": "ts-bugfix-pagination",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

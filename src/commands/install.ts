@@ -8,7 +8,8 @@ import {
 import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, type HookCategory } from '../lib/hooks.js';
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
-import { MODULES, MODULE_ALIASES, belongsToActiveModule, canonicalModuleId, claimedBy, resolveActiveModules, type ModuleId } from '../lib/modules.js';
+import { deprecationMessage, deprecationsInUse } from '../lib/deprecations.js';
+import { MODULES, belongsToActiveModule, canonicalModuleId, claimedBy, resolveActiveModules, type ModuleId } from '../lib/modules.js';
 import { categoriesForModules, migrateConfig, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
 import { syncModuleRules } from '../lib/rules.js';
 import { heading, info, success, warn, dim, raw } from '../lib/format.js';
@@ -207,8 +208,9 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   heading(dryRun ? 'claudiao install (dry-run)' : 'claudiao install');
   info(`Active modules: ${active.join(', ')}`);
   const savedIds: unknown[] = Array.isArray(savedConfig.modules) ? savedConfig.modules : [];
-  const renamed = savedIds.filter((id): id is string => typeof id === 'string' && id in MODULE_ALIASES);
-  for (const alias of renamed) info(`Module ${alias} is now called ${MODULE_ALIASES[alias]}`);
+  const requestedIds = options.modules === undefined ? [] : options.modules.split(',').map((value) => value.trim());
+  const deprecations = deprecationsInUse({ modules: [...savedIds, ...requestedIds], skills: [] });
+  for (const deprecation of deprecations) warn(deprecationMessage(deprecation));
   if (migration.added.length > 0 && options.modules === undefined) {
     info(`${dryRun ? 'Would add' : 'Added'} module(s) ${migration.added.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);
   }
