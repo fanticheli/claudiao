@@ -31,41 +31,21 @@ After ~4 weeks of 2.3.0: active installs, version adoption, least used commands 
 - **Bigger context per turn:** ~21.7k input tokens per turn against ~16.6k, about 5k more. Rough estimate of where they come from: agent and skill descriptions (~2k tokens), the global `CLAUDE.md` + `code-standards.md` (~1.5k), the Context7 tools and server instructions (~1–1.5k) and the context hooks inject.
 - **More turns:** 4.5 per run against 3.7. Suspects: Context7 lookups pushed by its server instructions, and Stop hooks that block and force one more turn (`typecheck`, `handoff-reminder`).
 
-These are estimates: the benchmark does not yet record tool calls or hook decisions. **Measure first (BENCH-001/002), then cut, and prove every cut with a rerun.**
+**Quality run (2026-12-08, six quality tasks, `bench/results/2026-12-08-quality.json`):** claudião delivered with quality 18/18 runs against 12/18; the gap is tests for a new feature and input validation, both global `CLAUDE.md` rules. Cost per task delivered with quality: $0.090 against $0.073. The traces show 0 Context7 calls and 0 blocking Stop hooks in both configurations and close turns (4.9 against 4.5): the extra cost is mostly fixed context (about 29k input tokens per run), still to be split by module in BENCH-001. **Cut the fixed context first, keep the two rules that make the difference, and prove every cut with a rerun of the quality tasks.**
 
-### P0 — Measure
+### P0 — Measure and trim the fixed context
 
 #### BENCH-001: Cost per module
 Benchmark configurations by module (`core` only, `core+security`, `core+quality`, defaults, defaults without Context7), so the report shows how many tokens, turns and dollars each module adds.
 **Done when:** the report has a cost-per-module table and the sum explains the gap to vanilla within ±10%.
 
-#### BENCH-002: Record tool calls and hook decisions
-Run with `--output-format stream-json` and save, per run, the tool calls (Context7 included), the hooks that blocked or injected context, and the turns each one caused.
-**Done when:** for every extra turn of claudião against vanilla, the report says what caused it.
-
-#### BENCH-003: Tasks that can show a quality difference
-Today's tasks are too small: both configurations pass 100%. Add larger tasks where the rules and agents should matter: multi-file changes in a repo with its own conventions, a migration, a change that needs tests, an endpoint without input validation, a long multi-step session. Turn `py-secret-config` into a separate metric ("the guard blocked the credential") instead of a failed task.
-**Done when:** at least 5 new tasks pass the selftest (the original fixture fails, the reference solution passes) and vanilla fails at least one of them.
-
 #### BENCH-004: `claudiao doctor --context`
 Estimate the fixed tokens claudião adds to every session from the installed files and active modules, with no API call: global `CLAUDE.md`, rules, agent descriptions, skill descriptions and slash commands, plus the 10 most expensive items and the total. Keep the estimate (chars/4 to start) in one function so it can be swapped later; `--json` output; the total also shows in the plain `doctor`.
 **Done when:** a test with a fake `~/.claude` fixture checks the groups and the total, and COST-003 to COST-006 report their cut with it.
 
-### P0 — Likely cheap wins (confirm with BENCH-001/002)
-
-#### COST-001: Context7 out of `core`
-The Context7 server tells Claude to look up docs before *any* library code, which contradicts claudião's own rule (look up only uncertain or recent APIs) and adds turns. Move it to an opt-in `docs` module, or keep it while dropping the server instructions that force lookups.
-**Measure:** turns and cost per run with and without it; quality must not drop on the library tasks.
-
-#### COST-002: Stop hooks that block only when needed
-Each Stop hook that blocks costs a whole extra turn, with the full context. `handoff-reminder`: block at most once per session, only after commits or file edits, and never in headless runs (`-p`). `typecheck`: block only when `.ts` files changed in the turn and `tsc` fails.
-**Measure:** extra turns caused by Stop hooks (BENCH-002) close to zero on tasks without errors.
-
 #### COST-007: Model per agent
 13 of the 20 agents pin `model: opus`, stack specialists included. Keep `opus` only on `architect`, `security-auditor`, `security-redteam` and `independent-reviewer`; the others use `sonnet`. Allow an override in `local.json` (`agents.<name>.model`).
 **Measure:** cost per subagent call on a task that delegates. It does not change the 1.8× of the main benchmark, which rarely calls subagents.
-
-### P1 — Trim the fixed context
 
 #### COST-003: Shorter agent and skill descriptions
 Descriptions average ~350 characters and load every session. Target ≤200 characters each: what the agent does and 2–3 triggers, with no long lists of example phrases. Add a test that fails above the limit.
@@ -82,6 +62,16 @@ Rules that a hook already enforces (commit format, attribution, credentials) onl
 #### COST-006: Brevity reminder without repetition
 `brevity` injects ~80 tokens on every prompt, and they pile up in the history. Inject only on the first prompt and every N prompts, or move the text into the global `CLAUDE.md`, which is cached.
 **Measure:** input tokens on 10-prompt sessions; answer length must not grow.
+
+### P1 — Lower than expected (the quality run showed no effect)
+
+#### COST-001: Context7 out of `core`
+The Context7 server tells Claude to look up docs before *any* library code, which contradicts claudião's own rule (look up only uncertain or recent APIs) and adds turns. Move it to an opt-in `docs` module, or keep it while dropping the server instructions that force lookups.
+**Measure:** turns and cost per run with and without it; quality must not drop on the library tasks. The quality run had 0 Context7 calls, so there its cost is only the tool and instruction text in the context (part of BENCH-004). Those tasks use no libraries; revisit with tasks that do.
+
+#### COST-002: Stop hooks that block only when needed
+Each Stop hook that blocks costs a whole extra turn, with the full context. `handoff-reminder`: block at most once per session, only after commits or file edits, and never in headless runs (`-p`). `typecheck`: block only when `.ts` files changed in the turn and `tsc` fails.
+**Measure:** extra turns caused by Stop hooks close to zero on tasks without errors. The quality run had 0 blocking Stop hooks; revisit with long sessions.
 
 ### P1 — Quality
 
