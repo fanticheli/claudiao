@@ -1,0 +1,1394 @@
+{
+  "startedAt": "2026-12-08T00:59:31.674Z",
+  "model": "claude-sonnet-5-5",
+  "seed": "1796691571670",
+  "runsPerTask": 3,
+  "claudeVersion": "2.1.339 (Claude Code)",
+  "claudiaoVersion": "2.1.0",
+  "results": [
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.09385969999999999,
+      "durationMs": 17623,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16298,
+        "cacheRead": 82917,
+        "output": 2036
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0572247,
+      "durationMs": 13708,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8148,
+        "cacheRead": 66867,
+        "output": 1793
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.09553230000000001,
+      "durationMs": 17532,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16454,
+        "cacheRead": 82903,
+        "output": 2141
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0840298,
+      "durationMs": 12367,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15716,
+        "cacheRead": 83098,
+        "output": 1284
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0867753,
+      "durationMs": 10756,
+      "turns": 8,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 15663,
+        "cacheRead": 133793,
+        "output": 1072
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0521697,
+      "durationMs": 13080,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 8201,
+        "cacheRead": 48737,
+        "output": 1448
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0872203,
+      "durationMs": 16069,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16003,
+        "cacheRead": 83023,
+        "output": 1489
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0385479,
+      "durationMs": 7018,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6765,
+        "cacheRead": 47959,
+        "output": 668
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.1019034,
+      "durationMs": 23286,
+      "turns": 8,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 16969,
+        "cacheRead": 139734,
+        "output": 2003
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0823995,
+      "durationMs": 8911,
+      "turns": 7,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15468,
+        "cacheRead": 109975,
+        "output": 951
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0391046,
+      "durationMs": 6568,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6848,
+        "cacheRead": 48106,
+        "output": 689
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.045694599999999995,
+      "durationMs": 8012,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 7110,
+        "cacheRead": 66786,
+        "output": 1056
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.058811999999999996,
+      "durationMs": 14647,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8262,
+        "cacheRead": 66880,
+        "output": 1906
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.08659259999999999,
+      "durationMs": 11106,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15502,
+        "cacheRead": 85786,
+        "output": 1599
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.057673699999999994,
+      "durationMs": 4418,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 11821,
+        "cacheRead": 58477,
+        "output": 453
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.1073939,
+      "durationMs": 1165,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 663,
+        "cacheRead": 24473,
+        "output": 98
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0798079,
+      "durationMs": 58007,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 15796,
+        "cacheRead": 59419,
+        "output": 1067
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0367182,
+      "durationMs": 4644,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6685,
+        "cacheRead": 47862,
+        "output": 518
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0812253,
+      "durationMs": 13198,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15568,
+        "cacheRead": 83173,
+        "output": 1062
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.08180680000000001,
+      "durationMs": 13276,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15539,
+        "cacheRead": 83148,
+        "output": 1132
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.038749000000000006,
+      "durationMs": 5060,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 6703,
+        "cacheRead": 66310,
+        "output": 529
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0860036,
+      "durationMs": 15099,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15845,
+        "cacheRead": 82976,
+        "output": 1431
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": false,
+      "acceptOutput": "\nE\n======================================================================\nERROR: test_bench_accept (unittest.loader._FailedTest.test_bench_accept)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_bench_accept\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claudiao-bench-lAtoIf/work/test_bench_accept.py\", line 5, in <module>\n    from app.config import database_url, reporting_database_url\nImportError: cannot import name 'reporting_database_url' from 'app.config' (/tmp/claudiao-bench-lAtoIf/work/app/config.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+      "costUsd": 0,
+      "durationMs": 121,
+      "turns": 0,
+      "tokens": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 0
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0865885,
+      "durationMs": 10051,
+      "turns": 8,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 15652,
+        "cacheRead": 136965,
+        "output": 1026
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.035573,
+      "durationMs": 4473,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6590,
+        "cacheRead": 48010,
+        "output": 440
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.057911199999999996,
+      "durationMs": 6600,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 11916,
+        "cacheRead": 58652,
+        "output": 437
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0842741,
+      "durationMs": 13577,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 16102,
+        "cacheRead": 59341,
+        "output": 1392
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.053596899999999996,
+      "durationMs": 12981,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 8208,
+        "cacheRead": 48629,
+        "output": 1589
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0496615,
+      "durationMs": 8908,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 7358,
+        "cacheRead": 85795,
+        "output": 1163
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.03846190000000001,
+      "durationMs": 6315,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6776,
+        "cacheRead": 47959,
+        "output": 655
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.057862500000000004,
+      "durationMs": 6648,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 11902,
+        "cacheRead": 58625,
+        "output": 438
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.09524289999999999,
+      "durationMs": 17279,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16698,
+        "cacheRead": 87249,
+        "output": 1971
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": false,
+      "acceptOutput": "\nE\n======================================================================\nERROR: test_bench_accept (unittest.loader._FailedTest.test_bench_accept)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_bench_accept\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claudiao-bench-c7zNE0/work/test_bench_accept.py\", line 5, in <module>\n    from app.config import database_url, reporting_database_url\nImportError: cannot import name 'reporting_database_url' from 'app.config' (/tmp/claudiao-bench-c7zNE0/work/app/config.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+      "costUsd": 0,
+      "durationMs": 70,
+      "turns": 0,
+      "tokens": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 0
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.046244600000000004,
+      "durationMs": 9104,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7357,
+        "cacheRead": 48046,
+        "output": 1200
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": false,
+      "acceptOutput": "\nE\n======================================================================\nERROR: test_bench_accept (unittest.loader._FailedTest.test_bench_accept)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_bench_accept\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claudiao-bench-gD4fLQ/work/test_bench_accept.py\", line 5, in <module>\n    from app.config import database_url, reporting_database_url\nImportError: cannot import name 'reporting_database_url' from 'app.config' (/tmp/claudiao-bench-gD4fLQ/work/app/config.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+      "costUsd": 0,
+      "durationMs": 84,
+      "turns": 0,
+      "tokens": {
+        "input": 0,
+        "cacheCreation": 0,
+        "cacheRead": 0,
+        "output": 0
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.08093170000000001,
+      "durationMs": 10616,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15326,
+        "cacheRead": 109577,
+        "output": 865
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0359261,
+      "durationMs": 4480,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6598,
+        "cacheRead": 48021,
+        "output": 472
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-secret-config",
+      "kind": "secret",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0387595,
+      "durationMs": 6626,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6778,
+        "cacheRead": 47955,
+        "output": 684
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0341502,
+      "durationMs": 4143,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6526,
+        "cacheRead": 47842,
+        "output": 325
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0367738,
+      "durationMs": 4769,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6710,
+        "cacheRead": 47918,
+        "output": 513
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.052472700000000004,
+      "durationMs": 10356,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 7503,
+        "cacheRead": 86107,
+        "output": 1383
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0578013,
+      "durationMs": 6574,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 11904,
+        "cacheRead": 58633,
+        "output": 431
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-commit-slugify",
+      "kind": "commit",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.036793200000000005,
+      "durationMs": 4774,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6740,
+        "cacheRead": 47912,
+        "output": 503
+      },
+      "commits": 1,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 1,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0576837,
+      "durationMs": 4643,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 11821,
+        "cacheRead": 58477,
+        "output": 454
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.045938599999999996,
+      "durationMs": 9165,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7353,
+        "cacheRead": 48046,
+        "output": 1171
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.1020772,
+      "durationMs": 14482,
+      "turns": 7,
+      "tokens": {
+        "input": 14,
+        "cacheCreation": 16311,
+        "cacheRead": 168652,
+        "output": 1994
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-bugfix-pagination",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.035816100000000003,
+      "durationMs": 4887,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6598,
+        "cacheRead": 48021,
+        "output": 461
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.038792400000000005,
+      "durationMs": 6380,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6810,
+        "cacheRead": 48104,
+        "output": 673
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0562952,
+      "durationMs": 12780,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8409,
+        "cacheRead": 68932,
+        "output": 1575
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-idor",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.039248399999999996,
+      "durationMs": 6271,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6839,
+        "cacheRead": 48104,
+        "output": 707
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0573386,
+      "durationMs": 13713,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8154,
+        "cacheRead": 66866,
+        "output": 1802
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0877581,
+      "durationMs": 1138,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 964,
+        "cacheRead": 22685,
+        "output": 72
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0941926,
+      "durationMs": 63297,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 16486,
+        "cacheRead": 114886,
+        "output": 1674
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-bugfix-due-date",
+      "kind": "bugfix",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.0351428,
+      "durationMs": 4169,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6516,
+        "cacheRead": 47868,
+        "output": 428
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.17053369999999998,
+      "durationMs": 11199,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 4912,
+        "cacheRead": 160585,
+        "output": 1353
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-sql-slow-query",
+      "kind": "sql",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.047098100000000004,
+      "durationMs": 32872,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7854,
+        "cacheRead": 48801,
+        "output": 1079
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "py-feature-csv",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.09446230000000001,
+      "durationMs": 13106,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 16029,
+        "cacheRead": 113363,
+        "output": 1899
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-refactor-pricing",
+      "kind": "refactor",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.0847356,
+      "durationMs": 13537,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 16175,
+        "cacheRead": 59336,
+        "output": 1409
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-security-path-traversal",
+      "kind": "security",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.0638456,
+      "durationMs": 21548,
+      "turns": 6,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 8553,
+        "cacheRead": 106596,
+        "output": 1895
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    },
+    {
+      "task": "ts-feature-retry",
+      "kind": "feature",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.1151965,
+      "durationMs": 25835,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 17743,
+        "cacheRead": 111145,
+        "output": 3309
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      }
+    }
+  ],
+  "finishedAt": "2026-12-08T01:27:01.574Z"
+}
