@@ -2,7 +2,7 @@
 
 > Living list of improvements after 2.1.0. Delivered work lives in `CHANGELOG.md`, not here.
 > Priority: **P0** (next release) → **P1** (short term) → **P2** (medium term) → **P3** (only with real demand).
-> Last triage: 2026-12-08 (after 2.3.0).
+> Last triage: 2026-12-08 (after 2.4.0 and an external review).
 
 ## Where we stand
 
@@ -47,6 +47,10 @@ Run with `--output-format stream-json` and save, per run, the tool calls (Contex
 Today's tasks are too small: both configurations pass 100%. Add larger tasks where the rules and agents should matter: multi-file changes in a repo with its own conventions, a migration, a change that needs tests, an endpoint without input validation, a long multi-step session. Turn `py-secret-config` into a separate metric ("the guard blocked the credential") instead of a failed task.
 **Done when:** at least 5 new tasks pass the selftest (the original fixture fails, the reference solution passes) and vanilla fails at least one of them.
 
+#### BENCH-004: `claudiao doctor --context`
+Estimate the fixed tokens claudião adds to every session from the installed files and active modules, with no API call: global `CLAUDE.md`, rules, agent descriptions, skill descriptions and slash commands, plus the 10 most expensive items and the total. Keep the estimate (chars/4 to start) in one function so it can be swapped later; `--json` output; the total also shows in the plain `doctor`.
+**Done when:** a test with a fake `~/.claude` fixture checks the groups and the total, and COST-003 to COST-006 report their cut with it.
+
 ### P0 — Likely cheap wins (confirm with BENCH-001/002)
 
 #### COST-001: Context7 out of `core`
@@ -56,6 +60,10 @@ The Context7 server tells Claude to look up docs before *any* library code, whic
 #### COST-002: Stop hooks that block only when needed
 Each Stop hook that blocks costs a whole extra turn, with the full context. `handoff-reminder`: block at most once per session, only after commits or file edits, and never in headless runs (`-p`). `typecheck`: block only when `.ts` files changed in the turn and `tsc` fails.
 **Measure:** extra turns caused by Stop hooks (BENCH-002) close to zero on tasks without errors.
+
+#### COST-007: Model per agent
+13 of the 20 agents pin `model: opus`, stack specialists included. Keep `opus` only on `architect`, `security-auditor`, `security-redteam` and `independent-reviewer`; the others use `sonnet`. Allow an override in `local.json` (`agents.<name>.model`).
+**Measure:** cost per subagent call on a task that delegates. It does not change the 1.8× of the main benchmark, which rarely calls subagents.
 
 ### P1 — Trim the fixed context
 
@@ -108,9 +116,18 @@ Removes everything claudião installed: links in `~/.claude/agents|skills|comman
 ### DOC-001: README demo
 Short recording (asciinema → SVG) of `claudiao init` + `doctor`, and a 3-command quickstart at the top.
 
+### DOC-002: README links and counts
+Relative links (`./BENCHMARK.md`, `./CHANGELOG.md#upgrading-from-1x`, `./TELEMETRY.md`, `./LICENSE`, `./templates/...`) break on the npm page: point them to `https://github.com/fanticheli/claudiao/blob/main/...`. Check the agent, skill, command and hook counts against `templates/`. A generated catalog with a CI check can come later if the counts drift again.
+
+### SEC-002: Red team out of the defaults
+`security-redteam` and `redteam-guard` ship in the `security` module, which is on by default. Move them to an opt-in `redteam` module with an explicit confirmation (interactive prompt or a flag) and a deprecation path for installs that already have them. A separate `claudiao-redteam` package only with real demand.
+
 ---
 
 ## P2 — Medium term
+
+### QA-003: Hook latency and a thinner review gate
+`claudiao doctor --hooks` runs each installed hook with a fixture payload of its event and reports p50/p95 and the exit code, sorted by p95, warning above 300 ms. Move the `review-gate` logic (~700 lines) to `templates/hooks/lib/` with its own unit tests and keep the hook as a thin shell. No slowness reported today, hence P2.
 
 ### FEAT-011: `--json` output
 `list`, `doctor` and `update` with structured output. `lib/format.ts` already has `setJsonMode`.
@@ -128,7 +145,7 @@ Shows the difference between an installed hook/rule copy and the package version
 Install agents/skills in a project's `.claude/` besides the global one.
 
 ### REL-001: Release automation
-`publish.yml` publishes on a GitHub release, but the repo has no `NPM_TOKEN` secret and the npm account requires an OTP, so 2.2.x and 2.3.0 were published by hand (`npm publish --otp`). Switch to npm trusted publishing (OIDC from GitHub Actions, no token) so a GitHub release publishes on its own. Then generate the release notes from `CHANGELOG.md` and check that tag, `package.json` version and changelog match before publishing.
+`publish.yml` publishes on a GitHub release, but the repo has no `NPM_TOKEN` secret and the npm account requires an OTP, so 2.2.x and 2.3.0 were published by hand (`npm publish --otp`). Switch to npm trusted publishing (OIDC from GitHub Actions, no token) so a GitHub release publishes on its own. Then generate the release notes from `CHANGELOG.md` and check that tag, `package.json` version and changelog match before publishing. Add a `next` channel for pre-releases (`X.Y.Z-next.N` published with `--tag next`, promoted with `npm dist-tag add`), documented in the README and `CONTRIBUTING.md`: 6 releases went out in about 24 hours (2.0.0 to 2.4.0), one of them a major.
 
 ---
 
@@ -138,6 +155,8 @@ Revisit when telemetry (TEL-002) or issues show demand:
 - **FEAT-007** Import agent/skill from a URL or gist
 - **FEAT-013** Community catalog of agents/skills
 - **FEAT-014** End-to-end CLI tests in a temporary `HOME`
+- **FEAT-032** Backup before `install`/`update`/`init` and `claudiao rollback`, keeping the last 5 snapshots (pairs with FEAT-001)
+- **FEAT-033** Schema validation of `~/.claudiao/local.json`, with the exact path of an invalid field and a warning for unknown keys
 - **FEAT-029** Docs site / landing page (with privacy-friendly analytics, e.g. Plausible)
 
 ---
@@ -145,6 +164,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 ## Dropped
 
 - **Profiles (FEAT-016) and bundles (FEAT-031):** covered by modules since 2.0.
+- **Presets (`init --preset minimal|team|full`, external review of 2026-12-08):** same as modules. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
