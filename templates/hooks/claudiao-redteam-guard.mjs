@@ -9,6 +9,7 @@ const ATTACK_MARKER = /(\bunion\s+select\b|'\s*or\s*'?1'?\s*=\s*'?1|;\s*--|\.\.\
 const PROBING_CLIENT = /\b(curl|wget|http|httpie|nc|ncat|netcat)\b/i;
 const DESTRUCTIVE = /\b(hping3|slowloris|slowhttptest|t50|goldeneye)\b|--flood|--dos\b|:\(\)\s*\{/i;
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]']);
+const FILE_ARGUMENT = /\.(txt|json|csv|lst|list|xml|ya?ml|html?|conf|cfg|ini|log|md|js|mjs|ts|py|sh|env|bak|out|tmp|dict|db)$/i;
 
 export const PANEL = '[security] red team guard';
 
@@ -43,6 +44,7 @@ export function extractHosts(command) {
   const hosts = new Set();
   for (const match of text.matchAll(/\bhttps?:\/\/([^/\s:'"`]+)(?::\d+)?/gi)) hosts.add(match[1].toLowerCase());
   for (const match of text.matchAll(/(?:^|\s)((?:\d{1,3}\.){3}\d{1,3}|localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::\d+)?(?=\s|$|\/)/gi)) {
+    if (FILE_ARGUMENT.test(match[1])) continue;
     hosts.add(hostOf(match[1]));
   }
   return [...hosts].filter(Boolean);
