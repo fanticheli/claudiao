@@ -17,6 +17,9 @@
 ### MET-002: Make the weekly snapshot run
 The first `Adoption metrics` run (2026-12-08) failed with 403: the `TRAFFIC_TOKEN` secret has no **Administration: read** permission. Fix the token, run the workflow by hand and check the first commit in the `metrics` branch.
 
+### REL-002: Fix the automatic npm publish
+The `Publish to npm` workflow failed on the v2.3.0 release with `ENEEDAUTH`: the `NPM_TOKEN` secret it reads is missing or invalid, so 2.3.0 was published by hand. Add a valid npm automation token as `NPM_TOKEN` (or switch to npm trusted publishing, since the job already has `id-token: write`), rerun the workflow on the next release and check that the version shows up on npm with provenance.
+
 ### SEC-001: Redactor covers every token the credentials hook blocks
 2.3.0 taught `redact-secrets` (and `claudiao redact`) to mask GitHub tokens, but the credentials hook also blocks AWS keys, GitLab, Vault, Slack and Anthropic tokens that the redactor still does not know. Share one list of token patterns between `claudiao-credentials.mjs` and `claudiao-redact-secrets.mjs`, so a token blocked in the prompt is also masked in the transcript.
 
