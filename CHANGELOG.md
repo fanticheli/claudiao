@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.2.1] — 2026-12-08
+
+### Fixed
+
+- The `redteam-guard` hook no longer blocks a legitimate attack on an allowlisted lab target when the command carries a file argument with a dotted name (for example `ffuf -w common.txt -u http://127.0.0.1:3000/FUZZ`): the wordlist file was being read as if it were a target host. Containment was never affected — the guard already failed closed — but the false block is gone.
+
 ## [2.2.0] — 2026-12-08
 
 ### Added
