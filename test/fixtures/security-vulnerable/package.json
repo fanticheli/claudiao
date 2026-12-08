@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "scripts": {
+    "start": "tsx src/app.ts"
+  },
   "dependencies": {
     "express": "4.21.2",
     "pg": "8.13.1"
@@ -10,6 +13,7 @@
   "devDependencies": {
     "@types/express": "5.0.0",
     "@types/pg": "8.11.10",
+    "tsx": "4.19.2",
     "typescript": "5.7.2"
   }
 }

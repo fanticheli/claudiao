@@ -7,7 +7,7 @@
 
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
-The package ships 19 agents, 13 skills, 5 slash commands and 19 hooks, organized into modules you can turn on and off.
+The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into modules you can turn on and off.
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
 
@@ -32,10 +32,10 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 
 | Component | Count | Purpose |
 |---|---|---|
-| Agents | 19 | Specialized subagents that Claude Code calls based on the conversation |
+| Agents | 20 | Specialized subagents that Claude Code calls based on the conversation |
 | Skills | 12 | Knowledge and templates invoked as `/name` (checklists, ADR, SQL, PR) |
 | Slash commands | 5 | Ready-made flows: Jira and Slack (`/bug`, `/bug-close`, `/eod`, `/plan`) and auditing (`/security`) |
-| Hooks | 19 | Scripts Claude Code runs on session events: they remind, validate or block actions |
+| Hooks | 20 | Scripts Claude Code runs on session events: they remind, validate or block actions |
 | Global rules | 1 | Code standards loaded in every session (`~/.claude/rules`) |
 | Global `CLAUDE.md` | 1 | Behavior instructions for every project |
 | Statusline | 1 | Footer bar with directory, branch, model, context usage and cost |
@@ -138,7 +138,7 @@ Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped in
 | `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; Context7 MCP with a pinned version |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
-| `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
+| `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; the `redteam-guard` hook that confines offensive commands to allowlisted lab targets; `security-auditor` and `security-redteam` agents, `/security` command and `security-checklist` skill |
 | `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `jira-slack-flow-config` skill (with `fanti-flow-config` as a deprecated alias) and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
 | `frontend` | on | `react-specialist` and `uxui-specialist` agents and the `ui-review-checklist` skill |
@@ -239,9 +239,9 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 
 ## Catalog
 
-### 19 agents
+### 20 agents
 
-Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` with `security`.
+Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` and `security-redteam` with `security`.
 
 | Area | Agent | Specialty |
 |---|---|---|
@@ -257,6 +257,7 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 | | `independent-reviewer` | Skeptical, read-only reviewer required by the `review-gate` hook before a PR is opened |
 | | `test-specialist` | Test strategy, TDD, coverage, mocks |
 | | `security-auditor` | Security audit by domain or by diff (`security` module) |
+| | `security-redteam` | Offensive counterpart: attacks an allowlisted lab target and proves what is exploitable (`security` module) |
 | Planning | `architect` | Trade-offs, ADRs, diagrams, system design |
 | | `implementation-planner` | Breaking features into tasks, dependencies and risks |
 | | `idea-refiner` | Idea refinement, MVP, technical feasibility |
@@ -295,7 +296,7 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 
 Nothing is published to Jira or Slack without a preview and explicit approval.
 
-### 19 hooks
+### 20 hooks
 
 | Hook | Module | Event | Type | Behavior |
 |---|---|---|---|---|
@@ -314,6 +315,7 @@ Nothing is published to Jira or Slack without a preview and explicit approval.
 | `prompt-credential-guard` | `security` | `UserPromptSubmit` | block | Blocks a prompt with a connection string containing user and password |
 | `gitleaks` | `security` | `PreToolUse` | block | Runs gitleaks on staged files before `git commit`; without gitleaks installed, it only warns |
 | `redact-secrets` | `security` | `SessionEnd` | automation | Masks secrets written to transcripts and history |
+| `redteam-guard` | `security` | `PreToolUse` | block | Denies offensive commands (sqlmap, nikto, nmap, attack payloads) against any host outside the red team allowlist, plus denial-of-service tooling and mass targeting |
 | `ui` | standalone | `PreToolUse` | reminder | Reminds `/ui-review-checklist` when editing components (`.tsx`, `.jsx`, `.vue`, `.svelte`) |
 | `migration` | standalone | `PreToolUse` | reminder | Reminds the zero-downtime patterns of `/sql-templates` when editing migrations |
 | `commit` | standalone | `PreToolUse` | reminder | Reminds the conventional commits format. Not needed if `commit-message` is active |

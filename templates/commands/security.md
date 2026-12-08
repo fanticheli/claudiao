@@ -1,6 +1,6 @@
 ---
 description: Security with the security-checklist skill - audit by domain in parallel, review a change, design an architecture or fix findings
-argument-hint: "audit | domain <name> | change [base] | architecture <description> | fix"
+argument-hint: "audit | domain <name> | change [base] | architecture <description> | fix | attack [target] | spar [target]"
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent
 ---
 
@@ -48,6 +48,38 @@ the fix.
 Use the `security-checklist` skill in Mode 1 for the described solution: the 11 pieces, the top 5
 threats (STRIDE) with mitigation and, for each control, the attack it prevents. Cut
 whatever does not prevent any real attack in this context. Do not write code.
+
+## attack [target]
+Dynamic red team run against a RUNNING target you are authorized to test.
+1. Resolve the target: the argument, else the first entry in `redteam.targets` in
+   `~/.claudiao/local.json`, else ask. The target must be loopback or allowlisted; the
+   `redteam-guard` hook blocks anything else.
+2. One run of the `security-redteam` subagent with `target=<host:port>`.
+3. Show its report: the exploitability score and the proven paths, each with its proof.
+4. Reports describe how to break in: save under `~/.claudiao/security/<repo>/` only, never
+   in the repository. Default: show in the chat, save only if asked.
+
+Never point this at production, a shared environment or a host you do not own. The lab is a
+target you run yourself (a local container or your own VM).
+
+## spar [target]
+The red ↔ blue tuning loop: each side sharpens the other against the same lab.
+1. **Blue (static):** one `security-auditor` run with `domain=` omitted or `repo`, to get the
+   flaws found by reading the code, per domain.
+2. **Red (dynamic):** one `security-redteam` run with `target=<target>` against the running
+   lab, to get the flaws actually exploited.
+3. **Diff, the point of the exercise:**
+   - **Exploited but not flagged** — red broke in where blue saw nothing: the blue checklist
+     or the auditor's coverage has a gap. Say which check would have caught it.
+   - **Flagged but not exploited** — blue raised it, red could not prove it: either a control
+     already blocks it (downgrade, with the proof) or red lacked the access to reach it (say
+     what access).
+   - **Both** — a real, confirmed flaw: top priority to fix.
+4. One tuning cycle: for an *exploited but not flagged* gap, propose the concrete addition to
+   the `security-checklist` skill or the `security-auditor` scope. Do not change business
+   code here; this loop tunes the security module, not the app.
+5. End with the two scores side by side (blue maturity vs. red exploitability) and the one
+   change that would move both the most.
 
 ## fix
 Use the most recent report in `~/.claudiao/security/<repo>/`, following Wave 1 and then

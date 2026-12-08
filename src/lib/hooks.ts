@@ -147,6 +147,14 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     extraFiles: ['lib/shell.mjs'],
   },
   {
+    id: 'redteam-guard',
+    name: 'Red team target guard',
+    description: 'Blocks offensive commands against any host outside the red team allowlist',
+    script: 'claudiao-redteam-guard.mjs',
+    matcher: 'Bash',
+    event: 'PreToolUse',
+  },
+  {
     id: 'no-attribution',
     name: 'No AI attribution',
     description: 'Blocks AI attribution in commits, PRs, issues, Jira and Slack',
