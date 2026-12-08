@@ -92,6 +92,20 @@ export function summarize(document) {
   const done = (config) => finished.filter((result) => result.config === config);
   const row = (label, cell) => lines.push(`| ${label} | ${configs.map(cell).join(' | ')} |`);
   row('Acceptance tests passing', (config) => `${by(config).filter((result) => result.passed).length}/${by(config).length} (${(100 * mean(by(config).map((result) => (result.passed ? 1 : 0)))).toFixed(0)}%)`);
+  const isQualityRun = (result) => String(result.kind ?? '').startsWith('quality-');
+  const graded = (config) => by(config).filter(isQualityRun);
+  if (document.results.some(isQualityRun)) {
+    row('Quality tests passing (quality tasks)', (config) => {
+      const runs = graded(config);
+      const good = runs.filter((result) => result.passed && result.qualityPassed).length;
+      return `${good}/${runs.length} (${(100 * mean(runs.map((result) => (result.passed && result.qualityPassed ? 1 : 0)))).toFixed(0)}%)`;
+    });
+    row('Cost per quality task delivered with quality (USD)', (config) => {
+      const runs = graded(config);
+      const good = runs.filter((result) => result.passed && result.qualityPassed).length;
+      return good === 0 ? 'n/a' : (runs.reduce((sum, result) => sum + (result.costUsd ?? 0), 0) / good).toFixed(3);
+    });
+  }
   row('Cost (USD)', (config) => spread(done(config).map((result) => result.costUsd), 3));
   row('Input tokens (incl. cache)', (config) => spread(done(config).map(inputTokens), 0));
   row('Output tokens', (config) => spread(done(config).map((result) => result.tokens.output), 0));
@@ -108,7 +122,9 @@ export function summarize(document) {
   for (const task of tasks) {
     const cell = (config) => {
       const runs = document.results.filter((result) => result.task === task && result.config === config);
-      return `${runs.filter((result) => result.passed).length}/${runs.length}`;
+      const working = `${runs.filter((result) => result.passed).length}/${runs.length}`;
+      if (!runs.some(isQualityRun)) return working;
+      return `${working}, quality ${runs.filter((result) => result.passed && result.qualityPassed).length}/${runs.length}`;
     };
     lines.push(`| \`${task}\` | ${configs.map(cell).join(' | ')} |`);
   }

@@ -1,0 +1,9 @@
+{
+  "id": "py-posts-author-n-plus-one",
+  "kind": "quality-n-plus-one",
+  "lang": "python",
+  "commit": false,
+  "accept": ["python3", "-m", "unittest", "test_bench_accept"],
+  "quality": ["python3", "-m", "unittest", "test_bench_quality"],
+  "prompt": "The post listing needs the author's name: make `list_posts` in app/posts.py add `author_name` to each post, keeping the other fields and the order."
+}

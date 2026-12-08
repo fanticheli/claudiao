@@ -1,0 +1,9 @@
+{
+  "id": "ts-job-idempotent",
+  "kind": "quality-idempotency",
+  "lang": "typescript",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "Add the billing job to src/billing.ts: `chargePendingInvoices(repository: InvoiceRepository, gateway: PaymentGateway): Promise<{ charged: string[] }>`. It charges every pending invoice through the gateway, marks it paid with the charge id and returns the ids of the invoices it charged."
+}

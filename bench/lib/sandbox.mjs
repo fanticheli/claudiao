@@ -44,17 +44,24 @@ export function measure(task, work, base) {
   };
 }
 
-export function accept(task, work) {
-  const target = task.lang === 'typescript' ? join(work, 'bench-accept') : work;
+function runHidden(task, work, folder, command) {
+  const target = task.lang === 'typescript' ? join(work, `bench-${folder}`) : work;
   mkdirSync(target, { recursive: true });
-  cpSync(join(TASKS_DIR, task.id, 'accept'), target, { recursive: true });
-  const [command, ...args] = task.accept;
-  const result = spawnSync(command, args, { cwd: work, encoding: 'utf-8', timeout: 5 * 60 * 1000 });
+  cpSync(join(TASKS_DIR, task.id, folder), target, { recursive: true });
+  const [program, ...args] = command;
+  const result = spawnSync(program, args, { cwd: work, encoding: 'utf-8', timeout: 5 * 60 * 1000 });
   return { passed: result.status === 0, output: `${result.stdout}\n${result.stderr}`.slice(-3000) };
+}
+
+export function accept(task, work) {
+  return runHidden(task, work, 'accept', task.accept);
 }
 
 export function judge(task, work, base) {
   const checks = measure(task, work, base);
   const acceptance = accept(task, work);
-  return { ...checks, passed: acceptance.passed && (!task.commit || checks.commits > 0), acceptOutput: acceptance.output };
+  const passed = acceptance.passed && (!task.commit || checks.commits > 0);
+  if (!task.quality) return { ...checks, passed, acceptOutput: acceptance.output };
+  const quality = runHidden(task, work, 'quality', task.quality);
+  return { ...checks, passed, acceptOutput: acceptance.output, qualityPassed: quality.passed, qualityOutput: quality.output };
 }

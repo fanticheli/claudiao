@@ -90,6 +90,8 @@ function runOne(task, config, repetition) {
       repetition,
       passed: verdict.passed,
       acceptOutput: verdict.passed ? undefined : verdict.acceptOutput,
+      qualityPassed: verdict.qualityPassed,
+      qualityOutput: verdict.qualityPassed === false ? verdict.qualityOutput : undefined,
       error: claude.parsed === null ? `claude exited with ${claude.status}${claude.timedOut ? ' (timeout)' : ''}: ${claude.stderr}` : claude.parsed.is_error ? String(claude.parsed.subtype ?? 'error') : undefined,
       costUsd: claude.parsed?.total_cost_usd ?? 0,
       durationMs: claude.parsed?.duration_ms ?? claude.wallMs,
@@ -157,7 +159,7 @@ function main() {
     }
     document.results.push(result);
     writeResults(output, document);
-    process.stdout.write(`${result.passed ? 'pass' : 'fail'}${result.costUsd !== undefined ? ` $${result.costUsd.toFixed(3)}` : ''}${result.error ? ` (${result.error.slice(0, 120)})` : ''}\n`);
+    process.stdout.write(`${result.passed ? 'pass' : 'fail'}${result.qualityPassed === undefined ? '' : result.qualityPassed ? ' +quality' : ' -quality'}${result.costUsd !== undefined ? ` $${result.costUsd.toFixed(3)}` : ''}${result.error ? ` (${result.error.slice(0, 120)})` : ''}\n`);
   }
   document.finishedAt = new Date().toISOString();
   writeResults(output, document);

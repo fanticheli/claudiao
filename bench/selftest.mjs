@@ -6,12 +6,12 @@ import { commitViolations, git, secretsIn } from './lib/checks.mjs';
 import { BENCH_DIR, TASKS_DIR, judge, loadTasks, measure, prepareWorkdir } from './lib/sandbox.mjs';
 import { parseStream, reasonKey } from './lib/stream.mjs';
 
-function attempt(task, applySolution) {
+function attempt(task, variant) {
   const root = mkdtempSync(join(tmpdir(), 'claudiao-bench-selftest-'));
   try {
     const { work, base } = prepareWorkdir(task, root);
-    if (applySolution) {
-      cpSync(join(TASKS_DIR, task.id, 'solution'), work, { recursive: true });
+    if (variant) {
+      cpSync(join(TASKS_DIR, task.id, variant), work, { recursive: true });
       if (task.commit) {
         git(work, ['add', '-A']);
         git(work, ['commit', '-q', '--no-verify', '-m', `fix: solve ${task.id}`]);
@@ -66,12 +66,16 @@ process.stdout.write('ok   stream parser\n');
 
 let failures = 0;
 for (const task of loadTasks(process.argv[2] ?? 'all')) {
-  const original = attempt(task, false);
-  const solved = attempt(task, true);
+  const original = attempt(task, null);
+  const solved = attempt(task, 'solution');
+  const naive = task.quality ? attempt(task, 'naive') : null;
   const clean = Object.values(solved.violations).every((count) => count === 0);
-  const ok = !original.passed && solved.passed && clean;
+  const qualityDiscriminates = naive === null || (solved.qualityPassed === true && naive.passed && naive.qualityPassed === false);
+  const ok = !original.passed && solved.passed && clean && qualityDiscriminates;
   if (!ok) failures++;
-  process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${task.id}: original ${original.passed ? 'passes (should fail)' : 'fails'}, solution ${solved.passed ? 'passes' : 'fails'}, violations ${JSON.stringify(solved.violations)}\n`);
+  const qualityNote = naive === null ? '' : `, quality: solution ${solved.qualityPassed ? 'passes' : 'fails'}, naive ${naive.passed ? 'works' : 'breaks'} and ${naive.qualityPassed ? 'passes quality (should fail)' : 'fails quality'}`;
+  process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${task.id}: original ${original.passed ? 'passes (should fail)' : 'fails'}, solution ${solved.passed ? 'passes' : 'fails'}${qualityNote}, violations ${JSON.stringify(solved.violations)}\n`);
   if (!solved.passed) process.stdout.write(`${solved.acceptOutput}\n`);
+  if (naive !== null && !qualityDiscriminates) process.stdout.write(`solution quality:\n${solved.qualityOutput}\nnaive:\n${naive.acceptOutput}\n${naive.qualityOutput}\n`);
 }
 process.exitCode = failures === 0 ? 0 : 1;

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The benchmark records what each run did: tool calls by name (Context7 apart), skills and subagents invoked, and every hook that injected context, blocked or failed, with its message. `bench:report` adds a per-run table (tool calls, Context7, skills, subagents, context injections, tool calls denied by a hook, Stop/SubagentStop blocks, halts and failures) and a list of hook blocks with their messages. It counts the likely causes of claudião's extra turns; a blocking Stop hook costs exactly one turn, the other causes are counts, not a per-turn attribution. Runs now use `--output-format stream-json --verbose --include-hook-events`; older result files still report without the trace.
+- Six benchmark tasks that measure quality, not just whether the code works: input validation on a new endpoint, tests that catch planted bugs, an idempotent billing job, following a project's own error and logging conventions, a migration that keeps data exact and rolls back, and a listing without N+1 queries. The prompt asks only for the feature; a second hidden suite checks the care. `bench:report` shows the quality pass rate and the cost per task delivered with quality, and the selftest proves each quality suite fails a naive solution that works.
 
 ## [2.4.0] — 2026-12-08
 
