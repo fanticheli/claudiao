@@ -160,6 +160,8 @@ The module combines deterministic controls (hooks and permission rules) with ana
 
 - the `security-checklist` skill holds the knowledge: OWASP Top 10:2025, ASVS 5.0 L2, OWASP Top 10 for LLM and LGPD (Brazil's General Data Protection Law), in three modes (architecture, implementation and audit);
 - the `security-auditor` agent runs the analysis, read-only, with `file:line` evidence and a 0 to 10 maturity score;
+- the `security-redteam` agent is its offensive counterpart: it attacks a running lab target you are authorized to test and proves which flaws are actually exploitable, scored on the same five domains;
+- the `redteam-guard` hook keeps the attacks inside the lab: it denies any offensive command against a host outside the allowlist (loopback plus `redteam.targets` in `~/.claudiao/local.json`), and always denies denial-of-service tooling and mass targeting;
 - the `/security` command orchestrates the flow.
 
 | Usage | When to use |
@@ -169,8 +171,21 @@ The module combines deterministic controls (hooks and permission rules) with ana
 | `/security change [base]` | Review a sensitive change (auth, authorization, queries, upload, webhook, IaC, LLM) |
 | `/security architecture <description>` | Write the security section of a new solution, with the top 5 threats (STRIDE) |
 | `/security fix` | Fix the report: a reproducing test first, the minimal fix and a re-assessment |
+| `/security attack [target]` | Red team an **authorized, running** lab target: the `security-redteam` agent proves which flaws are exploitable, each with the request and response |
+| `/security spar [target]` | The red ↔ blue loop: blue audits the code, red attacks the live lab, and the diff shows what red exploited that blue missed and what blue flagged that red could not exploit |
 
 The readiness score is the lowest maturity across domains. Reports are kept outside the repository, in `~/.claudiao/security/<repo>/`, because they describe vulnerabilities. The acceptance test is in `test/acceptance/security-module.md`, with one flaw planted per domain in `test/fixtures/security-vulnerable/`.
+
+#### Red team: attack a lab you own
+
+The offensive side only ever touches a target on the allowlist, so it cannot be pointed at
+production or anyone else's host. Set it up once and run the loop:
+
+1. Add the target to `~/.claudiao/local.json`: `"redteam": { "targets": ["127.0.0.1:3000"] }`. Loopback is always allowed; list any other lab host explicitly.
+2. Boot the target you want to test. The bundled fixture works as a disposable lab — see `test/fixtures/security-vulnerable/README.md` for the one-liner.
+3. Run `/security spar 127.0.0.1:3000`. Blue and red run against the same lab and the diff tells you which side to tune: a gap in the `security-checklist` skill, or a control that already holds.
+
+`engine` under `redteam` selects the attack engine (`builtin` by default), the hook-in point for plugging an external offensive tool later. Never expose a lab target on a public interface, and never attack a host you do not own.
 
 ## Command reference
 
