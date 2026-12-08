@@ -277,6 +277,12 @@ describe('red team guard hook', () => {
     assert.ok(denied(run('nmap 10.0.0.0/24')));
   });
 
+  test('does not read a file argument as a target host', () => {
+    assert.deepEqual(extractHosts('ffuf -w common.txt -u http://127.0.0.1:3000/FUZZ'), ['127.0.0.1']);
+    assert.equal(run('ffuf -w common.txt -u http://127.0.0.1:3000/FUZZ'), null);
+    assert.equal(run('sqlmap -u http://127.0.0.1:3000/x --dump-format=CSV -o out.json'), null);
+  });
+
   test('ignores non-offensive commands and non-Bash tools', () => {
     assert.equal(run('curl -s http://example.com/health'), null);
     assert.equal(decideRedteam({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: {} }, { allowlist }), null);
