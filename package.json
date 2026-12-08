@@ -12,9 +12,10 @@
     "dev": "tsx src/index.ts",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run src && npm run test:hooks && npm run test:skill",
+    "test": "vitest run src telemetry-server && npm run test:hooks && npm run test:skill && npm run test:metrics",
     "test:hooks": "node --test templates/hooks/tests/*.test.mjs",
     "test:skill": "python3 templates/skills/session-insights/scripts/test-extract-episodes.py",
+    "test:metrics": "node --test .github/scripts/*.test.mjs",
     "bench": "npm run build && node bench/run.mjs",
     "bench:selftest": "node bench/selftest.mjs",
     "bench:report": "node bench/report.mjs"
@@ -47,7 +48,8 @@
     "!templates/hooks/tests",
     "!templates/**/__pycache__",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "TELEMETRY.md"
   ],
   "dependencies": {
     "@sindresorhus/slugify": "^3.0.0",

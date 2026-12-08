@@ -15,18 +15,30 @@ import { installStatusline, uninstallStatusline, listStatusline } from './comman
 import { installRulesCommand, listRulesCommand } from './commands/rules.js';
 import { enableItem, listDisabled } from './commands/enable.js';
 import { attributionOff, attributionOn, attributionStatus } from './commands/attribution.js';
+import { telemetryOff, telemetryOn, telemetryShow, telemetryStatus } from './commands/telemetry.js';
+import { reportCommand } from './lib/telemetry.js';
 import { getPackageVersion } from './lib/package-info.js';
 import { MalformedSettingsError } from './lib/hooks.js';
 import { setVerbose, debug } from './lib/format.js';
 
 const program = new Command();
+let invokedCommand: string | null = null;
+
+function commandPath(command: Command): string {
+  const names: string[] = [];
+  for (let current: Command | null = command; current?.parent; current = current.parent) {
+    names.unshift(current.name());
+  }
+  return names.join(' ');
+}
 
 program
   .name('claudiao')
   .description('Take your Claude Code to the next level. Agents, skills, hooks and rules in one command.')
   .version(getPackageVersion())
   .option('-v, --verbose', 'Shows diagnostic logs ([debug]) to troubleshoot internal decisions')
-  .hook('preAction', (thisCommand) => {
+  .hook('preAction', (thisCommand, actionCommand) => {
+    invokedCommand = commandPath(actionCommand);
     const rootOpts = thisCommand.optsWithGlobals?.() ?? thisCommand.opts();
     if (rootOpts.verbose) {
       setVerbose(true);
@@ -334,14 +346,50 @@ attribution
     attributionStatus();
   });
 
+const telemetry = program
+  .command('telemetry')
+  .description('Manages the anonymous, opt-in usage telemetry (see TELEMETRY.md)');
+
+telemetry
+  .command('on')
+  .description('Shares anonymous usage stats (command name, version, modules, OS, Node major)')
+  .action(() => {
+    telemetryOn();
+  });
+
+telemetry
+  .command('off')
+  .description('Stops sending usage stats and deletes the install id')
+  .action(() => {
+    telemetryOff();
+  });
+
+telemetry
+  .command('status')
+  .description('Shows whether telemetry is on and what blocks it')
+  .action(() => {
+    telemetryStatus();
+  });
+
+telemetry
+  .command('show')
+  .description('Prints the exact payload that would be sent')
+  .action(() => {
+    telemetryShow();
+  });
+
 // ============================================================
 // Parse
 // ============================================================
 try {
   await program.parseAsync();
+  if (invokedCommand) {
+    await reportCommand(invokedCommand, process.exitCode && process.exitCode !== 0 ? 'error' : 'ok');
+  }
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
   const prefix = err instanceof MalformedSettingsError ? 'Error' : 'Unexpected error';
   console.error(`\n  \x1b[31m✗\x1b[0m ${prefix}: ${message}\n`);
+  if (invokedCommand) await reportCommand(invokedCommand, 'error');
   process.exit(1);
 }

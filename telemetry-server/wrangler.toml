@@ -1,0 +1,23 @@
+name = "claudiao-telemetry"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "claudiao-telemetry"
+database_id = "6c1e6b77-44e0-4675-8ca7-35d2e0fbd12d"
+
+[[ratelimits]]
+name = "EVENTS_RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = false

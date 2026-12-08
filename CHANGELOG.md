@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Anonymous, opt-in telemetry. Off by default: `claudiao init` asks once with **No** as the default, and `claudiao telemetry on|off|status|show` changes or inspects it. When on, each CLI command sends one event with a random install id, the claudião version, the command name without arguments, ok/error, active modules, Node major, OS platform and the UTC day. Nothing else, and hooks never send anything. `DO_NOT_TRACK`, `CLAUDIAO_TELEMETRY=0` and `CI` always disable it; sending has a 1 second limit and never changes a command's result. `doctor` shows the state. Details in [TELEMETRY.md](./TELEMETRY.md); the receiving server (Cloudflare Worker + D1, no IP stored, raw events deleted after 12 months, public totals) lives in `telemetry-server/` and is not in the npm package.
+- `LICENSE` file with the MIT text that `package.json` already declared.
+- Weekly `Adoption metrics` workflow (repo only, not in the npm package): saves npm daily downloads, GitHub clones and views per day, top referrers and the number of CI jobs per day (each one clones the repo, so they can be subtracted from the clone count) as CSV files in the `metrics` branch, before GitHub's 14-day traffic window drops them.
+
 ## [2.2.1] — 2026-12-08
 
 ### Fixed

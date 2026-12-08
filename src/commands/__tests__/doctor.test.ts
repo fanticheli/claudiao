@@ -28,6 +28,9 @@ vi.mock('../../lib/paths.js', () => ({
   get STABLE_GLOBAL_MD() {
     return join(claudeDir(), 'claudiao', 'global-CLAUDE.md');
   },
+  get TELEMETRY_FILE() {
+    return join(tmpRoot, 'claudiao', 'telemetry.json');
+  },
   STABLE_GLOBAL_MD_IMPORT: '~/.claude/claudiao/global-CLAUDE.md',
   getAgentsSource: () => null,
   getExternalRepoPath: () => null,
