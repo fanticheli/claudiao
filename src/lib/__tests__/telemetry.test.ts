@@ -12,13 +12,11 @@ import {
   readTelemetryState,
   reportCommand,
   sendTelemetry,
-  telemetryEndpoint,
-  TELEMETRY_ENDPOINT,
   writeTelemetryState,
 } from '../telemetry.js';
 
 const ALLOWED_FIELDS = ['command', 'day', 'installId', 'modules', 'node', 'platform', 'status', 'version'];
-const ENDPOINT_ENV = { CLAUDIAO_TELEMETRY_URL: 'https://telemetry.example.test/v1/events' };
+const CLEAN_ENV = {};
 
 let dir: string;
 let file: string;
@@ -79,29 +77,22 @@ describe('blockedByEnvironment', () => {
   });
 });
 
-describe('telemetryEndpoint', () => {
-  it('uses the public endpoint unless CLAUDIAO_TELEMETRY_URL overrides it', () => {
-    expect(telemetryEndpoint({})).toBe(TELEMETRY_ENDPOINT);
-    expect(telemetryEndpoint(ENDPOINT_ENV)).toBe(ENDPOINT_ENV.CLAUDIAO_TELEMETRY_URL);
-  });
-});
-
 describe('reportCommand', () => {
   it('sends when the user opted in', async () => {
     enableTelemetry(file);
     const post = okPost();
-    await reportCommand('doctor', 'ok', { file, env: ENDPOINT_ENV, post, modules: ['core'] });
+    await reportCommand('doctor', 'ok', { file, env: CLEAN_ENV, post, modules: ['core'] });
     expect(post).toHaveBeenCalledOnce();
     const body = JSON.parse(String(post.mock.calls[0]?.[1]));
     expect(Object.keys(body).sort()).toEqual(ALLOWED_FIELDS);
   });
 
   it.each([
-    ['no decision', () => undefined, ENDPOINT_ENV],
-    ['off', () => disableTelemetry(file), ENDPOINT_ENV],
-    ['DO_NOT_TRACK', () => enableTelemetry(file), { ...ENDPOINT_ENV, DO_NOT_TRACK: '1' }],
-    ['CI', () => enableTelemetry(file), { ...ENDPOINT_ENV, CI: 'true' }],
-    ['CLAUDIAO_TELEMETRY=0', () => enableTelemetry(file), { ...ENDPOINT_ENV, CLAUDIAO_TELEMETRY: '0' }],
+    ['no decision', () => undefined, CLEAN_ENV],
+    ['off', () => disableTelemetry(file), CLEAN_ENV],
+    ['DO_NOT_TRACK', () => enableTelemetry(file), { ...CLEAN_ENV, DO_NOT_TRACK: '1' }],
+    ['CI', () => enableTelemetry(file), { ...CLEAN_ENV, CI: 'true' }],
+    ['CLAUDIAO_TELEMETRY=0', () => enableTelemetry(file), { ...CLEAN_ENV, CLAUDIAO_TELEMETRY: '0' }],
   ])('sends nothing when %s', async (_label, arrange, env) => {
     arrange();
     const post = okPost();
@@ -112,14 +103,14 @@ describe('reportCommand', () => {
   it('never reports the telemetry commands themselves', async () => {
     enableTelemetry(file);
     const post = okPost();
-    await reportCommand('telemetry off', 'ok', { file, env: ENDPOINT_ENV, post, modules: [] });
+    await reportCommand('telemetry off', 'ok', { file, env: CLEAN_ENV, post, modules: [] });
     expect(post).not.toHaveBeenCalled();
   });
 
   it('ignores a corrupt state file', async () => {
     writeTelemetryState({ enabled: true }, file);
     const post = okPost();
-    await reportCommand('doctor', 'ok', { file, env: ENDPOINT_ENV, post, modules: [] });
+    await reportCommand('doctor', 'ok', { file, env: CLEAN_ENV, post, modules: [] });
     expect(post).not.toHaveBeenCalled();
   });
 });

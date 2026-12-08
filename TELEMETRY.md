@@ -44,12 +44,13 @@ Paths, file or project names, command arguments, prompts, transcripts, settings 
 
 - Fire and forget: 1 second timeout, no retries, nothing queued on disk.
 - A failure is silent and never changes the command's exit code. Run with `--verbose` to see it.
+- A command that crashes the process before it finishes sends nothing, so `error` counts are a lower bound.
 
 ## Server
 
 - A Cloudflare Worker with a D1 database; the code is in [`telemetry-server/`](./telemetry-server) and is not part of the npm package.
 - The server rejects any payload with fields beyond the table above.
 - It never stores the IP address or user agent. The IP is used only in memory for rate limiting, and request logging is off.
-- Raw events are kept for 12 months, then rolled up into monthly totals (installs and event counts per version, command, module, platform and Node major) and deleted.
+- Raw events are deleted in whole calendar months once they are 12 full months old (so an event is kept for 12 to 13 months), after being rolled up into monthly totals (installs and event counts per version, command, module, platform and Node major) and deleted.
 - The totals are public at https://claudiao-telemetry.fanticheli.workers.dev (raw JSON at `/v1/stats`): anyone can see the same numbers we see.
 - Events go to `https://claudiao-telemetry.fanticheli.workers.dev/v1/events`.

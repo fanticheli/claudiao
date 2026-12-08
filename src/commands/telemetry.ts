@@ -7,7 +7,7 @@ import {
   disableTelemetry,
   enableTelemetry,
   readTelemetryState,
-  telemetryEndpoint,
+  TELEMETRY_ENDPOINT,
 } from '../lib/telemetry.js';
 import { readConfig } from '../lib/disabled.js';
 import { resolveActiveModules } from '../lib/modules.js';
@@ -53,7 +53,7 @@ export function telemetryStatus(): void {
   };
   raw(`  State: ${text[label]}`);
   dim(`  File: ${TELEMETRY_FILE}`);
-  dim(`  Endpoint: ${telemetryEndpoint() ?? 'not configured'}`);
+  dim(`  Endpoint: ${TELEMETRY_ENDPOINT}`);
   raw('');
   if (label !== 'on') dim('Run `claudiao telemetry on` to share anonymous usage stats.');
 }

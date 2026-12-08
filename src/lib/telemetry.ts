@@ -43,6 +43,7 @@ export const postJson: PostJson = (url, body, timeoutMs) =>
     });
     const timer = setTimeout(() => req.destroy(new Error(`timed out after ${timeoutMs} ms`)), timeoutMs);
     req.on('response', (res) => {
+      res.on('error', (err) => debug(`telemetry: response failed (${err.message})`));
       res.resume();
       clearTimeout(timer);
       resolve(res.statusCode ?? 0);
@@ -101,11 +102,6 @@ export function blockedByEnvironment(env: Environment = process.env): string | n
   return null;
 }
 
-export function telemetryEndpoint(env: Environment = process.env): string | null {
-  const endpoint = env.CLAUDIAO_TELEMETRY_URL || TELEMETRY_ENDPOINT;
-  return endpoint.length > 0 ? endpoint : null;
-}
-
 export function buildPayload(input: {
   installId: string;
   command: string;
@@ -160,11 +156,6 @@ export async function reportCommand(
   if (blockedByEnvironment(env)) return;
   const state = readTelemetryState(deps.file);
   if (!state?.enabled || !state.installId) return;
-  const endpoint = telemetryEndpoint(env);
-  if (!endpoint) {
-    debug('telemetry: no endpoint configured, nothing sent');
-    return;
-  }
   const payload = buildPayload({
     installId: state.installId,
     command,
@@ -172,5 +163,5 @@ export async function reportCommand(
     modules: deps.modules ?? resolveActiveModules(readConfig().modules),
     now: deps.now,
   });
-  await sendTelemetry(payload, endpoint, deps.post);
+  await sendTelemetry(payload, TELEMETRY_ENDPOINT, deps.post);
 }

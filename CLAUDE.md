@@ -31,6 +31,8 @@ Three suites, three runners:
 
 CI (`.github/workflows/ci.yml`) runs `npm test` on Node 18, 20 and 22.
 
+`.github/workflows/metrics.yml` runs weekly and needs the `TRAFFIC_TOKEN` repository secret: a fine-grained PAT for this repo only with **Administration: read** (GitHub's traffic API refuses the default Actions token). Data goes to the orphan `metrics` branch.
+
 ## Architecture: 3 layers
 
 1. **Entry/Routing** (`src/index.ts`) — Commander tree: `init`, `create agent|skill`, `list`, `remove`, `update`, `doctor`, `hooks install|uninstall|list`, `rules install|list`, `statusline install|uninstall|list`, `attribution`, `telemetry on|off|status|show`
