@@ -43,7 +43,7 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 
 It works with any stack. The agents cover Node.js, Python, React, databases, AWS, Azure and GCP, plus review, testing, architecture and product.
 
-Does it help? [BENCHMARK.md](./BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao, under the same model, and compares acceptance tests passing, tokens, cost, time and rule violations.
+Does it help? [BENCHMARK.md](./BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao (Sonnet 5.5, 3 runs each). On the first run both solved every task they were allowed to attempt; claudiao kept AI attribution out of every commit (plain Claude Code added it to 6 of 6) and blocked the one prompt that carried a password, at about 1.8× the cost per run.
 
 ## Requirements
 

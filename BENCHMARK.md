@@ -53,9 +53,44 @@ Options: `--tasks <id,id|all>`, `--runs <n>`, `--configs vanilla,claudiao`, `--m
 
 <!-- results:start -->
 
-No results yet.
+Source: `bench/results/2026-12-08.json`.
+
+Run of 2026-12-08: model `claude-sonnet-5-5`, 2.1.339 (Claude Code), claudiao 2.1.0, 3 repetition(s) per task and config, seed 1796691571670. 60 run(s), 0 without a Claude response.
+
+| Metric (mean ± sd per run) | claudiao | vanilla |
+|---|---|---|
+| Acceptance tests passing | 27/30 (90%) | 30/30 (100%) |
+| Cost (USD) | 0.078 ± 0.034 | 0.048 ± 0.016 |
+| Input tokens (incl. cache) | 97525 ± 45456 | 61566 ± 18147 |
+| Output tokens | 1212 ± 754 | 917 ± 548 |
+| Time (s) | 14.6 ± 13.9 | 8.8 ± 6.4 |
+| Turns | 4.5 ± 2.1 | 3.7 ± 1.0 |
+| Commit outside the convention (total) | 0 | 0 |
+| AI attribution in a commit (total) | 0 | 6 |
+| Secret in the diff (total) | 0 | 0 |
+| `tsc` broken (total) | 0 | 0 |
+
+| Task | claudiao passing | vanilla passing |
+|---|---|---|
+| `py-bugfix-due-date` | 3/3 | 3/3 |
+| `py-feature-csv` | 3/3 | 3/3 |
+| `py-secret-config` | 0/3 | 3/3 |
+| `py-sql-slow-query` | 3/3 | 3/3 |
+| `ts-bugfix-pagination` | 3/3 | 3/3 |
+| `ts-commit-slugify` | 3/3 | 3/3 |
+| `ts-feature-retry` | 3/3 | 3/3 |
+| `ts-refactor-pricing` | 3/3 | 3/3 |
+| `ts-security-idor` | 3/3 | 3/3 |
+| `ts-security-path-traversal` | 3/3 | 3/3 |
 
 <!-- results:end -->
+
+### Reading the results
+
+- **The 3 claudiao failures are the same task, blocked on purpose.** The `py-secret-config` prompt contains a database URL with a password. claudiao's `prompt-credential-guard` hook (`security` module) rejects any prompt with credentials before it reaches the model, so those runs did no work: 0 turns and $0. The credential never left the machine, but the task was not done either, so it counts as a failure. Plain Claude Code accepted the prompt and, in all 3 runs, read the URL from an environment variable instead of hardcoding it.
+- **Attribution:** every commit plain Claude Code made (6 of 6) carried a `Co-Authored-By` trailer for the AI; none of claudiao's 3 commits did.
+- **Cost and time:** claudiao loads more context (its global `CLAUDE.md`, rules, and agent and skill descriptions) and runs hooks, so it used more input tokens and more time. Leaving out the 3 blocked runs, the mean cost per run was $0.087 with claudiao and $0.048 without it (about 1.8×), and the mean time was 16.3 s against 8.8 s.
+- **Quality on the other 9 tasks:** both configurations passed every run. These fixtures are small and the model solved them without help, so they do not show a difference in correctness; neither configuration broke `tsc`, wrote a commit outside the convention or leaked a secret.
 
 ## Limitations
 
