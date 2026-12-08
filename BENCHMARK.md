@@ -27,13 +27,14 @@ Ten tasks in small fixture repositories (`bench/tasks/`), six in TypeScript and 
 ## Method
 
 - Each run gets a fresh copy of the fixture, initialized as a git repository, and a temporary `HOME` and `CLAUDE_CONFIG_DIR`: nothing from your own `~/.claude` leaks in.
-- Claude runs headless: `claude -p <prompt> --output-format json --model <model> --dangerously-skip-permissions --max-budget-usd <limit>`. Permissions are skipped because nobody answers prompts; the sandbox is a throwaway directory.
+- Claude runs headless: `claude -p <prompt> --output-format stream-json --verbose --include-hook-events --model <model> --dangerously-skip-permissions --max-budget-usd <limit>`. Permissions are skipped because nobody answers prompts; the sandbox is a throwaway directory.
 - Runs are shuffled with a recorded seed, so neither configuration always runs first.
 - Metrics per run: acceptance tests passing (for commit tasks, also at least one commit), input tokens (including cache), output tokens, cost, time and turns as reported by Claude Code, and violations:
   - commit subject outside conventional commits;
   - AI attribution in a commit message;
   - secret in the added lines or commit messages (detected by the claudiao redactor patterns);
   - `tsc --noEmit` failing (TypeScript tasks).
+- Trace per run, read from the event stream: tool calls by name (MCP tools grouped by server, so Context7 shows as `mcp:context7`), skills and subagents invoked, and every hook that injected context, blocked or failed, with its message. A Stop or SubagentStop hook that blocks costs exactly one extra turn, so the report counts those apart from tool calls denied by a hook, other blocks and hooks that halted the run; the table of hook messages shows which hook caused each block. The other causes (Context7 lookups, skills, subagents, denied tool calls) are counts per run, not a per-turn attribution.
 
 ## Running it
 

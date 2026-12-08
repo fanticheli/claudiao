@@ -1,6 +1,7 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reasonKey } from './lib/stream.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BENCHMARK = join(REPO_ROOT, 'BENCHMARK.md');
@@ -33,6 +34,50 @@ const VIOLATIONS = [
   ['typecheck', '`tsc` broken'],
 ];
 
+function sumOf(record) {
+  return Object.values(record ?? {}).reduce((sum, count) => sum + count, 0);
+}
+
+export function traceSection(traced, configs) {
+  const lines = [];
+  const of = (config) => traced.filter((result) => result.config === config);
+  const perRun = (config, pick) => mean(of(config).map(pick)).toFixed(1);
+  const row = (label, pick) => lines.push(`| ${label} | ${configs.map((config) => perRun(config, pick)).join(' | ')} |`);
+  lines.push(`What the runs did (mean per run, ${traced.length} run(s) with a trace):`);
+  lines.push('');
+  lines.push(`| Per run | ${configs.join(' | ')} |`);
+  lines.push(`|---|${configs.map(() => '---').join('|')}|`);
+  row('Turns', (result) => result.turns);
+  row('Tool calls', (result) => sumOf(result.trace.tools));
+  row('Context7 calls', (result) => result.trace.tools['mcp:context7'] ?? 0);
+  row('Skill calls', (result) => sumOf(result.trace.skills));
+  row('Subagent calls', (result) => sumOf(result.trace.subagents));
+  row('Hook context injections', (result) => result.trace.hooks.injected);
+  row('Tool calls denied by a PreToolUse hook', (result) => result.trace.hooks.toolDenials);
+  row('Stop/SubagentStop hook blocks (one extra turn each)', (result) => result.trace.hooks.stopBlocks);
+  row('Other hook blocks', (result) => result.trace.hooks.otherBlocks);
+  row('Runs halted by a hook', (result) => result.trace.hooks.halted);
+  row('Hook failures', (result) => result.trace.hooks.failed);
+  const counts = new Map();
+  for (const result of traced) {
+    for (const event of result.trace.hooks.events) {
+      if (event.outcome === 'injected') continue;
+      const key = `${result.config}\u0000${event.event}\u0000${event.outcome}\u0000${reasonKey(event.reason)}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  if (counts.size > 0) {
+    lines.push('');
+    lines.push('| Config | Hook event | Outcome | Reason | Times |');
+    lines.push('|---|---|---|---|---|');
+    for (const [key, times] of [...counts].sort((left, right) => right[1] - left[1])) {
+      const [config, event, outcome, reason] = key.split('\u0000');
+      lines.push(`| ${config} | ${event} | ${outcome} | ${reason.replaceAll('|', '\\|') || '(no message)'} | ${times} |`);
+    }
+  }
+  return lines;
+}
+
 export function summarize(document) {
   const configs = [...new Set(document.results.map((result) => result.config))];
   const tasks = [...new Set(document.results.map((result) => result.task))].sort();
@@ -55,6 +100,8 @@ export function summarize(document) {
   for (const [key, label] of VIOLATIONS) {
     row(`${label} (total)`, (config) => String(done(config).reduce((sum, result) => sum + (result.violations?.[key] ?? 0), 0)));
   }
+  const traced = finished.filter((result) => result.trace !== undefined);
+  if (traced.length > 0) lines.push('', ...traceSection(traced, configs));
   lines.push('');
   lines.push(`| Task | ${configs.map((config) => `${config} passing`).join(' | ')} |`);
   lines.push(`|---|${configs.map(() => '---').join('|')}|`);

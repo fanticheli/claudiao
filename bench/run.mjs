@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { BENCH_DIR, REPO_ROOT, judge, loadTasks, prepareWorkdir } from './lib/sandbox.mjs';
+import { parseStream } from './lib/stream.mjs';
 
 const RESULTS_DIR = join(BENCH_DIR, 'results');
 const CONFIGS = ['vanilla', 'claudiao'];
@@ -54,17 +55,12 @@ function setupClaudiao(env) {
 }
 
 function runClaude(task, work, env) {
-  const args = ['-p', task.prompt, '--output-format', 'json', '--model', options.model, '--dangerously-skip-permissions', '--max-budget-usd', options['budget-usd']];
+  const args = ['-p', task.prompt, '--output-format', 'stream-json', '--verbose', '--include-hook-events', '--model', options.model, '--dangerously-skip-permissions', '--max-budget-usd', options['budget-usd']];
   const started = Date.now();
-  const result = spawnSync('claude', args, { cwd: work, env, encoding: 'utf-8', timeout: Number(options['timeout-min']) * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync('claude', args, { cwd: work, env, encoding: 'utf-8', timeout: Number(options['timeout-min']) * 60 * 1000, maxBuffer: 512 * 1024 * 1024 });
   const wallMs = Date.now() - started;
-  let parsed = null;
-  try {
-    parsed = JSON.parse(result.stdout);
-  } catch {
-    parsed = null;
-  }
-  return { parsed, wallMs, status: result.status, timedOut: result.error?.code === 'ETIMEDOUT', stderr: (result.stderr ?? '').slice(-2000) };
+  const { result: parsed, trace } = parseStream(result.stdout ?? '');
+  return { parsed, trace, wallMs, status: result.status, timedOut: result.error?.code === 'ETIMEDOUT', stderr: (result.stderr ?? '').slice(-2000) };
 }
 
 function usageOf(parsed) {
@@ -99,6 +95,7 @@ function runOne(task, config, repetition) {
       durationMs: claude.parsed?.duration_ms ?? claude.wallMs,
       turns: claude.parsed?.num_turns ?? 0,
       tokens: usageOf(claude.parsed),
+      trace: claude.trace,
       commits: verdict.commits,
       violations: verdict.violations,
     };
