@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-08
+
+### Added
+
+- A red team counterpart to the `security` module. The `security-redteam` agent attacks a running lab target you are authorized to test and reports which flaws are actually exploitable, scored on the same five domains as `security-auditor`, so the offensive and defensive sides line up one to one.
+- The `redteam-guard` hook confines the attacks: it denies any offensive command (sqlmap, nikto, nmap, attack payloads) against a host outside the allowlist — loopback plus `redteam.targets` in `~/.claudiao/local.json` — and always denies denial-of-service tooling and mass targeting.
+- Two modes on `/security`: `attack [target]` runs one red team pass against an allowlisted target, and `spar [target]` runs the red ↔ blue loop (blue audits the code, red attacks the live lab) and diffs what each side caught that the other missed.
+- `redteam` section in `local.example.json` (`targets` and `engine`), and the bundled vulnerable fixture can now boot as a live lab (`npm start`) for the red team to attack.
+
 ## [2.1.0] — 2026-12-07
 
 ### Added
