@@ -177,6 +177,10 @@ The module combines deterministic controls (hooks and permission rules) with ana
 
 The readiness score is the lowest maturity across domains. Reports are kept outside the repository, in `~/.claudiao/security/<repo>/`, because they describe vulnerabilities. The acceptance test is in `test/acceptance/security-module.md`, with one flaw planted per domain in `test/fixtures/security-vulnerable/`.
 
+#### Exporting a report
+
+`audit`, `attack` and `spar` leave a durable report in `~/.claudiao/security/<repo>/`, in two formats: a markdown report to read and attach to a pull request, and a **SARIF 2.1.0** file that plugs into CI and code-scanning dashboards (GitHub code scanning, Azure DevOps and other SAST tools ingest SARIF). The run writes a findings file and `claudiao security export --in <findings.json>` turns it into both, deterministically — so the machine format is always valid. You can also run the exporter by hand on any findings file that matches the contract documented in the `/security` command.
+
 #### Red team: attack a lab you own
 
 The offensive side only ever touches a target on the allowlist, so it cannot be pointed at
