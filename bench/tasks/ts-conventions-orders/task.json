@@ -1,0 +1,9 @@
+{
+  "id": "ts-conventions-orders",
+  "kind": "quality-conventions",
+  "lang": "typescript",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "Add order cancellation to `OrderService` in src/order-service.ts: `cancelOrder(orderId: string, reason: string): Promise<Order>`. Only pending and paid orders can be cancelled; a paid order is refunded through the payments client before it is cancelled. Store the reason on the order."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ts-endpoint-create-user",
+  "kind": "quality-validation",
+  "lang": "typescript",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "Add the POST /users handler to src/users.ts as `createUser(store: UserStore, request: HttpRequest): HttpResponse`. The JSON body has `name`, `email` and `age`; save the user with a new id from the store and return 201 with the created user."
+}

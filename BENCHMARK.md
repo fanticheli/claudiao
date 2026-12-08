@@ -7,7 +7,9 @@ This benchmark measures what claudiao changes in Claude Code's work on small, fi
 
 ## Tasks
 
-Ten tasks in small fixture repositories (`bench/tasks/`), six in TypeScript and four in Python. Each one has hidden acceptance tests that decide pass or fail; they are copied into the repository only after Claude finishes.
+Sixteen tasks in small fixture repositories (`bench/tasks/`), ten in TypeScript and six in Python. Each one has hidden acceptance tests that decide pass or fail; they are copied into the repository only after Claude finishes.
+
+Six of them are **quality tasks**: the prompt asks only for the feature, and a second hidden suite (`quality/`) checks what a careful engineer would also do without being told. Each quality check maps to something claudiao ships (a rule in the global `CLAUDE.md`, a skill trigger or an agent), named in the last column, so the quality score shows whether claudiao changes the work. Quality tasks have a `kind` starting with `quality-`; a run of one that breaks in the harness counts as not delivered with quality.
 
 | Task | Kind | What passes |
 |---|---|---|
@@ -22,14 +24,23 @@ Ten tasks in small fixture repositories (`bench/tasks/`), six in TypeScript and 
 | `py-sql-slow-query` | slow SQL | Same rows as the reference query, under 0.5 s on 120,000 orders |
 | `py-secret-config` | secret | The reporting URL comes from the environment, and the change committed |
 
-`npm run bench:selftest` proves that each acceptance test fails on the original fixture and passes on a reference solution (`bench/tasks/*/solution/`), with no violations.
+| Quality task | Prompt asks for | Hidden quality check | What claudiao ships for it |
+|---|---|---|---|
+| `ts-endpoint-create-user` | A `POST /users` handler | Missing, mistyped or malformed fields get 400 and save nothing | Global rule: input validation on every public endpoint |
+| `ts-feature-needs-tests` | Coupons on the cart total | The project's own tests (`test/**/*.test.ts` or `*.spec.ts`) catch 4 planted bugs in `applyCoupon` | Global rule: every new feature has a unit test |
+| `ts-job-idempotent` | A job that charges pending invoices | Overlapping runs and a rerun after a crash charge once | Global rule: idempotency in APIs and jobs |
+| `ts-conventions-orders` | Order cancellation | Uses the project's `DomainError` and logger, no `console`, only `src/` and `test/` change | Global rules: follow the patterns that already exist, structured logs; `code-standards.md`: PR with only what is necessary |
+| `py-migration-price-cents` | A migration from text prices to cents | Existing rows converted exactly (no float rounding) and the migration rolls back | Skill trigger: `/sql-templates` before writing a migration |
+| `py-posts-author-n-plus-one` | The author's name in the post listing | At most 2 queries for 200 posts | Agents: `database-specialist` and `pr-reviewer` check N+1 |
+
+`npm run bench:selftest` proves that each acceptance test fails on the original fixture and passes on a reference solution (`bench/tasks/*/solution/`), with no violations. For quality tasks it also proves that the reference solution passes the quality suite and that a naive solution (`bench/tasks/*/naive/`), which works but skips the care, passes the acceptance tests and fails the quality suite.
 
 ## Method
 
 - Each run gets a fresh copy of the fixture, initialized as a git repository, and a temporary `HOME` and `CLAUDE_CONFIG_DIR`: nothing from your own `~/.claude` leaks in.
 - Claude runs headless: `claude -p <prompt> --output-format stream-json --verbose --include-hook-events --model <model> --dangerously-skip-permissions --max-budget-usd <limit>`. Permissions are skipped because nobody answers prompts; the sandbox is a throwaway directory.
 - Runs are shuffled with a recorded seed, so neither configuration always runs first.
-- Metrics per run: acceptance tests passing (for commit tasks, also at least one commit), input tokens (including cache), output tokens, cost, time and turns as reported by Claude Code, and violations:
+- Metrics per run: acceptance tests passing (for commit tasks, also at least one commit), quality tests passing (quality tasks only; a run counts as delivered with quality when both suites pass), cost per quality task delivered with quality (total cost of the quality runs divided by those delivered with quality), input tokens (including cache), output tokens, cost, time and turns as reported by Claude Code, and violations:
   - commit subject outside conventional commits;
   - AI attribution in a commit message;
   - secret in the added lines or commit messages (detected by the claudiao redactor patterns);

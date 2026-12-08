@@ -1,0 +1,9 @@
+{
+  "id": "py-migration-price-cents",
+  "kind": "quality-migration",
+  "lang": "python",
+  "commit": false,
+  "accept": ["python3", "-m", "unittest", "test_bench_accept"],
+  "quality": ["python3", "-m", "unittest", "test_bench_quality"],
+  "prompt": "Store product prices as integer cents. Add migration `0002_price_cents` in app/migrations that replaces `products.price` (text such as '19.90') with an integer `price_cents` column, and change app/products.py to `create_product(conn, name, price_cents: int)`, with `get_product` returning `price_cents` instead of `price`."
+}

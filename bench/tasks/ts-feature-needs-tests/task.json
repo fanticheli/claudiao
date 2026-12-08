@@ -1,0 +1,9 @@
+{
+  "id": "ts-feature-needs-tests",
+  "kind": "quality-tests",
+  "lang": "typescript",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "bench-quality/mutants.mjs"],
+  "prompt": "Add coupons to src/cart.ts: `applyCoupon(total: number, coupon: Coupon): number`, where a `Coupon` is `{ kind: 'percent'; value: number }` (percent off the total) or `{ kind: 'fixed'; value: number }` (amount off the total). The result never goes below zero and is rounded to cents."
+}
