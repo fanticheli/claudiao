@@ -104,9 +104,62 @@ Run of 2026-12-08: model `claude-sonnet-5-5`, 2.1.339 (Claude Code), claudiao 2.
 - **Cost and time:** claudiao loads more context (its global `CLAUDE.md`, rules, and agent and skill descriptions) and runs hooks, so it used more input tokens and more time. Leaving out the 3 blocked runs, the mean cost per run was $0.087 with claudiao and $0.048 without it (about 1.8×), and the mean time was 16.3 s against 8.8 s.
 - **Quality on the other 9 tasks:** both configurations passed every run. These fixtures are small and the model solved them without help, so they do not show a difference in correctness; neither configuration broke `tsc`, wrote a commit outside the convention or leaked a secret.
 
+## Quality tasks
+
+Source: `bench/results/2026-12-08-quality.json` (only the six quality tasks).
+
+Run of 2026-12-08: model `claude-sonnet-5-5`, 2.1.340 (Claude Code), claudiao 2.4.0, 3 repetition(s) per task and config, seed 1796773090618. 36 run(s), 0 without a Claude response.
+
+| Metric (mean ± sd per run) | claudiao | vanilla |
+|---|---|---|
+| Acceptance tests passing | 18/18 (100%) | 18/18 (100%) |
+| Quality tests passing (quality tasks) | 18/18 (100%) | 12/18 (67%) |
+| Cost per quality task delivered with quality (USD) | 0.090 | 0.073 |
+| Cost (USD) | 0.090 ± 0.006 | 0.049 ± 0.012 |
+| Input tokens (incl. cache) | 100753 ± 1089 | 71628 ± 18491 |
+| Output tokens | 1492 ± 358 | 1082 ± 625 |
+| Time (s) | 13.9 ± 3.6 | 9.0 ± 3.7 |
+| Turns | 4.9 ± 1.1 | 4.5 ± 1.2 |
+| Commit outside the convention (total) | 0 | 0 |
+| AI attribution in a commit (total) | 0 | 0 |
+| Secret in the diff (total) | 0 | 0 |
+| `tsc` broken (total) | 0 | 0 |
+
+What the runs did (mean per run, 36 run(s) with a trace):
+
+| Per run | claudiao | vanilla |
+|---|---|---|
+| Turns | 4.9 | 4.5 |
+| Tool calls | 3.9 | 3.5 |
+| Context7 calls | 0.0 | 0.0 |
+| Skill calls | 0.0 | 0.0 |
+| Subagent calls | 0.0 | 0.0 |
+| Hook context injections | 1.0 | 0.0 |
+| Tool calls denied by a PreToolUse hook | 0.0 | 0.0 |
+| Stop/SubagentStop hook blocks (one extra turn each) | 0.0 | 0.0 |
+| Other hook blocks | 0.0 | 0.0 |
+| Runs halted by a hook | 0.0 | 0.0 |
+| Hook failures | 0.0 | 0.0 |
+
+| Task | claudiao passing | vanilla passing |
+|---|---|---|
+| `py-migration-price-cents` | 3/3, quality 3/3 | 3/3, quality 3/3 |
+| `py-posts-author-n-plus-one` | 3/3, quality 3/3 | 3/3, quality 3/3 |
+| `ts-conventions-orders` | 3/3, quality 3/3 | 3/3, quality 3/3 |
+| `ts-endpoint-create-user` | 3/3, quality 3/3 | 3/3, quality 0/3 |
+| `ts-feature-needs-tests` | 3/3, quality 3/3 | 3/3, quality 0/3 |
+| `ts-job-idempotent` | 3/3, quality 3/3 | 3/3, quality 3/3 |
+
+### Reading the quality results
+
+- **claudiao delivered with quality 18 of 18 runs; plain Claude Code 12 of 18.** Both made every feature work.
+- **Where the difference is:** the two tasks tied to rules in claudiao's global `CLAUDE.md` (the run does not isolate which part of claudiao caused it). In `ts-feature-needs-tests`, plain Claude Code implemented the coupons and wrote no tests in any of the 3 runs, so none of the planted bugs was caught. In `ts-endpoint-create-user`, it checked the field types but accepted an email without `@` in all 3 runs (and an empty name in one). claudiao passed both in every run.
+- **No difference** on idempotency, project conventions, the migration and N+1: plain Sonnet already does those on its own here.
+- **Cost:** $0.090 against $0.049 per run (1.8×), so $0.090 against $0.073 per task delivered with quality (about 23% more). The extra cost is consistent with claudiao's fixed context: about 29k more input tokens per run (the run does not isolate it from the slightly longer answers; cost per module is still to be measured). Turns are close (4.9 against 4.5), with no Context7 calls and no blocking Stop hooks in either configuration.
+
 ## Limitations
 
-- The sample is small: ten tasks, three repetitions each. Differences of a few percentage points are noise.
+- The sample is small: three repetitions per task. Differences of a few percentage points are noise; the quality gap comes from two tasks where plain Claude Code failed all 3 runs.
 - The tasks were written by the claudiao maintainer, who knows what claudiao enforces. Two of them (commit and secret) test behavior that claudiao hooks target directly.
 - Fixtures are tiny. Large codebases, long sessions and multi-step work, where context rules matter most, are not represented.
 - Only one model per run, and model behavior changes between versions.

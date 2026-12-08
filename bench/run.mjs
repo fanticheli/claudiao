@@ -107,6 +107,15 @@ function runOne(task, config, repetition) {
   }
 }
 
+function freshResultsPath(date) {
+  const first = join(RESULTS_DIR, `${date}.json`);
+  if (!existsSync(first)) return first;
+  for (let index = 2; ; index++) {
+    const candidate = join(RESULTS_DIR, `${date}-${index}.json`);
+    if (!existsSync(candidate)) return candidate;
+  }
+}
+
 function writeResults(path, document) {
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.${process.pid}.tmp`;
@@ -138,7 +147,7 @@ function main() {
   }
 
   const date = new Date().toISOString().slice(0, 10);
-  const output = options.output ?? join(RESULTS_DIR, `${date}.json`);
+  const output = options.output ?? freshResultsPath(date);
   const document = {
     startedAt: new Date().toISOString(),
     model: options.model,
