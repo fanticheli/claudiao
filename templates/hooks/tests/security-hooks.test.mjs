@@ -172,6 +172,22 @@ describe('redact-secrets kinds', () => {
   });
 });
 
+describe('redact-secrets GitHub tokens', () => {
+  test('finds classic and fine-grained tokens by their prefix, even with placeholder-like text inside', () => {
+    const classic = `ghp_${'Ab1'.repeat(10)}test`;
+    const fineGrained = `github_pat_${'11ASP7'.repeat(4)}_${'Zx9'.repeat(18)}`;
+    const text = `token ${classic} and "${fineGrained}"`;
+    assert.deepEqual(Object.fromEntries(classifySecrets(text)), { [classic]: 'github-token', [fineGrained]: 'github-token' });
+    const plan = redactText(text);
+    assert.equal(plan.count, 2);
+    assert.ok(!plan.text.includes(classic) && !plan.text.includes(fineGrained));
+  });
+
+  test('ignores the bare prefixes and short look-alikes', () => {
+    assert.equal(collectSecrets('use a github_pat_ or ghp_ token, e.g. ghp_short123').size, 0);
+  });
+});
+
 describe('redact-secrets masking', () => {
   test('builds the raw, JSON-escaped and double-escaped variants, longest first', () => {
     const value = secret('Qw3"rTy', '!uiop9');
