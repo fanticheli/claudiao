@@ -31,6 +31,7 @@ export const CLAUDE_BIN_DIR = join(CLAUDE_DIR, 'bin');
 export const CLAUDE_PROJECTS_DIR = join(CLAUDE_DIR, 'projects');
 export const CLAUDIAO_HOME = join(homedir(), '.claudiao');
 export const LOCAL_CONFIG_FILE = join(CLAUDIAO_HOME, 'local.json');
+export const TELEMETRY_FILE = join(CLAUDIAO_HOME, 'telemetry.json');
 export const USER_BIN_DIR = join(homedir(), '.local', 'bin');
 
 /**

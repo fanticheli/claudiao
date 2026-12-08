@@ -41,11 +41,13 @@ export async function installHooks(options?: { only?: string; dryRun?: boolean }
     if (!parsed.ok) {
       error(`Unknown categories: ${parsed.invalid.join(', ')}`);
       dim(`Available: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     if (parsed.categories.length === 0) {
       error('No category given in --only.');
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     selected = parsed.categories;
   } else {
@@ -119,11 +121,13 @@ export async function uninstallHooks(options?: { yes?: boolean; only?: string })
     if (!parsed.ok) {
       error(`Unknown categories: ${parsed.invalid.join(', ')}`);
       dim(`Available: ${HOOK_CATEGORIES.map((c) => c.id).join(', ')}`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     if (parsed.categories.length === 0) {
       error('No category given in --only.');
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     filterIds = parsed.categories.map((c) => c.id);
   }

@@ -22,6 +22,7 @@ import {
 import { readSettings } from '../lib/hooks.js';
 import { getAttributionState } from '../lib/attribution.js';
 import { printSetupReport } from './doctor-setup.js';
+import { describeTelemetry } from './telemetry.js';
 
 const CLAUDE_CODE_MANAGED_SKILL_DIRS = new Set(['synced']);
 
@@ -361,6 +362,15 @@ export function doctor(): void {
     dim('Run: claudiao attribution off');
   } else {
     dim('Claude Code attribution enabled (default). Disable it with: claudiao attribution off');
+  }
+
+  const telemetryState = describeTelemetry();
+  if (telemetryState.label === 'on') {
+    dim('Anonymous telemetry on. Turn it off with: claudiao telemetry off');
+  } else if (telemetryState.label === 'blocked') {
+    dim(`Anonymous telemetry blocked by ${telemetryState.blockedBy}`);
+  } else {
+    dim('Anonymous telemetry off. See what it would send with: claudiao telemetry show');
   }
 
   issues += printSetupReport();

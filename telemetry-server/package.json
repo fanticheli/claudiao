@@ -1,0 +1,17 @@
+{
+  "name": "claudiao-telemetry-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:init:local": "wrangler d1 execute claudiao-telemetry --local --file schema.sql",
+    "db:init:remote": "wrangler d1 execute claudiao-telemetry --remote --file schema.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.36.0"
+  }
+}

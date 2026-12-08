@@ -24,15 +24,18 @@ npm run dev -- init    # Try a specific command
 ```
 
 Three suites, three runners:
-- `src/lib/__tests__/` and `src/commands/__tests__/` → vitest, running **only** `src` (`dist/` is left out on purpose: it had an old compiled test breaking `npm test`).
+- `src/lib/__tests__/`, `src/commands/__tests__/` and `telemetry-server/test/` → vitest, running **only** `src` and `telemetry-server` (`dist/` is left out on purpose: it had an old compiled test breaking `npm test`).
+- `.github/scripts/*.test.mjs` → `node --test` (adoption metrics collector).
 - `templates/hooks/tests/` → `node --test` with a glob (`*.test.mjs`; passing the directory breaks on Node 22).
 - `templates/skills/session-insights/scripts/test-extract-episodes.py` → unittest.
 
 CI (`.github/workflows/ci.yml`) runs `npm test` on Node 18, 20 and 22.
 
+`.github/workflows/metrics.yml` runs weekly and needs the `TRAFFIC_TOKEN` repository secret: a fine-grained PAT for this repo only with **Administration: read** (GitHub's traffic API refuses the default Actions token). Data goes to the orphan `metrics` branch.
+
 ## Architecture: 3 layers
 
-1. **Entry/Routing** (`src/index.ts`) — Commander tree: `init`, `create agent|skill`, `list`, `remove`, `update`, `doctor`, `hooks install|uninstall|list`, `rules install|list`, `statusline install|uninstall|list`, `attribution`
+1. **Entry/Routing** (`src/index.ts`) — Commander tree: `init`, `create agent|skill`, `list`, `remove`, `update`, `doctor`, `hooks install|uninstall|list`, `rules install|list`, `statusline install|uninstall|list`, `attribution`, `telemetry on|off|status|show`
 2. **Commands** (`src/commands/*`) — Business logic + Inquirer prompts
 3. **Utilities** (`src/lib/*`) — paths, symlinks, templates, frontmatter, format, hooks, rules
 
@@ -80,6 +83,9 @@ The hook reads the payload from `fd 0`, and without the guard any `import` of it
 
 ### settings.json: lenient vs. strict reading
 `readSettings()` (lenient, for `list`/`doctor`) × `readSettingsForWrite()` (strict, required in read→modify→write, so it never erases other plugins' config). `writeSettings()` is atomic (tmp + rename).
+
+### Telemetry: CLI only, server outside the package
+`src/lib/telemetry.ts` sends one event per CLI command, only after an explicit opt-in, and `src/index.ts` calls it after `parseAsync`. Hooks never send telemetry. Sending uses `node:http` instead of `fetch` on purpose: an aborted `fetch` leaves the TCP connect pending and kept the process alive ~10 s with the endpoint down. The payload fields are fixed in three places that must change together: `buildPayload`, `telemetry-server/src/validate.ts` (rejects any other field) and `TELEMETRY.md`. `telemetry-server/` is a Cloudflare Worker with its own `package.json`, outside `files`; its validation tests run in the root `npm test`.
 
 ### Plugin management was removed (v1.5.0)
 Plugins are the native system's responsibility (`claude /plugin`). `claudiao install <type> <name>` still shows the deprecation message; `claudiao install` without arguments is the module installer (v1.12.0).

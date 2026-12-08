@@ -23,6 +23,7 @@ import { dryRunnable } from '../lib/dry-run.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
 import { belongsToActiveModule, resolveActiveModules } from '../lib/modules.js';
 import { execSync } from 'node:child_process';
+import { askTelemetryConsent } from './telemetry.js';
 
 export async function init(options?: { dryRun?: boolean }): Promise<void> {
   const dryRun = options?.dryRun ?? false;
@@ -344,6 +345,12 @@ export async function init(options?: { dryRun?: boolean }): Promise<void> {
         debug(`statusline install failed: ${err instanceof Error ? err.stack : String(err)}`);
       }
     }
+  }
+
+  if (dryRun) {
+    info('[dry-run] Skipping the telemetry prompt');
+  } else {
+    await askTelemetryConsent();
   }
 
   // Disable Claude Code attribution (no "Generated with" / "Co-Authored-By")

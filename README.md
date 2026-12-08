@@ -24,6 +24,7 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 - [Configuration](#configuration)
 - [How claudião changes `~/.claude`](#how-claudião-changes-claude)
 - [Troubleshooting](#troubleshooting)
+- [Telemetry](#telemetry)
 - [Uninstalling](#uninstalling)
 - [Development](#development)
 - [License](#license)
@@ -199,6 +200,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 | `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
 | `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
+| `claudiao telemetry on\|off\|status\|show` | Anonymous usage stats, off by default. `show` prints the exact payload; see [Telemetry](#telemetry) |
 | `claudiao redact [--dry-run] [--since <date>] [--project <path>] [-y]` | Replaces secrets found in past session transcripts (`~/.claude/projects`) with `[REDACTED]`, using the same patterns as the redaction hook. `--dry-run` shows how many secrets of each kind each file has, never the values. Asks before changing anything (`-y` skips the question) and skips transcripts changed in the last 5 minutes |
 
 `doctor` checks the Claude Code installation, the `~/.claude` directory, whether the global `CLAUDE.md` imports the template and the import resolves, agent, skill and command links, the external repository configuration, the active modules, the optional dependencies, the difference between installed hooks and the package ones, orphan worktrees in `repoRoots`, the tokens the package adds per session (active modules vs. every module) and the estimated tokens of the `CLAUDE.md` files loaded from the current folder. For each problem, it suggests the command that fixes it.
@@ -458,6 +460,10 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 | After switching Node versions (nvm, volta, fnm) or the npm prefix, Claude Code ignores the global template | An import still points at the old package path | `claudiao update` (points the import at `~/.claude/claudiao/global-CLAUDE.md`) |
 | The statusline was not installed | There was already a statusline from another source | `claudiao statusline install --force` |
 
+## Telemetry
+
+Off by default. `claudiao init` asks once (default **No**); after that, `claudiao telemetry on|off` changes it. When on, each CLI command sends one small anonymous event: a random install id, claudião version, command name (no arguments), ok/error, active modules, Node major, OS platform and the day. No paths, arguments, prompts, hostnames or git data, and hooks never send anything. `DO_NOT_TRACK=1`, `CLAUDIAO_TELEMETRY=0` and `CI` always turn it off. The totals are public. Full list of fields, retention and server: [TELEMETRY.md](./TELEMETRY.md).
+
 ## Uninstalling
 
 There is no general `uninstall` command yet. Remove the components in this order:
@@ -486,4 +492,4 @@ CI runs `npm test` on Node 18, 20 and 22. The benchmark lives in `bench/` and is
 
 ## License
 
-MIT
+[MIT](./LICENSE)
