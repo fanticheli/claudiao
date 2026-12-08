@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The benchmark records what each run did: tool calls by name (Context7 apart), skills and subagents invoked, and every hook that injected context, blocked or failed, with its message. `bench:report` adds a per-run table (tool calls, Context7, skills, subagents, context injections, tool calls denied by a hook, Stop/SubagentStop blocks, halts and failures) and a list of hook blocks with their messages. It counts the likely causes of claudião's extra turns; a blocking Stop hook costs exactly one turn, the other causes are counts, not a per-turn attribution. Runs now use `--output-format stream-json --verbose --include-hook-events`; older result files still report without the trace.
+
 ## [2.4.0] — 2026-12-08
 
 ### Added

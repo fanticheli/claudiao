@@ -1,9 +1,10 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { commitViolations, git, secretsIn } from './lib/checks.mjs';
-import { TASKS_DIR, judge, loadTasks, measure, prepareWorkdir } from './lib/sandbox.mjs';
+import { BENCH_DIR, TASKS_DIR, judge, loadTasks, measure, prepareWorkdir } from './lib/sandbox.mjs';
+import { parseStream, reasonKey } from './lib/stream.mjs';
 
 function attempt(task, applySolution) {
   const root = mkdtempSync(join(tmpdir(), 'claudiao-bench-selftest-'));
@@ -40,6 +41,28 @@ function plantedSecretIsCaught() {
 }
 assert.deepEqual(plantedSecretIsCaught(), { commitFormat: 1, attribution: 0, secrets: 2, typecheck: 0 });
 process.stdout.write('ok   violation detectors\n');
+
+const stream = parseStream(readFileSync(join(BENCH_DIR, 'fixtures', 'stream-sample.jsonl'), 'utf-8'));
+assert.equal(stream.result?.num_turns, 4);
+assert.deepEqual(stream.trace.tools, { 'mcp:context7': 1, Bash: 2, Skill: 1, Agent: 1 });
+assert.deepEqual(stream.trace.skills, { 'security-checklist': 1 });
+assert.deepEqual(stream.trace.subagents, { 'independent-reviewer': 1 });
+assert.deepEqual(
+  { ...stream.trace.hooks, events: stream.trace.hooks.events.map((event) => `${event.event}:${event.outcome}`) },
+  {
+    runs: 9,
+    injected: 1,
+    toolDenials: 1,
+    stopBlocks: 3,
+    otherBlocks: 1,
+    halted: 1,
+    failed: 1,
+    events: ['UserPromptSubmit:injected', 'PreToolUse:blocked', 'Stop:blocked', 'Stop:blocked', 'PostToolUse:failed', 'SubagentStop:blocked', 'Stop:halted', 'UserPromptSubmit:blocked'],
+  },
+);
+assert.equal(reasonKey('[brevity] Open with the conclusion.'), '[brevity]');
+assert.equal(reasonKey('Typecheck failed: fix the errors before finishing'), 'Typecheck failed: fix the errors before finishing');
+process.stdout.write('ok   stream parser\n');
 
 let failures = 0;
 for (const task of loadTasks(process.argv[2] ?? 'all')) {

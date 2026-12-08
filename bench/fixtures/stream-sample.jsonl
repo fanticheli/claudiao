@@ -1,0 +1,14 @@
+{"type": "system", "subtype": "hook_response", "hook_event": "UserPromptSubmit", "hook_name": "UserPromptSubmit", "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"[brevity] Open with the conclusion.\"}}", "stderr": "", "exit_code": "0", "outcome": "success"}
+{"type": "system", "subtype": "hook_response", "hook_event": "UserPromptSubmit", "hook_name": "UserPromptSubmit", "stdout": "", "stderr": "", "exit_code": "0", "outcome": "success"}
+{"type": "system", "subtype": "init", "tools": ["Bash"]}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "checking"}, {"type": "tool_use", "name": "mcp__context7__query-docs", "input": {}}, {"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]}}
+{"type": "system", "subtype": "hook_response", "hook_event": "PreToolUse", "hook_name": "PreToolUse:Bash", "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Credential inline in the command\"}}", "stderr": "", "exit_code": "0", "outcome": "success"}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "security-checklist"}}, {"type": "tool_use", "name": "Agent", "input": {"subagent_type": "independent-reviewer", "prompt": "review"}}, {"type": "tool_use", "name": "Bash", "input": {"command": "npm test"}}]}}
+{"type": "system", "subtype": "hook_response", "hook_event": "Stop", "hook_name": "Stop", "stdout": "", "stderr": "Typecheck failed: fix the errors before finishing", "exit_code": "2", "outcome": "error"}
+{"type": "system", "subtype": "hook_response", "hook_event": "Stop", "hook_name": "Stop", "stdout": "{\"decision\": \"block\", \"reason\": \"Write the session handoff before stopping\"}", "stderr": "", "exit_code": "0", "outcome": "success"}
+{"type": "system", "subtype": "hook_response", "hook_event": "PostToolUse", "hook_name": "PostToolUse:Edit", "stdout": "", "stderr": "eslint crashed", "exit_code": "1", "outcome": "error"}
+not json
+{"type": "system", "subtype": "hook_response", "hook_event": "SubagentStop", "hook_name": "SubagentStop", "stdout": "", "stderr": "Subagent left tests failing", "exit_code": "2", "outcome": "error"}
+{"type": "system", "subtype": "hook_response", "hook_event": "Stop", "hook_name": "Stop", "stdout": "{\"continue\": false, \"stopReason\": \"Budget guard stopped the session\"}", "stderr": "", "exit_code": "0", "outcome": "success"}
+{"type": "system", "subtype": "hook_response", "hook_event": "UserPromptSubmit", "hook_name": "UserPromptSubmit", "stdout": "", "stderr": "Prompt rejected: credential detected", "exit_code": "2", "outcome": "error"}
+{"type": "result", "subtype": "success", "is_error": false, "num_turns": 4, "total_cost_usd": 0.12, "duration_ms": 5000, "usage": {"input_tokens": 10, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 1000, "output_tokens": 50}}
