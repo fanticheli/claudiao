@@ -129,8 +129,8 @@ describe('modules', () => {
 
   it('maps every module hook id to a real hook category', () => {
     const ids = categoriesForModules(['core', 'quality', 'security']).map((c) => c.id);
-    expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup']));
-    expect(ids).toHaveLength(13);
+    expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup', 'redteam-guard']));
+    expect(ids).toHaveLength(14);
     expect(ids).not.toContain('no-comments');
     expect(categoriesForModules(['strict']).map((c) => c.id)).toEqual(['no-comments', 'english-code']);
   });

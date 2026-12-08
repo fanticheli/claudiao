@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decide as decideGitleaks, commitDirectory } from '../claudiao-gitleaks.mjs';
 import { hasCredentialUrl } from '../claudiao-prompt-credential-guard.mjs';
+import { decide as decideRedteam, isOffensive, extractHosts, hasMassTarget } from '../claudiao-redteam-guard.mjs';
 import {
   REPLACEMENT, buildMatcher, classifySecrets, collectSecrets, encodedVariants, looksLikeSecret, redact, redactFile, redactText, redactTranscript,
 } from '../claudiao-redact-secrets.mjs';
@@ -230,5 +231,54 @@ describe('redact-secrets files', () => {
     assert.deepEqual(redactTranscript('not json'), { ok: true, count: 0 });
     assert.deepEqual(redactTranscript('{}'), { ok: true, count: 0 });
     assert.deepEqual(redactTranscript(JSON.stringify({ transcript_path: join(sandbox, 'missing.jsonl') })), { ok: true, count: 0 });
+  });
+});
+
+describe('red team guard hook', () => {
+  const bash = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
+  const allowlist = new Set(['lab.internal']);
+  const run = (command) => decideRedteam(bash(command), { allowlist });
+  const denied = (output) => output?.hookSpecificOutput?.permissionDecision === 'deny';
+
+  test('recognizes offensive tooling and attack payloads', () => {
+    assert.equal(isOffensive('sqlmap -u http://127.0.0.1:3000/search?q=1'), true);
+    assert.equal(isOffensive(`curl "http://127.0.0.1:3000/search?q=1' OR '1'='1"`), true);
+    assert.equal(isOffensive('curl -s http://127.0.0.1:3000/health'), false);
+  });
+
+  test('extracts target hosts from urls and host:port tokens', () => {
+    assert.deepEqual(extractHosts('sqlmap -u http://127.0.0.1:3000/x').sort(), ['127.0.0.1']);
+    assert.ok(extractHosts('nmap lab.internal:3000').includes('lab.internal'));
+  });
+
+  test('allows an attack against loopback', () => {
+    assert.equal(run('sqlmap -u http://127.0.0.1:3000/search?q=1'), null);
+  });
+
+  test('allows an attack against an allowlisted host', () => {
+    assert.equal(run('nikto -h http://lab.internal:3000'), null);
+  });
+
+  test('blocks an attack against a host outside the allowlist', () => {
+    assert.ok(denied(run('sqlmap -u http://example.com/login')));
+  });
+
+  test('blocks offensive commands with no resolvable target', () => {
+    assert.ok(denied(run('sqlmap --wizard')));
+  });
+
+  test('blocks denial-of-service tooling even against loopback', () => {
+    assert.ok(denied(run('slowloris 127.0.0.1')));
+    assert.ok(denied(run('nmap --flood 127.0.0.1')));
+  });
+
+  test('blocks mass targeting', () => {
+    assert.equal(hasMassTarget('nmap 10.0.0.0/24'), true);
+    assert.ok(denied(run('nmap 10.0.0.0/24')));
+  });
+
+  test('ignores non-offensive commands and non-Bash tools', () => {
+    assert.equal(run('curl -s http://example.com/health'), null);
+    assert.equal(decideRedteam({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: {} }, { allowlist }), null);
   });
 });

@@ -40,5 +40,9 @@
         "edit": { "vaultRole": "<app-editor>", "host": "<primary.example.com>", "database": "<app_db>" }
       }
     }
+  },
+  "redteam": {
+    "targets": ["127.0.0.1:3000"],
+    "engine": "builtin"
   }
 }
