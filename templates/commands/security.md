@@ -12,6 +12,41 @@ Reports live outside the repo, in `~/.claudiao/security/<repo>/`, where `<repo>`
 of the git root folder (`basename "$(git rev-parse --show-toplevel)"`). A report describes
 vulnerabilities: never save it inside the repository.
 
+## Exporting a report (audit, attack and spar)
+
+After `audit`, `attack` or `spar`, besides answering in the chat, export the findings so there
+is a durable, CI-ready artifact. Write a findings file and run the bundled exporter:
+
+1. Build a findings JSON that matches this contract:
+   ```json
+   {
+     "repo": "<git root folder name>",
+     "mode": "audit | attack | spar",
+     "target": "<host:port, for attack and spar>",
+     "generatedAt": "<ISO 8601>",
+     "scores": { "blueMaturity": 0, "redExploitability": 0 },
+     "findings": [
+       {
+         "id": "<kebab-case stable id>",
+         "domain": "access | input | platform | resilience | data-ai",
+         "title": "<short title>",
+         "severity": "blocking | high | medium | low | info",
+         "status": "exploited | failing | partial | held | not_verified | not_applicable",
+         "location": { "file": "<path>", "line": 0, "endpoint": "<request, for red team>" },
+         "evidence": "<file:line, or the request and the proving response; mask secrets>",
+         "remediation": "<the fix>"
+       }
+     ]
+   }
+   ```
+   Use `location.file` + `line` for static findings (blue) and `location.endpoint` for dynamic
+   ones (red). Keep `evidence` masked (`sk-****`), never a full dump.
+2. Save it to a scratch path (not the repo), then run:
+   `claudiao security export --in <that-file.json>`.
+   It writes `report-<mode>-<timestamp>.sarif.json` and `.md` to `~/.claudiao/security/<repo>/`.
+3. Tell me the two paths. The SARIF plugs into CI and code-scanning dashboards; the markdown is
+   for reading and for attaching to a pull request.
+
 ## audit
 1. Launch IN PARALLEL 5 runs of the `security-auditor` subagent, one per domain:
    `domain=access`, `domain=input`, `domain=platform`, `domain=resilience`,
@@ -56,8 +91,8 @@ Dynamic red team run against a RUNNING target you are authorized to test.
    `redteam-guard` hook blocks anything else.
 2. One run of the `security-redteam` subagent with `target=<host:port>`.
 3. Show its report: the exploitability score and the proven paths, each with its proof.
-4. Reports describe how to break in: save under `~/.claudiao/security/<repo>/` only, never
-   in the repository. Default: show in the chat, save only if asked.
+4. Export the findings (see "Exporting a report"): the SARIF and markdown land in
+   `~/.claudiao/security/<repo>/`, never in the repository.
 
 Never point this at production, a shared environment or a host you do not own. The lab is a
 target you run yourself (a local container or your own VM).
@@ -80,6 +115,8 @@ The red ↔ blue tuning loop: each side sharpens the other against the same lab.
    code here; this loop tunes the security module, not the app.
 5. End with the two scores side by side (blue maturity vs. red exploitability) and the one
    change that would move both the most.
+6. Export the combined findings (see "Exporting a report") with `mode: "spar"` and both scores,
+   so the run leaves a SARIF and a markdown in `~/.claudiao/security/<repo>/`.
 
 ## fix
 Use the most recent report in `~/.claudiao/security/<repo>/`, following Wave 1 and then

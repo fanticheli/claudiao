@@ -16,6 +16,7 @@ import { installRulesCommand, listRulesCommand } from './commands/rules.js';
 import { enableItem, listDisabled } from './commands/enable.js';
 import { attributionOff, attributionOn, attributionStatus } from './commands/attribution.js';
 import { telemetryOff, telemetryOn, telemetryShow, telemetryStatus } from './commands/telemetry.js';
+import { securityExport } from './commands/security-export.js';
 import { reportCommand } from './lib/telemetry.js';
 import { getPackageVersion } from './lib/package-info.js';
 import { MalformedSettingsError } from './lib/hooks.js';
@@ -200,6 +201,19 @@ program
   .option('-y, --yes', 'Applies without asking for confirmation')
   .action(async (options: { dryRun?: boolean; since?: string; project?: string; yes?: boolean }) => {
     await redactTranscripts(options);
+  });
+
+const security = program
+  .command('security')
+  .description('Security report tooling (the /security command drives the audits and attacks)');
+
+security
+  .command('export')
+  .description('Turns a structured findings file into a SARIF report and a markdown report')
+  .requiredOption('--in <findings.json>', 'The structured findings file produced by a /security run')
+  .option('--out <dir>', 'Where to write the reports (default: ~/.claudiao/security/<repo>/)')
+  .action((options: { in: string; out?: string }) => {
+    securityExport(options);
   });
 
 // ============================================================
