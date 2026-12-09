@@ -34,7 +34,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 |---|---|---|---|---|---|
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
-| P0 | REL-002 | Confirm the automatic npm publish | Medium | S | next release |
+| P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
 | P1 | BENCH-005 | "False done" metric in the benchmark | High | S | — |
 | P1 | QUAL-004 | Benchmark tasks where checking the impact matters | High | M | — |
 | P1 | QUAL-006 | `claudiao verify` and `/verify` | High | L | BENCH-005 |
@@ -43,7 +43,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
 | P1 | DOC-002 | README links and generated counts | Medium | S | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
-| P1 | REL-001 | Trusted publishing and a `next` channel | Medium | M | REL-002 |
+| P1 | REL-001 | Release notes check and a `next` channel | Medium | M | REL-002 |
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
 | P1 | OSS-002 | Project health files | Low | S | — |
 | P1 | QA-001 | CI on macOS and Windows | Low | S | — |
@@ -75,8 +75,8 @@ Benchmark configurations by module (`core` only, `core+security`, `core+quality`
 ### SEC-001: Redactor covers every token the credentials hook blocks
 2.3.0 taught `redact-secrets` (and `claudiao redact`) to mask GitHub tokens, but the credentials hook also blocks AWS keys, GitLab, Vault, Slack and Anthropic tokens that the redactor still does not know. Share one list of token patterns between `claudiao-credentials.mjs` and `claudiao-redact-secrets.mjs`, so a token blocked in the prompt is also masked in the transcript.
 
-### REL-002: Confirm the automatic npm publish
-The `Publish to npm` workflow failed on v2.3.0 with `ENEEDAUTH` and 2.3.0 was published by hand. A new `NPM_TOKEN` was added on 2026-12-08. Remaining: check on the next release that the workflow publishes and the version shows up on npm with provenance.
+### REL-002: Automatic npm publish with trusted publishing
+The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOTP`: the token authenticated, but the account asks for a one-time password on publish), so both were published by hand. The workflow now publishes through npm trusted publishing (OIDC, npm 11 on Node 24, no token). Remaining: configure the trusted publisher on npmjs.com (owner `fanticheli`, repository `claudiao`, workflow `publish.yml`), check on the next release that the version shows up on npm with provenance, then delete the `NPM_TOKEN` secret.
 
 ---
 
@@ -127,8 +127,8 @@ Relative links (`./BENCHMARK.md`, `./CHANGELOG.md#upgrading-from-1x`, `./TELEMET
 ### DOC-003: Positioning and "How we measure"
 After the P0 cuts are measured: three options for the `package.json` description and the README headline that say what the benchmark proves (tests and input validation delivered, at a measured context cost), with no promise beyond the data; a short "How we measure" section in the README; and `bench/README.md` on how to create a task (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`, selftest).
 
-### REL-001: Trusted publishing and a `next` channel
-Switch to npm trusted publishing (OIDC from GitHub Actions; the job already has `id-token: write`) to drop the expiring `NPM_TOKEN`. Generate the release notes from `CHANGELOG.md` and check that tag, `package.json` version and changelog match before publishing. Add a `next` channel (`X.Y.Z-next.N` published with `--tag next`, promoted with `npm dist-tag add`), documented in the README and `CONTRIBUTING.md`, with a written policy: at most one minor per week on `latest`, patches any time, a major only after a week on `next`. `doctor` warns when the installed version is a `next`. 6 releases went out in about 24 hours (2.0.0 to 2.4.0), one of them a major.
+### REL-001: Release notes check and a `next` channel
+Generate the release notes from `CHANGELOG.md` and check that tag, `package.json` version and changelog match before publishing. Add a `next` channel (`X.Y.Z-next.N` published with `--tag next`, promoted with `npm dist-tag add`), documented in the README and `CONTRIBUTING.md`, with a written policy: at most one minor per week on `latest`, patches any time, a major only after a week on `next`. `doctor` warns when the installed version is a `next`. 6 releases went out in about 24 hours (2.0.0 to 2.4.0), one of them a major.
 
 ### TEL-002: Read the first month of telemetry
 From 2027-01-05 (~4 weeks of 2.3.0): active installs, version adoption, least used commands and modules. Input for COST-004 and for slimming defaults. Default stays **off**; revisit an opt-out with a first-run notice only if the opt-in numbers are too low to decide anything, and then update `TELEMETRY.md` and announce it in the CHANGELOG first.
