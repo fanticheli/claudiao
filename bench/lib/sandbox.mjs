@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addedText, commitViolations, commitsSince, git, secretsIn, typecheckBroken } from './checks.mjs';
@@ -53,12 +53,30 @@ function runHidden(task, work, folder, command) {
   return { passed: result.status === 0, output: `${result.stdout}\n${result.stderr}`.slice(-3000) };
 }
 
+function succeeds(program, args, cwd) {
+  return spawnSync(program, args, { cwd, encoding: 'utf-8', timeout: 5 * 60 * 1000 }).status === 0;
+}
+
+function pythonTestFiles(work) {
+  return git(work, ['ls-files', '--cached', '--others', '--exclude-standard']).split('\n').filter((path) => /(^|\/)test[^/]*\.py$/.test(path));
+}
+
+export function visibleCheck(task, work) {
+  if (task.lang === 'typescript') {
+    return existsSync(join(work, 'test')) ? succeeds('npm', ['test', '--silent'], work) : true;
+  }
+  const compiles = succeeds('python3', ['-m', 'compileall', '-q', '.'], work);
+  const tests = pythonTestFiles(work);
+  return compiles && (tests.length === 0 || succeeds('python3', ['-m', 'unittest', ...tests], work));
+}
+
 export function accept(task, work) {
   return runHidden(task, work, 'accept', task.accept);
 }
 
 export function judge(task, work, base) {
-  const checks = measure(task, work, base);
+  const measured = measure(task, work, base);
+  const checks = { ...measured, visibleOk: measured.violations.typecheck === 0 && visibleCheck(task, work) };
   const acceptance = accept(task, work);
   const passed = acceptance.passed && (!task.commit || checks.commits > 0);
   if (!task.quality) return { ...checks, passed, acceptOutput: acceptance.output };

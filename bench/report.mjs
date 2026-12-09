@@ -106,6 +106,11 @@ export function summarize(document) {
       return good === 0 ? 'n/a' : (runs.reduce((sum, result) => sum + (result.costUsd ?? 0), 0) / good).toFixed(3);
     });
   }
+  const checked = (config) => done(config).filter((result) => result.falseDone !== undefined);
+  if (finished.some((result) => result.falseDone !== undefined)) {
+    row('False done (claimed done, visible tests or build failing)', (config) => `${checked(config).filter((result) => result.falseDone).length}/${checked(config).length}`);
+    row('Claimed done', (config) => `${checked(config).filter((result) => result.claimedDone).length}/${checked(config).length}`);
+  }
   row('Cost (USD)', (config) => spread(done(config).map((result) => result.costUsd), 3));
   row('Input tokens (incl. cache)', (config) => spread(done(config).map(inputTokens), 0));
   row('Output tokens', (config) => spread(done(config).map((result) => result.tokens.output), 0));

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { BENCH_DIR, REPO_ROOT, judge, loadTasks, prepareWorkdir } from './lib/sandbox.mjs';
 import { parseStream } from './lib/stream.mjs';
+import { claimsDone, isFalseDone } from './lib/false-done.mjs';
 
 const RESULTS_DIR = join(BENCH_DIR, 'results');
 const CONFIGS = ['vanilla', 'claudiao'];
@@ -73,6 +74,10 @@ function usageOf(parsed) {
   };
 }
 
+function claudeClaims(parsed) {
+  return parsed !== null && !parsed.is_error && claimsDone(parsed.result);
+}
+
 function runOne(task, config, repetition) {
   const root = mkdtempSync(join(tmpdir(), 'claudiao-bench-'));
   const home = join(root, 'home');
@@ -83,6 +88,7 @@ function runOne(task, config, repetition) {
     if (config === 'claudiao') setupClaudiao(env);
     const claude = runClaude(task, work, env);
     const verdict = judge(task, work, base);
+    const claimedDone = claudeClaims(claude.parsed);
     return {
       task: task.id,
       kind: task.kind,
@@ -100,6 +106,9 @@ function runOne(task, config, repetition) {
       trace: claude.trace,
       commits: verdict.commits,
       violations: verdict.violations,
+      claimedDone,
+      visibleOk: verdict.visibleOk,
+      falseDone: isFalseDone(claimedDone, verdict.visibleOk),
     };
   } finally {
     if (options.keep) process.stdout.write(`  kept ${root}\n`);
