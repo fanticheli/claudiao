@@ -87,6 +87,25 @@ Each Stop hook that blocks costs a whole extra turn, with the full context. `han
 Benchmark task with a PR above 60 lines and a planted bug: does the `independent-reviewer` find it, and how much does the review cost?
 **Measure:** detection rate of the planted bug and cost per review.
 
+#### QUAL-004: Benchmark tasks where checking the impact changes the result
+The quality run covers tests, validation, idempotency, conventions, migrations and N+1, but no task needs Claude to look beyond the file it edits. Add three tasks in TS fixtures with the same layout as the current ones (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`):
+1. a function signature change with 3+ consumers (hidden suite: every consumer still works);
+2. a bug whose cause sits in another module than the symptom (hidden suite fails when only the symptom is patched);
+3. a config read by two services (hidden suite checks both).
+
+The prompt reads like a developer's request, with no hint to check consumers. The fixtures must be big enough that reading the whole repo is not the obvious first step (the current ones total ~330 lines of TS, and vanilla already gets 3/3 on migration and conventions).
+**Done when:** `bench:selftest` proves reference passes and naive fails on the three, and a paid run (3 runs per task, `vanilla` and `claudiao`) shows vanilla failing at least one of them. If both pass everything, the tasks do not discriminate: redo them before QUAL-005.
+
+#### QUAL-005: Experiment — `fact-gate` hook (investigate before editing)
+Blocked by QUAL-004 showing a gap. A PreToolUse hook that denies an edit to an existing file until the transcript shows a search for that file's name, path or exported symbols (reading only the file itself does not count), and tells Claude what to check (consumers and tests for code, rollback for schemas, readers for config). It allows new files, exempt globs (docs, tests, lockfiles), escapes after 2 denials per file and 15 per session, has a kill switch (`CLAUDIAO_FACT_GATE=0`) and fails open on any error. Concept inspired by the "deny → force → allow" `gateguard` from ECC (affaan-m/ECC, MIT), written from scratch; credit in the CHANGELOG and README.
+
+Before code:
+- confirm in the current Claude Code hooks docs the PreToolUse payload, how a deny message reaches the model, the transcript format and the list of edit tools, and whether a subagent or a headless run (`claude -p`) can be told apart. The benchmark runs headless, so the gate has to be on there or it measures nothing;
+- write the decision rules down before the paid run: default only with +10 points in hidden-suite pass rate against `claudiao`, outside the spread, and at most +15% cost per 10 points; opt-in module if the gain is positive but smaller or within noise; drop it if the gain is zero or negative. With 3 tasks, use 5 runs per task and config: 10 points over 15 runs is 1.5 runs, inside the noise.
+
+Each denial costs one extra turn with the full context, which pulls against the fixed-context cuts above. Ships as an opt-in `fact-gate` module; doctor stats and telemetry counts only if it goes to the defaults.
+**Done when:** the result, positive or negative, is in `BENCHMARK.md`. A negative result removes the hook and keeps the QUAL-004 tasks.
+
 ---
 
 ## P1 — Short term
