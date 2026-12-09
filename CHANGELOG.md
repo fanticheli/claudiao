@@ -5,7 +5,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.5.0] — 2026-12-09
 
 ### Added
 
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - The global `CLAUDE.md` and the `code-standards` and `strict-code` rules are ~40% shorter (~600 fewer fixed tokens with the default modules). Rules backed by a hook (commit format, AI attribution, credentials, comments, English identifiers) are condensed to one line each, keeping the details no hook checks (commit style and ticket position, the read-only path to production databases). The delegation combinations table and the "create a skill first" instruction are gone. The quality rules (tests, input validation, explicit errors, structured logs, idempotency, PR scope) are unchanged. A rerun of the six quality tasks with both cuts (`bench/results/2026-12-09-quality-trim.json`) kept 18/18 at $0.085 per run (was $0.090), about 1.3k fewer input tokens per turn.
+- Upgrading: rules are copies, so `claudiao update` only lists the ones that differ from the package; run `claudiao update --force` to get the shorter rules (each replaced rule is saved to `.bak` first).
 - Agent and skill descriptions are at most 200 characters (they averaged ~350): what the item does and when to use it, without long lists of example phrases. Descriptions load in every session, so this cuts ~680 fixed tokens with the default modules and ~970 with all of them.
 
 ### Fixed
