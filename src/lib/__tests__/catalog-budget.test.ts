@@ -61,7 +61,7 @@ describe('catalog budget', () => {
       expect.stringMatching(/^agent architect: description has \d+ characters, limit 200$/),
       expect.stringContaining('cites `/missing-skill`'),
       expect.stringContaining('broken.md'),
-      expect.stringContaining("malformed.md: "),
+      expect.stringContaining('malformed.md: '),
     ]));
     expect(problems).toHaveLength(5);
   });
