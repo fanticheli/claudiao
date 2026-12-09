@@ -1,6 +1,6 @@
 ---
 name: session-insights
-description: Mines the Claude Code session history to find the mistakes Claude repeats with the user (corrections, complaints, review requests) and proposes countermeasures (hook, rule, reviewer checklist or memory). Activate when the user says "what do I correct you on the most", "analyze my sessions", "why do you get things wrong so often with me", "look at my usage patterns", or periodically (every 2 weeks).
+description: Mines session history for the mistakes Claude repeats with the user and proposes countermeasures (hook, rule, checklist or memory). Use on "analyze my sessions" or every 2 weeks.
 allowed-tools: Read, Bash, Grep, Glob, Agent, AskUserQuestion
 model: sonnet
 ---

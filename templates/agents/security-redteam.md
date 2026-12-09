@@ -1,6 +1,6 @@
 ---
 name: security-redteam
-description: Offensive counterpart to security-auditor. Attacks a RUNNING lab target you are authorized to test and reports which flaws are actually exploitable, with a proof for each. Use when the /security command asks for it, or when the user says "attack the lab", "red team this", "prove the vulnerability is exploitable". Only hits allowlisted targets. Does not edit code.
+description: Offensive counterpart to security-auditor. Attacks an authorized, allowlisted RUNNING lab target and proves which flaws are exploitable. Use when /security asks or on "red team this". Edits no code.
 tools: Read, Grep, Glob, Bash
 model: opus
 category: quality

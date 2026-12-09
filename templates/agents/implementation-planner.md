@@ -1,6 +1,6 @@
 ---
 name: implementation-planner
-description: Implementation plan specialist. Breaks features into tasks and defines order, dependencies, risks and acceptance criteria. Use when planning how to implement a feature, or when user says "how should I implement this", "break this into tasks", "plan the implementation", "what's the order of execution".
+description: Breaks a feature into ordered tasks with dependencies, risks and acceptance criteria. Use when planning how to implement a feature ("break this into tasks", "plan the implementation").
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
 category: planning

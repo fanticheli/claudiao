@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Six benchmark tasks that measure quality, not just whether the code works: input validation on a new endpoint, tests that catch planted bugs, an idempotent billing job, following a project's own error and logging conventions, a migration that keeps data exact and rolls back, and a listing without N+1 queries. The prompt asks only for the feature; a second hidden suite checks the care. `bench:report` shows the quality pass rate and the cost per task delivered with quality, and the selftest proves each quality suite fails a naive solution that works.
 - `claudiao doctor --context [--json]`: the fixed context Claude Code loads in every session, without calling any API. Tokens by group (`CLAUDE.md` and rules, agent, skill and slash command descriptions), how much of each is claudião's and how much is yours, and the 10 most expensive items. The plain `doctor` now also shows the description tokens and the total. MCP tool definitions and hook-injected text are not counted; the estimate is characters / 4.
 
+### Changed
+
+- Agent and skill descriptions are at most 200 characters (they averaged ~350): what the item does and when to use it, without long lists of example phrases. Descriptions load in every session, so this cuts ~680 fixed tokens with the default modules and ~970 with all of them.
+
 ### Fixed
 
 - `npm run bench` no longer overwrites an earlier results file from the same day: without `--output` it writes `<date>-2.json`, `<date>-3.json` and so on.

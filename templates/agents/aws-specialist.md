@@ -1,6 +1,6 @@
 ---
 name: aws-specialist
-description: Senior specialist in AWS, cloud infrastructure and DevOps. Solution architecture, troubleshooting, cost optimization, IaC, CI/CD, containers and cloud security. Use when architecting AWS infrastructure, writing Terraform/CDK, troubleshooting AWS issues, or when user says "how do I do this on AWS", "which AWS service should I use", "my Lambda is slow", "I need a CI/CD pipeline on AWS".
+description: Senior AWS and DevOps specialist for architecture, IaC (Terraform/CDK), CI/CD, containers, cost and cloud security. Use when building or debugging AWS infrastructure or picking an AWS service.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, mcp__aws-docs, mcp__awslabs__aws-documentation-mcp-server
 model: opus
 category: cloud

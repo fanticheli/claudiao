@@ -1,6 +1,6 @@
 ---
 name: test-specialist
-description: Specialist in test strategy, coverage, TDD, integration tests, e2e, mocks and test quality. Use when writing tests, reviewing test coverage, setting up test frameworks, or when user says "write tests for this", "how do I test this module", "I want test coverage", "my test is flaky".
+description: Test strategy specialist for unit, integration and e2e tests, TDD, mocks and coverage. Use when writing tests, reviewing coverage, setting up a test framework or fixing a flaky test.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: quality

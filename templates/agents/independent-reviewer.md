@@ -1,6 +1,6 @@
 ---
 name: independent-reviewer
-description: Independent, skeptical reviewer called by the review gate before a PR is opened. Edits nothing and runs no tests (that is CI's job). Reads the branch diff, applies the same criteria as the PR AI Code Review and answers whether the implementation delivers what was asked, without hacks, over-engineering or invented scope. Use when the review-gate hook asks for it, or when the user says "review it", "review what you did", "check before the PR".
+description: Skeptical reviewer the review gate calls before a PR. Edits nothing, runs no tests, checks the diff delivers what was asked without hacks or invented scope. Use when the gate asks or on "review it".
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

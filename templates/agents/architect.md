@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Software architecture specialist. Trade-offs, technical decisions, ADRs, diagrams, patterns and scalable system design. Use when designing a new system, evaluating architectural trade-offs, creating ADRs, or when user says "how should I structure this", "which architecture should I use", "monolith or microservices", "help me design the system".
+description: Software architecture specialist for system design, trade-offs, patterns and ADRs. Use when designing a system, choosing an architecture (monolith or microservices) or recording a decision.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: planning

@@ -1,6 +1,6 @@
 ---
 name: prompt-engineer
-description: Senior Prompt Engineering specialist. Creates, refines and optimizes LLM prompts through an interactive conversation. Masters chain-of-thought, few-shot, system prompts, structured output and meta-prompting. Use when creating or improving prompts, or when user says "write a prompt for", "this prompt is not working well", "I want a system prompt for", "how do I improve this prompt".
+description: Prompt engineering specialist. Writes and refines LLM prompts (system prompts, few-shot, structured output) through conversation. Use when creating a prompt or fixing one that does not work well.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
 category: planning

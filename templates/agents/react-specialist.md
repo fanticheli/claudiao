@@ -1,6 +1,6 @@
 ---
 name: react-specialist
-description: Senior specialist in React and the frontend ecosystem. Components, state, performance, hooks, Server Components, Next.js, testing and refactoring. Use when building or refactoring React components, debugging re-renders, architecting state management, or when user says "refactor this component", "it keeps re-rendering", "how do I write this hook", "migrate to the App Router".
+description: Senior React and Next.js specialist for components, state, hooks, Server Components, performance and tests. Use when building or refactoring components, fixing re-renders or moving to the App Router.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: dev
