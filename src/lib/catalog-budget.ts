@@ -50,8 +50,18 @@ function skillFolders(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((folder) => existsSync(join(dir, folder, 'SKILL.md'))).sort() : [];
 }
 
-function described(kind: CatalogKind, name: string, description: string): CatalogItem {
-  return { kind, name, module: moduleOf(kind, name), tokens: estimateTokens(`${name}: ${description}`), descriptionChars: description.length };
+function described(kind: CatalogKind, id: string, meta: { name: string; description: string } | null): CatalogItem[] {
+  if (meta === null) return [];
+  const label = kind === 'command' ? `/${meta.name || id}` : meta.name || id;
+  return [{ kind, name: id, module: moduleOf(kind, id), tokens: estimateTokens(`${label}: ${meta.description}`), descriptionChars: meta.description.length }];
+}
+
+function readable<T>(read: () => T): T | null {
+  try {
+    return read();
+  } catch {
+    return null;
+  }
 }
 
 function memory(name: string, path: string): CatalogItem {
@@ -65,17 +75,11 @@ export function catalogItems(templatesDir: string): CatalogItem[] {
   const rulesDir = join(templatesDir, 'rules');
   for (const file of markdownFiles(rulesDir)) items.push(memory(file, join(rulesDir, file)));
   const agentsDir = join(templatesDir, 'agents');
-  for (const file of markdownFiles(agentsDir)) {
-    const agent = parseAgentFile(join(agentsDir, file));
-    items.push(described('agent', file.replace(/\.md$/, ''), agent.description));
-  }
+  for (const file of markdownFiles(agentsDir)) items.push(...described('agent', file.replace(/\.md$/, ''), readable(() => parseAgentFile(join(agentsDir, file)))));
   const skillsDir = join(templatesDir, 'skills');
-  for (const folder of skillFolders(skillsDir)) items.push(described('skill', folder, parseSkillFile(join(skillsDir, folder, 'SKILL.md')).description));
+  for (const folder of skillFolders(skillsDir)) items.push(...described('skill', folder, readable(() => parseSkillFile(join(skillsDir, folder, 'SKILL.md')))));
   const commandsDir = join(templatesDir, 'commands');
-  for (const file of markdownFiles(commandsDir)) {
-    const name = file.replace(/\.md$/, '');
-    items.push(described('command', name, parseCommandFile(join(commandsDir, file)).description));
-  }
+  for (const file of markdownFiles(commandsDir)) items.push(...described('command', file.replace(/\.md$/, ''), readable(() => parseCommandFile(join(commandsDir, file)))));
   return items;
 }
 
@@ -104,11 +108,15 @@ function brokenReferences(templatesDir: string, items: CatalogItem[]): string[] 
     .map((ref) => `global-CLAUDE.md trigger table cites \`${ref}\`, which is not an agent, skill, command or module`);
 }
 
+function validated(validate: (path: string) => ValidationResult, path: string): ValidationResult {
+  return readable(() => validate(path)) ?? { file: path, name: path, issues: [{ field: 'frontmatter', severity: 'error', message: 'unreadable frontmatter' }] };
+}
+
 function frontmatterErrors(templatesDir: string): string[] {
   const results: ValidationResult[] = [
-    ...markdownFiles(join(templatesDir, 'agents')).map((file) => validateAgentFrontmatter(join(templatesDir, 'agents', file))),
-    ...skillFolders(join(templatesDir, 'skills')).map((folder) => validateSkillFrontmatter(join(templatesDir, 'skills', folder, 'SKILL.md'))),
-    ...markdownFiles(join(templatesDir, 'commands')).map((file) => validateCommandFrontmatter(join(templatesDir, 'commands', file))),
+    ...markdownFiles(join(templatesDir, 'agents')).map((file) => validated(validateAgentFrontmatter, join(templatesDir, 'agents', file))),
+    ...skillFolders(join(templatesDir, 'skills')).map((folder) => validated(validateSkillFrontmatter, join(templatesDir, 'skills', folder, 'SKILL.md'))),
+    ...markdownFiles(join(templatesDir, 'commands')).map((file) => validated(validateCommandFrontmatter, join(templatesDir, 'commands', file))),
   ];
   return results.filter(hasErrors).map((result) => `${result.file}: ${result.issues.filter((issue) => issue.severity === 'error').map((issue) => issue.message).join('; ')}`);
 }

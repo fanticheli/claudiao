@@ -58,7 +58,9 @@ jobs:
 
       - name: Base branch templates
         if: github.event_name == 'pull_request'
-        run: git worktree add "$RUNNER_TEMP/base" "origin/${{ github.base_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
 
       - name: Catalog budget
         run: npm run catalog:check -- --summary "$GITHUB_STEP_SUMMARY" ${{ github.event_name == 'pull_request' && '--base "$RUNNER_TEMP/base/templates"' || '' }}

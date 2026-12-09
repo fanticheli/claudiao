@@ -53,6 +53,7 @@ describe('catalog budget', () => {
     write(join(templates, 'agents', 'architect.md'), agent('architect', `${LONG} ${'z'.repeat(150)}`));
     write(join(templates, 'global-CLAUDE.md'), '## 4. Skill Triggers\n\n| Moment | Skill/Agent |\n|---|---|\n| Review | `/missing-skill` |\n');
     write(join(templates, 'commands', 'broken.md'), '---\nname: broken\n---\nbody');
+    write(join(templates, 'agents', 'malformed.md'), `---\nname: [unclosed ${templates}\n---\nbody`);
     const { totals, problems } = checkCatalog(templates, budget(1, 10_000));
     expect(totals.default).toBeGreaterThan(1);
     expect(problems).toEqual(expect.arrayContaining([
@@ -60,7 +61,8 @@ describe('catalog budget', () => {
       expect.stringMatching(/^agent architect: description has \d+ characters, limit 200$/),
       expect.stringContaining('cites `/missing-skill`'),
       expect.stringContaining('broken.md'),
+      expect.stringContaining("malformed.md: "),
     ]));
-    expect(problems).toHaveLength(4);
+    expect(problems).toHaveLength(5);
   });
 });
