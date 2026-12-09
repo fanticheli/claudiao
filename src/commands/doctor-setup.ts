@@ -1,6 +1,8 @@
 import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { CLAUDE_DIR, CLAUDE_SKILLS_DIR, getTemplatesPath } from '../lib/paths.js';
+import { basename, dirname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { CLAUDE_AGENTS_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_DIR, CLAUDE_SKILLS_DIR, PACKAGE_ROOT, getExternalRepoPath, getTemplatesPath } from '../lib/paths.js';
+import { descriptionItems, memoryItems, ownerOf, summarizeContext, type ContextItem, type ContextOwner, type ContextSummary } from '../lib/context-items.js';
 import { deprecationMessage, deprecationsInUse, linkedDeprecatedSkills } from '../lib/deprecations.js';
 import { HOOKS_DIR, readSettings } from '../lib/hooks.js';
 import { readConfig } from '../lib/disabled.js';
@@ -10,7 +12,7 @@ import { categoriesForModules, type SetupConfig } from '../lib/setup.js';
 import {
   dependencyStatus, hookDrift, measureMemoryFiles, memoryFilesFor, orphanWorktrees, packageContext, unknownClaudiaoHooks,
 } from '../lib/setup-report.js';
-import { heading, success, warn, dim } from '../lib/format.js';
+import { heading, success, warn, dim, json, raw } from '../lib/format.js';
 
 const DEPENDENCY_PURPOSE: Record<string, string> = {
   eslint: 'quality module (eslint --fix)',
@@ -20,6 +22,51 @@ const DEPENDENCY_PURPOSE: Record<string, string> = {
   bwrap: 'Claude Code native sandbox (bubblewrap)',
   socat: 'Claude Code native sandbox',
 };
+
+function claudiaoRoots(): string[] {
+  const external = getExternalRepoPath();
+  return [PACKAGE_ROOT, join(CLAUDE_DIR, 'claudiao'), ...(external ? [external] : [])];
+}
+
+function memoryOwner(path: string): ContextOwner {
+  if (dirname(path) === join(CLAUDE_DIR, 'rules')) {
+    const template = join(getTemplatesPath(), 'rules', basename(path));
+    return existsSync(template) && readFileSync(template, 'utf-8') === readFileSync(path, 'utf-8') ? 'claudiao' : 'user';
+  }
+  return ownerOf(path, [join(CLAUDE_DIR, 'claudiao')]);
+}
+
+export function sessionContext(cwd: string = process.cwd()): { items: ContextItem[]; summary: ContextSummary } {
+  const memory = memoryItems(measureMemoryFiles(memoryFilesFor(cwd, CLAUDE_DIR, homedir())), memoryOwner, (path) => path.replace(homedir(), '~'));
+  const descriptions = descriptionItems({ agents: CLAUDE_AGENTS_DIR, skills: CLAUDE_SKILLS_DIR, commands: CLAUDE_COMMANDS_DIR }, claudiaoRoots());
+  const items = [...memory, ...descriptions];
+  return { items, summary: summarizeContext(items) };
+}
+
+const CONTEXT_GROUP_LABEL: Record<keyof ContextSummary['groups'], string> = {
+  memory: 'CLAUDE.md and rules',
+  agents: 'agent descriptions',
+  skills: 'skill descriptions',
+  commands: 'slash command descriptions',
+};
+
+const NOT_COUNTED = 'Not counted: MCP tool definitions (such as Context7) and text hooks inject per prompt. Estimate: characters / 4.';
+
+export function printContextReport(asJson: boolean, cwd: string = process.cwd()): void {
+  const { summary } = sessionContext(cwd);
+  if (asJson) {
+    json({ ...summary, estimate: 'characters/4', notCounted: ['mcp-tool-definitions', 'hook-injected-context'] });
+    return;
+  }
+  heading('Fixed context per session');
+  for (const [group, totals] of Object.entries(summary.groups) as Array<[keyof ContextSummary['groups'], ContextSummary['groups'][keyof ContextSummary['groups']]]>) {
+    raw(`  ~${String(totals.total).padStart(6)} tokens  ${CONTEXT_GROUP_LABEL[group]} (${totals.items} item(s); claudiao: ~${totals.claudiao})`);
+  }
+  raw(`  ~${String(summary.total).padStart(6)} tokens  total (claudiao: ~${summary.claudiao})`);
+  heading(`Most expensive items`);
+  for (const item of summary.top) raw(`  ~${String(item.tokens).padStart(6)} tokens  ${item.name} [${item.group}, ${item.owner}]`);
+  dim(NOT_COUNTED);
+}
 
 export function printSetupReport(cwd: string = process.cwd()): number {
   let issues = 0;
@@ -80,6 +127,9 @@ export function printSetupReport(cwd: string = process.cwd()): number {
   const total = memory.reduce((sum, file) => sum + file.tokens, 0);
   for (const file of memory) dim(`~${String(file.tokens).padStart(6)} tokens  ${file.path.replace(homedir(), '~')}`);
   dim(`~${total} tokens in total (estimate: characters / 4)`);
+  const { summary } = sessionContext(cwd);
+  const descriptionTokens = summary.total - summary.groups.memory.total;
+  dim(`~${descriptionTokens} tokens in agent, skill and command descriptions; ~${summary.total} fixed per session (claudiao: ~${summary.claudiao}). Details: claudiao doctor --context`);
 
   return issues;
 }

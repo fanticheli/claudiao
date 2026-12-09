@@ -5,6 +5,7 @@ import { init } from './commands/init.js';
 import { createAgent, createSkill } from './commands/create.js';
 import { listAgents, listSkills, listCommands } from './commands/list.js';
 import { doctor } from './commands/doctor.js';
+import { printContextReport } from './commands/doctor-setup.js';
 import { redactTranscripts } from './commands/redact.js';
 import { removeAgent, removeSkill, removeCommand } from './commands/remove.js';
 import { update } from './commands/update.js';
@@ -20,7 +21,7 @@ import { securityExport } from './commands/security-export.js';
 import { reportCommand } from './lib/telemetry.js';
 import { getPackageVersion } from './lib/package-info.js';
 import { MalformedSettingsError } from './lib/hooks.js';
-import { setVerbose, debug } from './lib/format.js';
+import { setVerbose, setJsonMode, debug } from './lib/format.js';
 
 const program = new Command();
 let invokedCommand: string | null = null;
@@ -188,7 +189,14 @@ program
 program
   .command('doctor')
   .description('Checks that everything is installed and working')
-  .action(() => {
+  .option('--context', 'Only the fixed context per session: tokens by group and the most expensive items')
+  .option('--json', 'With --context, prints the report as JSON')
+  .action((options: { context?: boolean; json?: boolean }) => {
+    if (options.context) {
+      if (options.json) setJsonMode(true);
+      printContextReport(options.json === true);
+      return;
+    }
     doctor();
   });
 
