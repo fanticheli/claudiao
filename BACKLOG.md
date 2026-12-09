@@ -23,7 +23,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 **Cost and quality (benchmarks of 2026-12-08, Sonnet 5.5):**
 - **Baseline:** claudião costs ~1.8× plain Claude Code per run ($0.087 vs $0.048) and passes the same tasks. Input per turn is ~21.7k tokens against ~16.6k, and runs take 4.5 turns against 3.7.
-- **Quality run** (six quality tasks, `bench/results/2026-12-08-quality.json`): claudião delivered with quality 18/18 runs against 12/18. The gap is tests for a new feature and input validation, both global `CLAUDE.md` rules. Cost per task delivered with quality: $0.090 against $0.073 (+23%). The traces show 0 Context7 calls, 0 blocking Stop hooks and close turns (4.9 against 4.5): the extra cost is mostly fixed context (~29k input tokens per run).
+- **Quality run** (six quality tasks, `bench/results/2026-12-08-quality.json`): claudião delivered with quality 18/18 runs against 12/18. The gap is tests for a new feature and input validation, both global `CLAUDE.md` rules. Cost per task delivered with quality: $0.090 against $0.073 (+23%); after the first cuts (2026-12-09, 200-character descriptions and rules without hook-enforced text) 18/18 again at $0.085 against $0.070 (+21%). The traces show 0 Context7 calls, 0 blocking Stop hooks and close turns (4.9 against 4.5): the extra cost is mostly fixed context (~29k input tokens per run).
 - **`claudiao doctor --context`** (unreleased) measures that fixed context on any machine.
 
 **Direction: cut the fixed context, keep the two rules that make the difference, and prove every cut with a rerun of the quality tasks. Then look for the next quality gap with tasks where checking the impact matters.**
@@ -32,9 +32,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 | Tier | ID | What | Value | Effort | Depends on |
 |---|---|---|---|---|---|
-| P0 | COST-005 | No duplicated rules between text and hooks | High | S | — |
-| P0 | COST-006 | Brevity reminder without repetition | Medium | S | — |
-| P0 | COST-004 | Fewer agents on by default | High | M | — |
 | P0 | CAT-001 | Catalog budget checked in CI | High | M | — |
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
@@ -57,6 +54,8 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | FEAT-001 | `claudiao uninstall` and rollback | Medium | M | — |
 | P2 | FEAT-033 | Validate `~/.claudiao/local.json` | Low | S | — |
 | P2 | QUAL-003 | Measure the review gate | Low | M | — |
+| P2 | COST-004 | Fewer agents on by default | Low | M | — |
+| P2 | COST-006 | Brevity reminder without repetition | Low | S | — |
 | P2 | COST-001 | Context7 out of `core` | Low | S | — |
 | P2 | COST-002 | Stop hooks that block only when needed | Low | S | — |
 | P2 | QUAL-001 | Credential guard that keeps the work going | Low | M | — |
@@ -69,18 +68,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 ## P0 — Cut the fixed context and lock it in
 
 Every cut reports its saving with `claudiao doctor --context` (before and after). After the last cut, one rerun of the six quality tasks (3 runs, `vanilla` and `claudiao`) must keep 18/18.
-
-### COST-005: No duplicated rules between text and hooks
-Rules that a hook already enforces (commit format, attribution, credentials) only need one line in `code-standards.md` and the global `CLAUDE.md`; the hook's message carries the detail when it fires. Target: global `CLAUDE.md` + rules under 3 KB. Keep the test and input-validation rules whole: they are the quality gap the benchmark found.
-**Measure:** tokens per session; zero commit and attribution violations in the benchmark.
-
-### COST-006: Brevity reminder without repetition
-`brevity` injects ~80 tokens on every prompt, and they pile up in the history. Inject only on the first prompt and every N prompts, or move the text into the global `CLAUDE.md`, which is cached.
-**Measure:** input tokens on 10-prompt sessions; answer length must not grow.
-
-### COST-004: Fewer agents on by default
-13 of the 20 agents load by default (`core` 9, `security` 2, `frontend` 2). Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
-**Measure:** tokens per session with defaults.
 
 ### CAT-001: Catalog budget checked in CI
 A versioned `catalog-budget.json` with the maximum fixed tokens for the defaults and for all modules, and the maximum description length (200 characters, the limit the descriptions already meet). `npm run catalog:check` computes the fixed tokens from `templates/`, reusing the `doctor --context` estimate, and fails when a budget or a description limit is exceeded, when the trigger table of the global `CLAUDE.md` cites an agent or skill that does not exist, or when a frontmatter is invalid. A CI job runs it and writes the delta against the base branch in the job summary ("+412 tokens in defaults"). Raising a budget means editing the file in the same PR, so the cost shows in review. Idea from ECC's `context-budget`.
@@ -186,6 +173,16 @@ One schema for every key the code reads, checked on load: unknown keys warn with
 Benchmark task with a PR above 60 lines and a planted bug: does the `independent-reviewer` find it, and how much does the review cost?
 **Measure:** detection rate of the planted bug and cost per review.
 
+### COST-004: Fewer agents on by default
+13 of the 20 agents load by default (`core` 9, `security` 2, `frontend` 2). Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
+After the 200-character descriptions, these 4 agents cost ~200 tokens per session, and moving them out of the defaults removes them from existing installs on the next update. Revisit with TEL-002 usage data.
+**Measure:** tokens per session with defaults.
+
+### COST-006: Brevity reminder without repetition
+`brevity` injects ~80 tokens on every prompt, and they pile up in the history. Inject only on the first prompt and every N prompts, or move the text into the global `CLAUDE.md`, which is cached.
+The benchmark tasks have one prompt each, so they cannot show the effect, and the repeated text sits in the cached history (read at ~10% of the input price). It also guards the most frequent complaint about long answers. Revisit with a long-session measurement.
+**Measure:** input tokens on 10-prompt sessions; answer length must not grow.
+
 ### COST-001: Context7 out of `core`
 The Context7 server tells Claude to look up docs before *any* library code, which contradicts claudião's own rule and could add turns. The quality run had 0 Context7 calls, so its cost there is only the tool and instruction text in the context (now visible in `doctor --context`). Move it to an opt-in `docs` module, or keep it while dropping the instructions that force lookups; revisit with tasks that use libraries.
 
@@ -227,7 +224,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), quality benchmark tasks (BENCH-002/003):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.

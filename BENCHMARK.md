@@ -157,6 +157,22 @@ What the runs did (mean per run, 36 run(s) with a trace):
 - **No difference** on idempotency, project conventions, the migration and N+1: plain Sonnet already does those on its own here.
 - **Cost:** $0.090 against $0.049 per run (1.8×), so $0.090 against $0.073 per task delivered with quality (about 23% more). The extra cost is consistent with claudiao's fixed context: about 29k more input tokens per run (the run does not isolate it from the slightly longer answers; cost per module is still to be measured). Turns are close (4.9 against 4.5), with no Context7 calls and no blocking Stop hooks in either configuration.
 
+### After trimming the fixed context (2026-12-09)
+
+Source: `bench/results/2026-12-09-quality-trim.json`. Same six tasks, model, Claude Code version (2.1.340) and 3 repetitions; seed 1796782841691. claudiao from the branch with agent and skill descriptions capped at 200 characters and the global `CLAUDE.md` and rules without the text the hooks already enforce (~1.3k fewer fixed tokens by `doctor --context`).
+
+| Metric (mean ± sd per run) | claudiao before | claudiao after | vanilla before | vanilla after |
+|---|---|---|---|---|
+| Quality tests passing | 18/18 | 18/18 | 12/18 | 12/18 |
+| Cost (USD) | 0.090 ± 0.006 | 0.085 ± 0.008 | 0.049 ± 0.012 | 0.047 ± 0.008 |
+| Cost per task delivered with quality (USD) | 0.090 | 0.085 | 0.073 | 0.070 |
+| Input tokens per run (incl. cache) | 100753 | 99669 | 71628 | 69998 |
+| Input tokens per turn (incl. cache) | 21546 | 20275 | 16217 | 17468 |
+| Turns | 4.9 ± 1.1 | 5.1 ± 1.5 | 4.5 ± 1.2 | 4.1 ± 1.0 |
+
+- **Quality held:** 18 of 18 again; plain Claude Code failed the same two tasks (no tests in `ts-feature-needs-tests`, weak email validation in `ts-endpoint-create-user`, 3 of 3 each).
+- **Cost:** claudiao cost 5% less per run and about 1.3k fewer input tokens per turn, the size of the cut. But plain Claude Code, which did not change, also cost 4.5% less and moved 1.25k tokens per turn between the two runs, so the difference is within the noise of these runs. What is measured exactly is the cut itself (`doctor --context`); the run shows it did not cost quality. Cost per task delivered with quality is about 21% above plain Claude Code (it was 23%).
+
 ## Limitations
 
 - The sample is small: three repetitions per task. Differences of a few percentage points are noise; the quality gap comes from two tasks where plain Claude Code failed all 3 runs.
