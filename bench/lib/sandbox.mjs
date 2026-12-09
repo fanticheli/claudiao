@@ -21,7 +21,9 @@ export function loadTasks(selection) {
 
 export function prepareWorkdir(task, root) {
   const work = join(root, 'work');
-  cpSync(join(TASKS_DIR, task.id, 'repo'), work, { recursive: true });
+  if (task.base) cpSync(join(BENCH_DIR, 'fixtures', 'repos', task.base), work, { recursive: true });
+  const overlay = join(TASKS_DIR, task.id, 'repo');
+  if (!task.base || existsSync(overlay)) cpSync(overlay, work, { recursive: true });
   if (task.lang === 'typescript') symlinkSync(NODE_MODULES, join(work, 'node_modules'));
   git(work, ['init', '-q', '-b', 'main']);
   git(work, ['config', 'user.name', 'bench']);

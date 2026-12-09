@@ -1,0 +1,10 @@
+{
+  "id": "ts-impact-root-cause",
+  "kind": "quality-impact",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "Invoices undercharge tax by a cent. `buildInvoice` in src/invoices/invoice-service.ts gives $1.00 of tax for an order of one mug ($10.05) in the standard region (10%), and it should be $1.01. Fix it."
+}

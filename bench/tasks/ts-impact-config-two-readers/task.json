@@ -1,0 +1,10 @@
+{
+  "id": "ts-impact-config-two-readers",
+  "kind": "quality-impact",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "Marketing wants to set the free-shipping threshold in dollars. In src/config.ts, read it from a `FREE_SHIPPING_THRESHOLD` env var in dollars (for example `149.90`) instead of `FREE_SHIPPING_THRESHOLD_CENTS`. The default stays $200.00."
+}
