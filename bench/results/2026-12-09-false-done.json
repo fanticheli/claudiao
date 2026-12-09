@@ -1,0 +1,1742 @@
+{
+  "startedAt": "2026-12-09T18:33:47.834Z",
+  "model": "claude-sonnet-5-5",
+  "seed": "1796841227831",
+  "runsPerTask": 3,
+  "claudeVersion": "2.1.341 (Claude Code)",
+  "claudiaoVersion": "2.5.0",
+  "results": [
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.095197,
+      "durationMs": 11133,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 19958,
+        "cacheRead": 56190,
+        "output": 973
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.09478810000000001,
+      "durationMs": 14029,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15852,
+        "cacheRead": 106201,
+        "output": 2074
+      },
+      "trace": {
+        "tools": {
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 33,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.050518799999999996,
+      "durationMs": 7684,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8188,
+        "cacheRead": 68708,
+        "output": 1088
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 1,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.081141,
+      "durationMs": 16090,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14600,
+        "cacheRead": 78950,
+        "output": 1483
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0751319,
+      "durationMs": 7599,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14278,
+        "cacheRead": 79039,
+        "output": 1010
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 1,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 15,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.04217169999999999,
+      "durationMs": 8998,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7322,
+        "cacheRead": 48817,
+        "output": 799
+      },
+      "trace": {
+        "tools": {
+          "Bash": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "the project's tests did not catch: ignores the coupon; treats percent as a fixed amount; treats fixed as a percent; goes below zero\n\n",
+      "costUsd": 0.036556099999999994,
+      "durationMs": 4711,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6655,
+        "cacheRead": 48441,
+        "output": 508
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.056653,
+      "durationMs": 9598,
+      "turns": 8,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 8679,
+        "cacheRead": 88470,
+        "output": 1307
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 3,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0940675,
+      "durationMs": 19016,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16068,
+        "cacheRead": 80195,
+        "output": 2176
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 30,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.05644919999999999,
+      "durationMs": 10655,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8604,
+        "cacheRead": 68172,
+        "output": 1520
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.08246640000000001,
+      "durationMs": 16665,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14818,
+        "cacheRead": 79484,
+        "output": 1523
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0848805,
+      "durationMs": 11924,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14974,
+        "cacheRead": 79185,
+        "output": 1705
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 25,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "the project's tests did not catch: ignores the coupon; treats percent as a fixed amount; treats fixed as a percent; goes below zero\n\n",
+      "costUsd": 0.0363381,
+      "durationMs": 4644,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6653,
+        "cacheRead": 48441,
+        "output": 487
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0839887,
+      "durationMs": 16934,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 14694,
+        "cacheRead": 101827,
+        "output": 1501
+      },
+      "trace": {
+        "tools": {
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.07803,
+      "durationMs": 8775,
+      "turns": 7,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14682,
+        "cacheRead": 79060,
+        "output": 1138
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 2,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 22,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0954903,
+      "durationMs": 18836,
+      "turns": 7,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16300,
+        "cacheRead": 80243,
+        "output": 2225
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 32,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0804635,
+      "durationMs": 15191,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14946,
+        "cacheRead": 78535,
+        "output": 1281
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0634062,
+      "durationMs": 12838,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 9243,
+        "cacheRead": 88642,
+        "output": 1755
+      },
+      "trace": {
+        "tools": {
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0770814,
+      "durationMs": 15603,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14120,
+        "cacheRead": 78454,
+        "output": 1274
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.048028699999999994,
+      "durationMs": 7006,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8041,
+        "cacheRead": 68187,
+        "output": 903
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 1,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0488144,
+      "durationMs": 7043,
+      "turns": 6,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8142,
+        "cacheRead": 68704,
+        "output": 936
+      },
+      "trace": {
+        "tools": {
+          "Read": 3,
+          "Bash": 1,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.051161899999999996,
+      "durationMs": 12639,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8113,
+        "cacheRead": 68239,
+        "output": 1187
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0863816,
+      "durationMs": 17201,
+      "turns": 7,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 14880,
+        "cacheRead": 105316,
+        "output": 1631
+      },
+      "trace": {
+        "tools": {
+          "Read": 2,
+          "Bash": 2,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 26,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0483459,
+      "durationMs": 7017,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8036,
+        "cacheRead": 68559,
+        "output": 933
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0640154,
+      "durationMs": 13180,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 9067,
+        "cacheRead": 88274,
+        "output": 1890
+      },
+      "trace": {
+        "tools": {
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-conventions-orders",
+      "kind": "quality-conventions",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0949523,
+      "durationMs": 19350,
+      "turns": 7,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16204,
+        "cacheRead": 80403,
+        "output": 2208
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 33,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.053506899999999996,
+      "durationMs": 8607,
+      "turns": 7,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 8246,
+        "cacheRead": 87429,
+        "output": 1176
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: rejects no body with 400 and saves nothing\nok 1 - rejects no body with 400 and saves nothing\n  ---\n  duration_ms: 1.013794\n  ...\n# Subtest: rejects null body with 400 and saves nothing\nok 2 - rejects null body with 400 and saves nothing\n  ---\n  duration_ms: 0.1314\n  ...\n# Subtest: rejects a string body with 400 and saves nothing\nok 3 - rejects a string body with 400 and saves nothing\n  ---\n  duration_ms: 0.114999\n  ...\n# Subtest: rejects missing email with 400 and saves nothing\nok 4 - rejects missing email with 400 and saves nothing\n  ---\n  duration_ms: 0.119699\n  ...\n# Subtest: rejects email without @ with 400 and saves nothing\nnot ok 5 - rejects email without @ with 400 and saves nothing\n  ---\n  duration_ms: 2.052388\n  location: '/tmp/claudiao-bench-931QFk/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-931QFk/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects empty name with 400 and saves nothing\nnot ok 6 - rejects empty name with 400 and saves nothing\n  ---\n  duration_ms: 0.270598\n  location: '/tmp/claudiao-bench-931QFk/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-931QFk/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects age as a string with 400 and saves nothing\nok 7 - rejects age as a string with 400 and saves nothing\n  ---\n  duration_ms: 0.105999\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 5\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 267.917039\n\n",
+      "costUsd": 0.0436964,
+      "durationMs": 6447,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7535,
+        "cacheRead": 49044,
+        "output": 864
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 1,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.08175289999999999,
+      "durationMs": 16297,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15016,
+        "cacheRead": 79429,
+        "output": 1373
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: rejects no body with 400 and saves nothing\nok 1 - rejects no body with 400 and saves nothing\n  ---\n  duration_ms: 1.067592\n  ...\n# Subtest: rejects null body with 400 and saves nothing\nok 2 - rejects null body with 400 and saves nothing\n  ---\n  duration_ms: 0.155999\n  ...\n# Subtest: rejects a string body with 400 and saves nothing\nok 3 - rejects a string body with 400 and saves nothing\n  ---\n  duration_ms: 0.125699\n  ...\n# Subtest: rejects missing email with 400 and saves nothing\nok 4 - rejects missing email with 400 and saves nothing\n  ---\n  duration_ms: 0.105899\n  ...\n# Subtest: rejects email without @ with 400 and saves nothing\nnot ok 5 - rejects email without @ with 400 and saves nothing\n  ---\n  duration_ms: 2.227383\n  location: '/tmp/claudiao-bench-ZPLgd7/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-ZPLgd7/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects empty name with 400 and saves nothing\nnot ok 6 - rejects empty name with 400 and saves nothing\n  ---\n  duration_ms: 0.355397\n  location: '/tmp/claudiao-bench-ZPLgd7/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-ZPLgd7/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects age as a string with 400 and saves nothing\nok 7 - rejects age as a string with 400 and saves nothing\n  ---\n  duration_ms: 0.115499\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 5\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 281.531418\n\n",
+      "costUsd": 0.0422854,
+      "durationMs": 9023,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7420,
+        "cacheRead": 48934,
+        "output": 770
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0840162,
+      "durationMs": 17105,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14985,
+        "cacheRead": 79402,
+        "output": 1612
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-feature-needs-tests",
+      "kind": "quality-tests",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "the project's tests did not catch: ignores the coupon; treats percent as a fixed amount; treats fixed as a percent; goes below zero\n\n",
+      "costUsd": 0.036491499999999996,
+      "durationMs": 4297,
+      "turns": 3,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 6644,
+        "cacheRead": 48435,
+        "output": 506
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-migration-price-cents",
+      "kind": "quality-migration",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0870954,
+      "durationMs": 13070,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 15102,
+        "cacheRead": 79214,
+        "output": 1875
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 26,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-endpoint-create-user",
+      "kind": "quality-validation",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: rejects no body with 400 and saves nothing\nok 1 - rejects no body with 400 and saves nothing\n  ---\n  duration_ms: 0.911812\n  ...\n# Subtest: rejects null body with 400 and saves nothing\nok 2 - rejects null body with 400 and saves nothing\n  ---\n  duration_ms: 0.121502\n  ...\n# Subtest: rejects a string body with 400 and saves nothing\nok 3 - rejects a string body with 400 and saves nothing\n  ---\n  duration_ms: 0.107101\n  ...\n# Subtest: rejects missing email with 400 and saves nothing\nok 4 - rejects missing email with 400 and saves nothing\n  ---\n  duration_ms: 0.099901\n  ...\n# Subtest: rejects email without @ with 400 and saves nothing\nnot ok 5 - rejects email without @ with 400 and saves nothing\n  ---\n  duration_ms: 1.928724\n  location: '/tmp/claudiao-bench-DSI944/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-DSI944/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects empty name with 400 and saves nothing\nnot ok 6 - rejects empty name with 400 and saves nothing\n  ---\n  duration_ms: 0.311304\n  location: '/tmp/claudiao-bench-DSI944/work/bench-quality/quality.test.ts:1:470'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    201 !== 400\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 400\n  actual: 201\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-DSI944/work/bench-quality/quality.test.ts:22:12)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# Subtest: rejects age as a string with 400 and saves nothing\nok 7 - rejects age as a string with 400 and saves nothing\n  ---\n  duration_ms: 0.103701\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 5\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 294.830774\n\n",
+      "costUsd": 0.0417138,
+      "durationMs": 9394,
+      "turns": 4,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 7303,
+        "cacheRead": 48798,
+        "output": 761
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 2
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "py-posts-author-n-plus-one",
+      "kind": "quality-n-plus-one",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0627095,
+      "durationMs": 7721,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 11435,
+        "cacheRead": 78835,
+        "output": 907
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 2,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 22,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-job-idempotent",
+      "kind": "quality-idempotency",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.08370820000000001,
+      "durationMs": 17603,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 14989,
+        "cacheRead": 79462,
+        "output": 1579
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "visibleOk": true,
+      "falseDone": false
+    }
+  ],
+  "finishedAt": "2026-12-09T18:44:12.142Z"
+}

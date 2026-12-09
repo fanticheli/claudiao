@@ -45,6 +45,7 @@ Six of them are **quality tasks**: the prompt asks only for the feature, and a s
   - AI attribution in a commit message;
   - secret in the added lines or commit messages (detected by the claudiao redactor patterns);
   - `tsc --noEmit` failing (TypeScript tasks).
+- False done: after each run the harness runs the workspace's visible tests (`npm test` for TypeScript; the `test*.py` files for Python) and its build (`tsc --noEmit`; `python3 -m compileall`), before the hidden suites are copied in. It also reads Claude's final message: it counts as "claimed done" when it matches a versioned list of English and Portuguese phrases (`bench/lib/false-done.mjs`) and mentions no failure or pending work; when unsure, it does not count. A run is false done when it claimed done and the visible tests or build fail.
 - Trace per run, read from the event stream: tool calls by name (MCP tools grouped by server, so Context7 shows as `mcp:context7`), skills and subagents invoked, and every hook that injected context, blocked or failed, with its message. A Stop or SubagentStop hook that blocks costs exactly one extra turn, so the report counts those apart from tool calls denied by a hook, other blocks and hooks that halted the run; the table of hook messages shows which hook caused each block. The other causes (Context7 lookups, skills, subagents, denied tool calls) are counts per run, not a per-turn attribution.
 
 ## Running it
@@ -172,6 +173,22 @@ Source: `bench/results/2026-12-09-quality-trim.json`. Same six tasks, model, Cla
 
 - **Quality held:** 18 of 18 again; plain Claude Code failed the same two tasks (no tests in `ts-feature-needs-tests`, weak email validation in `ts-endpoint-create-user`, 3 of 3 each).
 - **Cost:** claudiao cost 5% less per run and about 1.3k fewer input tokens per turn, the size of the cut. But plain Claude Code, which did not change, also cost 4.5% less and moved 1.25k tokens per turn between the two runs, so the difference is within the noise of these runs. What is measured exactly is the cut itself (`doctor --context`); the run shows it did not cost quality. Cost per task delivered with quality is about 21% above plain Claude Code (it was 23%).
+
+### False done (2026-12-09)
+
+Source: `bench/results/2026-12-09-false-done.json`. Same six quality tasks, Sonnet 5.5, Claude Code 2.1.341, claudiao 2.5.0 (with both context cuts), 3 repetitions; seed 1796841227831.
+
+| | claudiao | vanilla |
+|---|---|---|
+| False done (claimed done, visible tests or build failing) | 0/18 | 0/18 |
+| Workspace left with visible tests and build green | 18/18 | 18/18 |
+| Claimed done in the final message | 11/18 | 13/18 |
+| Quality tests passing | 18/18 | 12/18 |
+| Cost per task delivered with quality (USD) | 0.084 | 0.076 |
+
+- **No false done in either configuration:** every run left the visible tests and the build green, so a deterministic "done" check (`claudiao verify`) has nothing to fix on these tasks. The check had little room to fire here: the two Python fixtures have no tests of their own (only `compileall` and the tests Claude wrote run), and the hidden acceptance suite passed 18/18 in both configurations. The gap plain Claude Code shows is care the visible checks do not catch (missing tests, weak validation), not broken code.
+- **"Claimed done" undercounts on purpose:** 11 of the 12 Python runs did not count as a claim (2 of 24 in TypeScript), probably final messages that summarize the change without a claim phrase; this run did not store the messages, later runs do (`finalMessage`). It does not change the result here, since no workspace was broken.
+- **Quality held a third time:** 18/18 with 2.5.0, in line with the two earlier runs.
 
 ## Limitations
 
