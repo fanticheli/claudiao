@@ -88,12 +88,12 @@ Benchmark task with a PR above 60 lines and a planted bug: does the `independent
 **Measure:** detection rate of the planted bug and cost per review.
 
 #### QUAL-004: Benchmark tasks where checking the impact changes the result
-The quality run covers tests, validation, idempotency, conventions, migrations and N+1, but no task needs Claude to look beyond the file it edits. Add three tasks in TS fixtures with the same layout as the current ones (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`):
+The quality run covers tests, validation, idempotency, conventions, migrations and N+1, but no task needs Claude to look beyond the file it edits. Add three tasks in TS fixtures with the same layout as `ts-conventions-orders` (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`):
 1. a function signature change with 3+ consumers (hidden suite: every consumer still works);
 2. a bug whose cause sits in another module than the symptom (hidden suite fails when only the symptom is patched);
 3. a config read by two services (hidden suite checks both).
 
-The prompt reads like a developer's request, with no hint to check consumers. The fixtures must be big enough that reading the whole repo is not the obvious first step (the current ones total ~330 lines of TS, and vanilla already gets 3/3 on migration and conventions).
+The prompt reads like a developer's request, with no hint to check consumers. The fixtures must be big enough that reading the whole repo is not the obvious first step (the current TS fixtures have 4 to 128 lines each, and vanilla already gets 3/3 on migration and conventions).
 **Done when:** `bench:selftest` proves reference passes and naive fails on the three, and a paid run (3 runs per task, `vanilla` and `claudiao`) shows vanilla failing at least one of them. If both pass everything, the tasks do not discriminate: redo them before QUAL-005.
 
 #### QUAL-005: Experiment — `fact-gate` hook (investigate before editing)
