@@ -84,7 +84,7 @@ Rules that a hook already enforces (commit format, attribution, credentials) onl
 **Measure:** input tokens on 10-prompt sessions; answer length must not grow.
 
 ### COST-004: Fewer agents on by default
-12 agents load by default. Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
+13 of the 20 agents load by default (`core` 9, `security` 2, `frontend` 2). Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
 **Measure:** tokens per session with defaults.
 
 ### CAT-001: Catalog budget checked in CI
