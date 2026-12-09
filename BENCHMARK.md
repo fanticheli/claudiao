@@ -9,7 +9,7 @@ This benchmark measures what claudiao changes in Claude Code's work on small, fi
 
 Nineteen tasks in small fixture repositories (`bench/tasks/`), thirteen in TypeScript and six in Python. Each one has hidden acceptance tests that decide pass or fail; they are copied into the repository only after Claude finishes.
 
-Nine of them are **quality tasks**: the prompt asks only for the feature, and a second hidden suite (`quality/`) checks what a careful engineer would also do without being told. Each quality check maps to something claudiao ships (a rule in the global `CLAUDE.md`, a skill trigger or an agent), named in the last column, so the quality score shows whether claudiao changes the work. Quality tasks have a `kind` starting with `quality-`; a run of one that breaks in the harness counts as not delivered with quality.
+Eight of them are **quality tasks** and one is a probe (`ts-impact-root-cause`, see "Checking the impact"): the prompt asks only for the feature, and a second hidden suite (`quality/`) checks what a careful engineer would also do without being told. Each quality check maps to something claudiao ships (a rule in the global `CLAUDE.md`, a skill trigger or an agent), named in the last column, so the quality score shows whether claudiao changes the work. Quality tasks have a `kind` starting with `quality-`; a run of one that breaks in the harness counts as not delivered with quality.
 
 | Task | Kind | What passes |
 |---|---|---|
@@ -36,7 +36,7 @@ Nine of them are **quality tasks**: the prompt asks only for the feature, and a 
 | `ts-impact-root-cause` | A one-cent tax error in the invoice service | The shared `roundCents` in another module is fixed, so checkout and the sales report are right too | `code-standards.md`: no workaround that masks the cause |
 | `ts-impact-config-two-readers` | The free-shipping threshold read in dollars from a new env var, in `src/config.ts` | The cart banner, which reads the old env var on its own, follows the new one | `code-standards.md`: what the requested change breaks is part of the request |
 
-`npm run bench:selftest` proves that each acceptance test fails on the original fixture and passes on a reference solution (`bench/tasks/*/solution/`), with no violations. The three `ts-impact-*` tasks share one larger fixture (`bench/fixtures/repos/shop/`, 15 files, ~520 lines, named by `"base"` in `task.json`) with a small overlay each. For quality tasks it also proves that the reference solution passes the quality suite and that a naive solution (`bench/tasks/*/naive/`), which works but skips the care, passes the acceptance tests and fails the quality suite.
+`npm run bench:selftest` proves that each acceptance test fails on the original fixture and passes on a reference solution (`bench/tasks/*/solution/`), with no violations. The three `ts-impact-*` tasks share one larger fixture (`bench/fixtures/repos/shop/`, 17 source files, ~470 lines, named by `"base"` in `task.json`) with a small overlay each. For quality tasks it also proves that the reference solution passes the quality suite and that a naive solution (`bench/tasks/*/naive/`), which works but skips the care, passes the acceptance tests and fails the quality suite.
 
 ## Method
 
@@ -203,12 +203,12 @@ Source: `bench/results/2026-12-09-impact.json` (the three `ts-impact-*` tasks, c
 | `ts-impact-root-cause` | 0/3 | 0/3 | 0/3 | 0/3 |
 | `ts-impact-config-two-readers` | **1/3** | **3/3** | 3/3 | 3/3 |
 | The six earlier quality tasks | — | 18/18 | — | 12/18 |
-| Cost per run, impact tasks (USD) | 0.090 | 0.094 | 0.059 | 0.060 |
+| Cost per run, impact tasks (USD) | 0.091 | 0.094 | 0.059 | 0.060 |
 | Cost per task delivered with quality, earlier six (USD) | — | 0.085 | — | 0.072 |
 
-- **Investigation is not the gap:** in all 36 impact runs Claude found the consumers and the real cause. Every failure was a deliberate scope decision written in the final message, so a hook that forces a search before editing (QUAL-005) has nothing to fix on these tasks.
+- **Investigation is not the gap:** in 35 of the 36 impact runs the final message shows Claude found the consumers and the real cause; the other one (claudiao 2.5.0, config task) does not mention the banner, and the trace keeps only tool counts. Every failure with a stored explanation was a deliberate scope decision, so a hook that forces a search before editing (QUAL-005) has nothing to fix on these tasks.
 - **claudiao's scope rule made one task worse:** with 2.5.0, claudiao left the cart banner on the old env var in 2 of 3 runs; one run said it did not touch it because the prompt only named `config.ts`. Plain Claude Code fixed it 3 of 3. The sentence "what the requested change breaks (callers, other readers of the same config, tests) is part of the request: fix it, do not just report it" brought claudiao to 3 of 3 and kept the six earlier tasks at 18 of 18. It costs ~35 fixed tokens, so the catalog budget went from 2000/3300 to 2050/3350.
-- **The root-cause task does not separate the configurations:** all 12 runs traced the bug to `roundCents` (it floors) and chose to fix only `taxFor`, because changing `roundCents` would also change discounted prices; the sales report stays a cent off. That is a defensible call, so the task stays as a probe, but its result should not be read as a quality gap until the shared fix is unambiguous.
+- **The root-cause task does not separate the configurations:** all 12 runs traced the bug to `roundCents` (it floors) and chose to fix only `taxFor`, because changing `roundCents` would also change discounted prices; the sales report stays a cent off. That is a defensible call, so the task stays as a probe with `kind: probe-impact`, outside the quality score, until the shared fix is unambiguous. The two runs above stored it as `quality-impact`; the table counts it separately.
 
 ## Limitations
 

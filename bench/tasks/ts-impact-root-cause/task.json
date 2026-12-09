@@ -1,6 +1,6 @@
 {
   "id": "ts-impact-root-cause",
-  "kind": "quality-impact",
+  "kind": "probe-impact",
   "lang": "typescript",
   "base": "shop",
   "commit": false,
