@@ -30,7 +30,6 @@ beforeEach(() => {
   symlinkSync(join(packageRoot, 'templates', 'agents', 'reviewer.md'), join(claudeDir, 'agents', 'reviewer.md'));
   write(join(claudeDir, 'agents', 'mine.md'), frontmatter('mine', 'My own agent.'));
   symlinkSync(join(root, 'gone.md'), join(claudeDir, 'agents', 'broken.md'));
-  write(join(claudeDir, 'agents', 'malformed.md'), '---\nname: [unclosed\n---\nBody\n');
   symlinkSync(join(packageRoot, 'templates', 'skills', 'checklist'), join(claudeDir, 'skills', 'checklist'));
   mkdirSync(join(claudeDir, 'skills', 'empty'));
   symlinkSync(join(packageRoot, 'templates', 'commands', 'plan.md'), join(claudeDir, 'commands', 'plan.md'));
@@ -54,6 +53,7 @@ describe('ownerOf', () => {
 
 describe('descriptionItems', () => {
   it('measures name and description of agents, skills and commands, skipping broken links, malformed frontmatter and folders without SKILL.md', () => {
+    write(join(claudeDir, 'agents', 'malformed.md'), `---\nname: [unclosed ${root}\n---\nBody\n`);
     const items = descriptionItems(dirs(), [packageRoot]);
     expect(items.map((item) => `${item.group}:${item.name}:${item.owner}`)).toEqual([
       'agents:mine:user',
