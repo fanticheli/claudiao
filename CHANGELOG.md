@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The benchmark reports **false done**: runs where Claude's final message claims the task is done while the workspace's visible tests or build fail (a versioned list of English and Portuguese phrases, conservative when unsure). The selftest covers the four combinations and broken TypeScript and Python workspaces, and now also requires every reference solution to keep the visible tests green. First run (`bench/results/2026-12-09-false-done.json`): 0 of 18 in both configurations.
+- Three benchmark tasks where checking the impact matters (`ts-impact-*`), on a shared, larger fixture (`bench/fixtures/repos/shop/`, picked with `"base"` in `task.json`): a signature change with three consumers that still compile, a bug whose cause is in another module, and a config with a second reader. In 35 of 36 runs the final message shows Claude found every consumer and cause, so the `fact-gate` experiment is parked. The root-cause task is a probe (`kind: probe-impact`), outside the quality score, because every run in both configurations declined to change the shared rounding for a defensible reason.
+
+### Changed
+
+- The scope rule in `code-standards.md` now says that what the requested change breaks (callers, other readers of the same config, tests) is part of the request. With 2.5.0, claudiao left a second config reader broken in 2 of 3 runs while plain Claude Code fixed it 3 of 3; with the sentence, claudiao fixed it 3 of 3 and kept the six earlier quality tasks at 18 of 18. The catalog budget goes from 2000/3300 to 2050/3350 fixed tokens for it.
 
 ## [2.5.0] — 2026-12-09
 

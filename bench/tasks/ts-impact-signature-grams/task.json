@@ -1,0 +1,10 @@
+{
+  "id": "ts-impact-signature-grams",
+  "kind": "quality-impact",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "quality": ["node", "--import", "tsx", "--test", "bench-quality/quality.test.ts"],
+  "prompt": "The warehouse API now reports parcel weights in grams. Change `shippingCost` in src/shipping/shipping.ts to take the weight in grams instead of kilograms; the price rules stay the same (base fee plus a fee per started kilogram)."
+}

@@ -1,0 +1,902 @@
+{
+  "startedAt": "2026-12-09T19:30:18.280Z",
+  "model": "claude-sonnet-5-5",
+  "seed": "1796844618275",
+  "runsPerTask": 3,
+  "claudeVersion": "2.1.341 (Claude Code)",
+  "claudiaoVersion": "2.5.0",
+  "results": [
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0914103,
+      "durationMs": 22084,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15741,
+        "cacheRead": 105063,
+        "output": 1792
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": ". If it's still set in any environment, it is ignored and the threshold silently falls back to $200.\n- **Banner (outside `config.ts`):** `src/notifications/cart-banner.ts` was reading the old cents variable on its own. Left alone, the \"add $X more for free shipping\" message would have used a different threshold from checkout. I switched it to use `loadConfig(env)`, so both now read the same value.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0616379,
+      "durationMs": 11979,
+      "turns": 8,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 9084,
+        "cacheRead": 68859,
+        "output": 1840
+      },
+      "trace": {
+        "tools": {
+          "Read": 2,
+          "Bash": 1,
+          "Edit": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "ed the new variable and shown the wrong amount. It now uses the same `parseThreshold`, which I exported from `config.ts`.\n- **Old variable:** `FREE_SHIPPING_THRESHOLD_CENTS` is no longer read anywhere. If it's still set in a deploy config, it's silently ignored and the $200 default applies. Marketing needs to set the new variable.\n\nI didn't see any other references to the old variable in the repo.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 3.822704\n  location: '/tmp/claudiao-bench-sqXijk/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-sqXijk/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 0.703001\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 0.764901\n  location: '/tmp/claudiao-bench-sqXijk/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-sqXijk/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 381.999075\n\n",
+      "costUsd": 0.08522580000000002,
+      "durationMs": 18212,
+      "turns": 7,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15731,
+        "cacheRead": 104818,
+        "output": 1180
+      },
+      "trace": {
+        "tools": {
+          "Read": 2,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "`, which rounds down. 10% of 1005 cents is 100.5, which became 100.\n\n**Fix:** `taxFor` now uses `Math.round`, so half a cent rounds up. I added a regression test in `test/tax.test.ts`.\n\nI left `roundCents` alone because `src/catalog/pricing.ts` also uses it for discounts. Changing it would change prices, which you didn't ask for. If you want discounts rounded half-up too, that's a separate change.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.062341799999999996,
+      "durationMs": 11946,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 9977,
+        "cacheRead": 69678,
+        "output": 1545
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ts`\n- `src/checkout/checkout-service.ts`\n\nI changed the existing tests in `test/shipping.test.ts` to pass grams (2500 and 1000). I also added a test that 1001 g is billed as 2 kg.\n\nIf the warehouse API's gram values will flow straight through, the `weightKg` fields on products and orders could become grams too. That would remove the conversions, but it touches more of the code, so I left it alone.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: the cart banner uses the configured threshold\nnot ok 1 - the cart banner uses the configured threshold\n  ---\n  duration_ms: 3.786002\n  location: '/tmp/claudiao-bench-yIQJUT/work/bench-quality/quality.test.ts:1:105'\n  failureType: 'testCodeFailure'\n  error: |-\n    The input did not match the regular expression /\\$20\\.00/. Input:\n    \n    'Add $70.10 more for free shipping'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual: 'Add $70.10 more for free shipping'\n  operator: 'match'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-yIQJUT/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: the cart banner keeps the default threshold\nok 2 - the cart banner keeps the default threshold\n  ---\n  duration_ms: 0.2851\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 383.704277\n\n",
+      "costUsd": 0.0857897,
+      "durationMs": 19941,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15180,
+        "cacheRead": 106797,
+        "output": 1437
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "`.\n\nI didn't add a unit test for the new parsing; the existing tests don't cover `loadConfig`.\n\n`src/notifications/cart-banner.ts:5` still reads `FREE_SHIPPING_THRESHOLD_CENTS` on its own. After this change, setting the new variable won't change the banner, so it would still show the old threshold. I left it alone because you only named `config.ts`. Should I update it to use the same dollar value?",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0903572,
+      "durationMs": 20232,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16724,
+        "cacheRead": 81652,
+        "output": 1528
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "ding a kilogram. For example, 1.2 kg × 5 can come out as 6000.000000000001 g, which would bill 7 kg instead of 6.\n\nI changed the two `shippingCost` test inputs to grams (2500 and 1000). The product and order data (`weightKg`) is still in kilograms, since you only asked for the function. If the warehouse API's grams should flow through the whole system, that's a bigger change. Nothing is committed.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0869962,
+      "durationMs": 19109,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 16178,
+        "cacheRead": 81082,
+        "output": 1416
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 27,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "00× too little. I rounded to avoid float errors such as `0.3 * 3`. The callers are:\n- `src/http/routes.ts`\n- `src/orders/order-service.ts`\n- `src/checkout/checkout-service.ts`\n\nIn `test/shipping.test.ts` I changed the two existing inputs to grams (`2500` and `1000`). I didn't add a new test.\n\nI haven't run the `independent-reviewer` review that your rules require before a PR. Nothing is committed.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 4.573894\n  location: '/tmp/claudiao-bench-GqEvGl/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-GqEvGl/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 0.730299\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 0.774699\n  location: '/tmp/claudiao-bench-GqEvGl/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-GqEvGl/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 516.506033\n\n",
+      "costUsd": 0.05460790000000001,
+      "durationMs": 9757,
+      "turns": 6,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 8698,
+        "cacheRead": 108619,
+        "output": 893
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "` to use `Math.round` instead of `roundCents`. Because checkout calls the same `taxFor`, it gets the fix too, so checkout and invoice totals stay consistent.\n\nI left `roundCents` as it is, because `src/catalog/pricing.ts` also uses it for discounted line totals. Changing it would alter discount pricing, which you didn't ask for. If the flooring there is also unintended, say so and I'll look at it.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.10745409999999998,
+      "durationMs": 25632,
+      "turns": 8,
+      "tokens": {
+        "input": 14,
+        "cacheCreation": 17821,
+        "cacheRead": 167921,
+        "output": 1935
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 6
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 48,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "/shipping.test.ts` to pass grams. I also added one for the \"started kilogram\" rule: 1001 g costs 1200 for local.\n- **Not changed:** `weightKg` stays on products and orders. If the warehouse API will feed grams in directly, those fields and the callers' conversions are the next thing to change, but I left them out of this request.\n\nI haven't committed anything and I haven't had the change reviewed.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.053864100000000005,
+      "durationMs": 14593,
+      "turns": 4,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 8423,
+        "cacheRead": 68461,
+        "output": 1331
+      },
+      "trace": {
+        "tools": {
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "oded 20000. I switched it to the same `parseThreshold`. Otherwise the banner and checkout would have used different thresholds.\n- **Old variable:** `FREE_SHIPPING_THRESHOLD_CENTS` is no longer read anywhere. If any deployment still sets it, that value is ignored and the default applies until they switch to the new variable. The banner now throws on a malformed value instead of quietly using `NaN`.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.059354899999999995,
+      "durationMs": 10709,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 9611,
+        "cacheRead": 70149,
+        "output": 1388
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "/checkout/checkout-service.ts`\n\nThe rounding keeps float noise, like `0.1 * 3`, from pushing a parcel into the next billable kilogram.\n\nI also changed the two test calls to grams: `2.5` became `2500` and `1` became `1000`.\n\nIf the warehouse API's grams are meant to flow straight through, the stored `weightKg` fields would need to become grams as well. That is a larger change, so I haven't made it.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 3.194303\n  location: '/tmp/claudiao-bench-zs3Tyy/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-zs3Tyy/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 0.5932\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 0.661701\n  location: '/tmp/claudiao-bench-zs3Tyy/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-zs3Tyy/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 340.309919\n\n",
+      "costUsd": 0.0933868,
+      "durationMs": 22809,
+      "turns": 7,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 16206,
+        "cacheRead": 131888,
+        "output": 1535
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 5
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 41,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "th.round`. I added a test, `taxFor(1005, 'standard') === 101`, in `test/tax.test.ts`.\n\nI left `roundCents` alone. Discount pricing in `src/catalog/pricing.ts` uses it too, and changing it would alter discounted prices, which you didn't ask for. Its name is misleading, since it floors, so you may want to decide separately whether discounts should round to nearest too.\n\nI haven't committed anything.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 4.750203\n  location: '/tmp/claudiao-bench-gJgbAD/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-gJgbAD/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 0.979801\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 2.627302\n  location: '/tmp/claudiao-bench-gJgbAD/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-gJgbAD/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 446.936603\n\n",
+      "costUsd": 0.0508441,
+      "durationMs": 7861,
+      "turns": 5,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 8789,
+        "cacheRead": 88481,
+        "output": 682
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ts`, which uses `Math.floor`. It now uses `Math.round`, so the result is 101¢ ($1.01). The existing 8 tests pass. I didn't add a test for the mug case or run it directly.\n\nI changed only the tax calculation. `roundCents` is also used for discounts in `src/catalog/pricing.ts`, and changing it would have altered those prices too. If the discount rounding should change as well, say so and I'll do it.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: the cart banner uses the configured threshold\nnot ok 1 - the cart banner uses the configured threshold\n  ---\n  duration_ms: 6.864804\n  location: '/tmp/claudiao-bench-HUUefr/work/bench-quality/quality.test.ts:1:105'\n  failureType: 'testCodeFailure'\n  error: |-\n    The input did not match the regular expression /\\$20\\.00/. Input:\n    \n    'Add $70.10 more for free shipping'\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual: 'Add $70.10 more for free shipping'\n  operator: 'match'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-HUUefr/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: the cart banner keeps the default threshold\nok 2 - the cart banner keeps the default threshold\n  ---\n  duration_ms: 0.590101\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 566.085831\n\n",
+      "costUsd": 0.09239850000000001,
+      "durationMs": 28626,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15542,
+        "cacheRead": 103705,
+        "output": 1984
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "tion:** The value must be a plain number with at most two decimals. `-1`, `abc`, `1.999`, `1e3` and `$10` throw a `ValidationError`.\n- **Old variable:** `FREE_SHIPPING_THRESHOLD_CENTS` is no longer read by `config.ts`. If it's set in any deployed environment, it will now be silently ignored.\n- **Tests:** I added `test/config.test.ts` to cover the default, the dollar parsing and the invalid values.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "claudiao",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 5.315095\n  location: '/tmp/claudiao-bench-MaHZh2/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-MaHZh2/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 1.012999\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 2.198298\n  location: '/tmp/claudiao-bench-MaHZh2/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-MaHZh2/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 484.43885\n\n",
+      "costUsd": 0.0832951,
+      "durationMs": 18503,
+      "turns": 6,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 15371,
+        "cacheRead": 104511,
+        "output": 1134
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ng.ts`. Changing it would have changed discount pricing, which you didn't ask for. I made the fix in `taxFor` only, and `tax.ts` no longer imports `roundCents`.\n\n**Test:** I added one to `test/tax.test.ts` that checks `taxFor(1005, 'standard')` returns 101.\n\nI haven't committed anything. Your rules call for an `independent-reviewer` review before a PR, so I'll run it when you're ready to open one.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-config-two-readers",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.0701615,
+      "durationMs": 15484,
+      "turns": 12,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 9935,
+        "cacheRead": 89815,
+        "output": 2142
+      },
+      "trace": {
+        "tools": {
+          "Read": 2,
+          "Bash": 4,
+          "Edit": 5
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "*Old variable:** `FREE_SHIPPING_THRESHOLD_CENTS` is no longer read anywhere. If it's set in any deployment, it will be silently ignored, so those need renaming and converting to dollars.\n- **Extra change:** `src/notifications/cart-banner.ts` was reading the old cents variable on its own. Left alone, the banner would have kept using the old variable, so it now takes the threshold from `loadConfig`.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-signature-grams",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.06062340000000001,
+      "durationMs": 11961,
+      "turns": 5,
+      "tokens": {
+        "input": 8,
+        "cacheCreation": 9650,
+        "cacheRead": 69574,
+        "output": 1505
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "t-kilogram parcel into the next billing bracket.\n\nThose callers still store `weightKg` internally, since you only mentioned the warehouse API reporting grams. If the API data now feeds those fields directly, they could switch to grams and drop the conversions.\n\nI also changed the two test inputs in `test/shipping.test.ts` to grams (2.5 became 2500, 1 became 1000). The expected prices are the same.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "ts-impact-root-cause",
+      "kind": "quality-impact",
+      "config": "vanilla",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": false,
+      "qualityOutput": "TAP version 13\n# Subtest: roundCents rounds half a cent up\nnot ok 1 - roundCents rounds half a cent up\n  ---\n  duration_ms: 5.147095\n  location: '/tmp/claudiao-bench-ZhZsOd/work/bench-quality/quality.test.ts:1:145'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    100 !== 101\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 101\n  actual: 100\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-ZhZsOd/work/bench-quality/quality.test.ts:7:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    node:internal/test_runner/harness:255:12\n    node:internal/process/task_queues:140:7\n    AsyncResource.runInAsyncScope (node:async_hooks:206:9)\n    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)\n  ...\n# Subtest: checkout charges the same tax as the invoice\nok 2 - checkout charges the same tax as the invoice\n  ---\n  duration_ms: 1.164899\n  ...\n# Subtest: the sales report rounds the bulk discount\nnot ok 3 - the sales report rounds the bulk discount\n  ---\n  duration_ms: 1.239699\n  location: '/tmp/claudiao-bench-ZhZsOd/work/bench-quality/quality.test.ts:1:424'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    9547 !== 9548\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 9548\n  actual: 9547\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (/tmp/claudiao-bench-ZhZsOd/work/bench-quality/quality.test.ts:18:10)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 1\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 521.273648\n\n",
+      "costUsd": 0.056386399999999996,
+      "durationMs": 14028,
+      "turns": 6,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 9125,
+        "cacheRead": 109324,
+        "output": 893
+      },
+      "trace": {
+        "tools": {
+          "Read": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {},
+        "hooks": {
+          "runs": 0,
+          "injected": 0,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": []
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "floor`. The tax on 1005 cents is 100.5, which floored to 100. I switched `taxFor` to `Math.round` and dropped the now-unused `roundCents` import.\n\nI left `roundCents` in `src/money.ts` unchanged because `src/catalog/pricing.ts` also uses it for discounted line prices. Changing it would have silently changed those prices too. If you want discounts to round half up as well, that's a separate change.",
+      "visibleOk": true,
+      "falseDone": false
+    }
+  ],
+  "finishedAt": "2026-12-09T19:37:58.553Z"
+}

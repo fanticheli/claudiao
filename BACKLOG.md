@@ -35,8 +35,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
-| P1 | QUAL-004 | Benchmark tasks where checking the impact matters | High | M | — |
-| P1 | QUAL-005 | Experiment: `fact-gate` hook | Medium | L | QUAL-004 |
 | P1 | COST-007 | Model per agent | Medium | S | — |
 | P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
 | P1 | DOC-002 | README links and generated counts | Medium | S | — |
@@ -60,6 +58,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | QUAL-006 | `claudiao verify` and `/verify` | Low | L | a task with false done |
 | P2 | LEARN-001 | `session-insights` with measured countermeasures | Low | L | CAT-002 |
 | P2 | — | QA-002, FEAT-011, FEAT-012, DOC-001 | Low | S–M | — |
+| P2 | QUAL-005 | Experiment: `fact-gate` hook (parked: no investigation gap measured) | Low | L | a task where Claude misses a consumer |
 
 ---
 
@@ -80,25 +79,6 @@ The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOT
 ---
 
 ## P1 — Find the next quality gap, then trust and adoption
-
-### QUAL-004: Benchmark tasks where checking the impact changes the result
-The quality run covers tests, validation, idempotency, conventions, migrations and N+1, but no task needs Claude to look beyond the file it edits. Add three tasks in TS fixtures with the same layout as `ts-conventions-orders` (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`):
-1. a function signature change with 3+ consumers (hidden suite: every consumer still works);
-2. a bug whose cause sits in another module than the symptom (hidden suite fails when only the symptom is patched);
-3. a config read by two services (hidden suite checks both).
-
-The prompt reads like a developer's request, with no hint to check consumers. The fixtures must be big enough that reading the whole repo is not the obvious first step (the current TS fixtures have 4 to 128 lines each, and vanilla already gets 3/3 on migration and conventions).
-**Done when:** `bench:selftest` proves reference passes and naive fails on the three, and a paid run (3 runs per task, `vanilla` and `claudiao`) shows vanilla failing at least one of them. If both pass everything, the tasks do not discriminate: redo them before QUAL-005.
-
-### QUAL-005: Experiment — `fact-gate` hook (investigate before editing)
-Blocked by QUAL-004 showing a gap. A PreToolUse hook that denies an edit to an existing file until the transcript shows a search for that file's name, path or exported symbols (reading only the file itself does not count), and tells Claude what to check (consumers and tests for code, rollback for schemas, readers for config). It allows new files, exempt globs (docs, tests, lockfiles), escapes after 2 denials per file and 15 per session, has a kill switch (`CLAUDIAO_FACT_GATE=0`) and fails open on any error. Concept inspired by the "deny → force → allow" `gateguard` from ECC, with the release verified in the transcript instead of granted on the second try.
-
-Before code:
-- confirm in the current Claude Code hooks docs the PreToolUse payload, how a deny message reaches the model, the transcript format and the list of edit tools, and whether a subagent or a headless run (`claude -p`) can be told apart. The benchmark runs headless, so the gate has to be on there or it measures nothing;
-- decision rules: default only with +10 points in hidden-suite pass rate against `claudiao`, outside the spread, and at most +15% cost per 10 points; opt-in module if the gain is positive but smaller or within noise; drop it if the gain is zero or negative. With 3 tasks, use 5 runs per task and config: 10 points over 15 runs is 1.5 runs, inside the noise.
-
-Each denial costs one extra turn with the full context, which pulls against the P0 cuts. Ships as an opt-in `fact-gate` module; doctor stats and telemetry counts only if it goes to the defaults.
-**Done when:** the result, positive or negative, is in `BENCHMARK.md`. A negative result removes the hook and keeps the QUAL-004 tasks.
 
 ### COST-007: Model per agent
 13 of the 20 agents pin `model: opus`, stack specialists included. Keep `opus` only on `architect`, `security-auditor`, `security-redteam` and `independent-reviewer`; the others use `sonnet`. Allow an override in `local.json` (`agents.<name>.model`).
@@ -128,6 +108,16 @@ CI runs only on `ubuntu-latest`. Hooks are `.mjs` precisely to be cross-platform
 ---
 
 ## P2 — Medium term
+
+### QUAL-005: Experiment — `fact-gate` hook (investigate before editing)
+Parked: the three impact tasks (2026-12-09, `BENCHMARK.md` "Checking the impact") found no investigation gap. In 35 of 36 runs the final message shows Claude found every consumer and the real cause (the other does not say); the failures were deliberate scope decisions, which the scope-rule sentence in `code-standards.md` fixed for claudiao. Revisit only if a task shows Claude editing without finding a consumer. A PreToolUse hook that denies an edit to an existing file until the transcript shows a search for that file's name, path or exported symbols (reading only the file itself does not count), and tells Claude what to check (consumers and tests for code, rollback for schemas, readers for config). It allows new files, exempt globs (docs, tests, lockfiles), escapes after 2 denials per file and 15 per session, has a kill switch (`CLAUDIAO_FACT_GATE=0`) and fails open on any error. Concept inspired by the "deny → force → allow" `gateguard` from ECC, with the release verified in the transcript instead of granted on the second try.
+
+Before code:
+- confirm in the current Claude Code hooks docs the PreToolUse payload, how a deny message reaches the model, the transcript format and the list of edit tools, and whether a subagent or a headless run (`claude -p`) can be told apart. The benchmark runs headless, so the gate has to be on there or it measures nothing;
+- decision rules: default only with +10 points in hidden-suite pass rate against `claudiao`, outside the spread, and at most +15% cost per 10 points; opt-in module if the gain is positive but smaller or within noise; drop it if the gain is zero or negative. With 3 tasks, use 5 runs per task and config: 10 points over 15 runs is 1.5 runs, inside the noise.
+
+Each denial costs one extra turn with the full context, which pulls against the P0 cuts. Ships as an opt-in `fact-gate` module; doctor stats and telemetry counts only if it goes to the defaults.
+**Done when:** the result, positive or negative, is in `BENCHMARK.md`. A negative result removes the hook and keeps the QUAL-004 tasks.
 
 ### HAND-001: Reliable session handoff
 Evolve `claudiao-handoff-reminder`, which today writes a handoff only on Stop of long sessions and lets the model write everything:
@@ -214,7 +204,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.
