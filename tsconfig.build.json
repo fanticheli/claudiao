@@ -4,6 +4,7 @@
     "node_modules",
     "dist",
     "**/*.test.ts",
-    "**/__tests__/**"
+    "**/__tests__/**",
+    "src/scripts/**"
   ]
 }
