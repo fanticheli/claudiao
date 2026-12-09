@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The global `CLAUDE.md` and the `code-standards` and `strict-code` rules are ~45% shorter (~660 fewer fixed tokens with the default modules). Rules a hook already enforces (commit format, AI attribution, credentials, comments, English identifiers) keep one line each; the hook's message carries the detail when it blocks. The delegation combinations table and the "create a skill first" instruction are gone. The quality rules (tests, input validation, explicit errors, structured logs, idempotency, PR scope) are unchanged.
+- The global `CLAUDE.md` and the `code-standards` and `strict-code` rules are ~45% shorter (~660 fewer fixed tokens with the default modules). Rules a hook already enforces (commit format, AI attribution, credentials, comments, English identifiers) keep one line each; the hook's message carries the detail when it blocks. The delegation combinations table and the "create a skill first" instruction are gone. The quality rules (tests, input validation, explicit errors, structured logs, idempotency, PR scope) are unchanged. A rerun of the six quality tasks with both cuts (`bench/results/2026-12-09-quality-trim.json`) kept 18/18 at $0.085 per run (was $0.090), about 1.3k fewer input tokens per turn.
 - Agent and skill descriptions are at most 200 characters (they averaged ~350): what the item does and when to use it, without long lists of example phrases. Descriptions load in every session, so this cuts ~680 fixed tokens with the default modules and ~970 with all of them.
 
 ### Fixed
