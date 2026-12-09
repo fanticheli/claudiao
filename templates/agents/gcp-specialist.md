@@ -1,6 +1,6 @@
 ---
 name: gcp-specialist
-description: Senior Google Cloud Platform specialist. Cloud Run, GKE, BigQuery, Cloud Functions, Terraform and GCP solution architecture. Use when architecting GCP solutions, writing Terraform for GCP, optimizing BigQuery queries, or when user says "how do I do this on GCP", "which GCP service should I use", "my BigQuery bill is high", "I need to run a container on Google Cloud".
+description: Senior Google Cloud specialist for Cloud Run, GKE, BigQuery, Cloud Functions and Terraform. Use when designing GCP solutions, cutting BigQuery cost or picking a GCP service.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: cloud

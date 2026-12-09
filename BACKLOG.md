@@ -32,11 +32,10 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 | Tier | ID | What | Value | Effort | Depends on |
 |---|---|---|---|---|---|
-| P0 | COST-003 | Shorter agent and skill descriptions | High | S | — |
 | P0 | COST-005 | No duplicated rules between text and hooks | High | S | — |
 | P0 | COST-006 | Brevity reminder without repetition | Medium | S | — |
 | P0 | COST-004 | Fewer agents on by default | High | M | — |
-| P0 | CAT-001 | Catalog budget checked in CI | High | M | COST-003 |
+| P0 | CAT-001 | Catalog budget checked in CI | High | M | — |
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Confirm the automatic npm publish | Medium | S | next release |
@@ -71,10 +70,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 Every cut reports its saving with `claudiao doctor --context` (before and after). After the last cut, one rerun of the six quality tasks (3 runs, `vanilla` and `claudiao`) must keep 18/18.
 
-### COST-003: Shorter agent and skill descriptions
-Descriptions average ~350 characters and load every session. Target ≤200 characters each: what the agent does and 2–3 triggers, with no long lists of example phrases. The length check lands with CAT-001.
-**Measure:** tokens per session before and after; skill and agent triggering must not drop (spot check with the existing trigger phrases).
-
 ### COST-005: No duplicated rules between text and hooks
 Rules that a hook already enforces (commit format, attribution, credentials) only need one line in `code-standards.md` and the global `CLAUDE.md`; the hook's message carries the detail when it fires. Target: global `CLAUDE.md` + rules under 3 KB. Keep the test and input-validation rules whole: they are the quality gap the benchmark found.
 **Measure:** tokens per session; zero commit and attribution violations in the benchmark.
@@ -88,7 +83,7 @@ Rules that a hook already enforces (commit format, attribution, credentials) onl
 **Measure:** tokens per session with defaults.
 
 ### CAT-001: Catalog budget checked in CI
-A versioned `catalog-budget.json` with the maximum fixed tokens for the defaults and for all modules, and the maximum description length. `npm run catalog:check` computes the fixed tokens from `templates/`, reusing the `doctor --context` estimate, and fails when a budget or a description limit is exceeded, when the trigger table of the global `CLAUDE.md` cites an agent or skill that does not exist, or when a frontmatter is invalid. A CI job runs it and writes the delta against the base branch in the job summary ("+412 tokens in defaults"). Raising a budget means editing the file in the same PR, so the cost shows in review. Idea from ECC's `context-budget`.
+A versioned `catalog-budget.json` with the maximum fixed tokens for the defaults and for all modules, and the maximum description length (200 characters, the limit the descriptions already meet). `npm run catalog:check` computes the fixed tokens from `templates/`, reusing the `doctor --context` estimate, and fails when a budget or a description limit is exceeded, when the trigger table of the global `CLAUDE.md` cites an agent or skill that does not exist, or when a frontmatter is invalid. A CI job runs it and writes the delta against the base branch in the job summary ("+412 tokens in defaults"). Raising a budget means editing the file in the same PR, so the cost shows in review. Idea from ECC's `context-budget`.
 **Done when:** the budgets are set right after the P0 cuts and a PR that inflates the catalog fails CI.
 
 ### BENCH-001: Cost per module
@@ -232,7 +227,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), quality benchmark tasks (BENCH-002/003):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), quality benchmark tasks (BENCH-002/003):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.

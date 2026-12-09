@@ -1,6 +1,6 @@
 ---
 name: database-specialist
-description: Senior specialist in relational and NoSQL databases. Modeling, query optimization, indexes, migrations, performance, replication and database choice. Use when designing data models, optimizing slow queries, creating migrations, or when user says "my query is slow", "how should I index this table", "zero-downtime migration", "which database should I use for this".
+description: Senior relational and NoSQL database specialist for modeling, indexes, slow queries, zero-downtime migrations and database choice. Use when a query is slow or a schema or migration is being designed.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: dev

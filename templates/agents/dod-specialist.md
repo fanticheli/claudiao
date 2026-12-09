@@ -1,6 +1,6 @@
 ---
 name: dod-specialist
-description: Specialist in Definition of Done and quality criteria. Creates, reviews and refines realistic, measurable and progressive DoDs for teams, projects or user stories. Use when creating or reviewing quality criteria, or when user says "create a DoD", "what should our definition of done be", "review our DoD", "this task is done, check it".
+description: Definition of Done specialist. Writes and reviews realistic, measurable DoDs for teams, projects or stories. Use when creating or reviewing quality criteria or checking whether a task is done.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 category: planning

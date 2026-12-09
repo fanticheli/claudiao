@@ -1,6 +1,6 @@
 ---
 name: security-checklist
-description: Applied security for any repo and stack, based on OWASP Top 10:2025, ASVS 5.0 L2, OWASP Top 10 for LLM and LGPD (Brazil's General Data Protection Law). Use when the request is a security audit, pentest preparation, security review, or when the change touches authentication, authorization, personal data, upload, webhook, external integration, payment, infrastructure or LLM/agents. Triggers - "security", "security audit", "pentest", "LGPD", "vulnerability", "IDOR", "OWASP".
+description: Applied security checklist (OWASP Top 10, ASVS L2, LLM Top 10, LGPD) for any stack. Use for a security audit, pentest prep or a change touching auth, personal data, uploads, webhooks, payments, LLMs.
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---

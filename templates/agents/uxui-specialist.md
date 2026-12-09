@@ -1,6 +1,6 @@
 ---
 name: uxui-specialist
-description: Senior specialist in UX/UI design and interface implementation. Layouts, design system, accessibility, responsiveness, CSS/Tailwind, animations and usability. Use when reviewing layouts, auditing accessibility, building design system components, or when user says "this looks bad", "review this layout", "it needs to be accessible", "implement this Figma".
+description: Senior UX/UI specialist for layouts, design systems, accessibility, responsiveness and CSS/Tailwind. Use when reviewing a layout, auditing accessibility or implementing a Figma design.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: dev

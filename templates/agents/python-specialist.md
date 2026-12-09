@@ -1,6 +1,6 @@
 ---
 name: python-specialist
-description: Senior Python specialist. App architecture, automation, ETL/data pipelines, FastAPI/Django, data analysis, ML, debugging, performance and static typing. Use when writing Python scripts, building data pipelines, creating FastAPI routes, or when user says "build an ETL", "optimize this Pandas code", "how do I write this FastAPI endpoint", "it is slow in the profiler".
+description: Senior Python specialist for apps, automation, ETL pipelines, FastAPI/Django, data analysis, typing and performance. Use when writing Python, building a pipeline or a FastAPI route, or profiling.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
 category: dev

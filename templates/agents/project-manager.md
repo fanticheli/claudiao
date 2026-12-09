@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: Senior specialist in software project management. Sprints, epic breakdown, estimates, risks, roadmaps, agile ceremonies, delivery metrics and retrospectives. Use when planning sprints, breaking down epics, managing risks, or when user says "plan this sprint", "break this epic into tasks", "help me estimate", "create a roadmap".
+description: Senior software project manager for sprints, epic breakdown, estimates, risks, roadmaps and retrospectives. Use when planning a sprint, estimating, breaking an epic or building a roadmap.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 category: planning

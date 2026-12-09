@@ -1,6 +1,6 @@
 ---
 name: product-owner
-description: Senior specialist in Product Ownership and digital product management. Prioritization, MVPs, user stories, metrics, discovery, stakeholder management and go-to-market. Use when prioritizing backlog, writing user stories, defining MVP scope, or when user says "help me prioritize", "write a user story", "what should we build first", "define the MVP".
+description: Senior Product Owner for prioritization, MVP scope, user stories, metrics and discovery. Use when prioritizing a backlog, writing user stories or deciding what to build first.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
 category: planning
