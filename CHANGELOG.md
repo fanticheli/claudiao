@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The benchmark reports **false done**: runs where Claude's final message claims the task is done while the workspace's visible tests or build fail (a versioned list of English and Portuguese phrases, conservative when unsure). The selftest covers the four combinations and broken TypeScript and Python workspaces, and now also requires every reference solution to keep the visible tests green. First run (`bench/results/2026-12-09-false-done.json`): 0 of 18 in both configurations.
+
 ## [2.5.0] — 2026-12-09
 
 ### Added

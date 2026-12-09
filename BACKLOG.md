@@ -35,9 +35,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
-| P1 | BENCH-005 | "False done" metric in the benchmark | High | S | — |
 | P1 | QUAL-004 | Benchmark tasks where checking the impact matters | High | M | — |
-| P1 | QUAL-006 | `claudiao verify` and `/verify` | High | L | BENCH-005 |
 | P1 | QUAL-005 | Experiment: `fact-gate` hook | Medium | L | QUAL-004 |
 | P1 | COST-007 | Model per agent | Medium | S | — |
 | P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
@@ -59,6 +57,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | COST-002 | Stop hooks that block only when needed | Low | S | — |
 | P2 | QUAL-001 | Credential guard that keeps the work going | Low | M | — |
 | P2 | QUAL-002 | Lint on the turn, not on every edit | Low | S | — |
+| P2 | QUAL-006 | `claudiao verify` and `/verify` | Low | L | a task with false done |
 | P2 | LEARN-001 | `session-insights` with measured countermeasures | Low | L | CAT-002 |
 | P2 | — | QA-002, FEAT-011, FEAT-012, DOC-001 | Low | S–M | — |
 
@@ -82,10 +81,6 @@ The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOT
 
 ## P1 — Find the next quality gap, then trust and adoption
 
-### BENCH-005: "False done" metric in the benchmark
-At the end of each run, the harness runs the workspace's visible build and tests (`visible_ok`) and classifies the agent's final message as "claimed done" with a versioned list of phrases in English and Portuguese (conservative: when unsure, no). **False done** = claimed done and `visible_ok` false. It goes into the standard report, so every later experiment gets it. The selftest covers the four combinations.
-**Done when:** a rerun of the quality tasks reports false done for `vanilla` and `claudiao`. If it is close to zero in both, QUAL-006 has nothing to prove on these tasks.
-
 ### QUAL-004: Benchmark tasks where checking the impact changes the result
 The quality run covers tests, validation, idempotency, conventions, migrations and N+1, but no task needs Claude to look beyond the file it edits. Add three tasks in TS fixtures with the same layout as `ts-conventions-orders` (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`):
 1. a function signature change with 3+ consumers (hidden suite: every consumer still works);
@@ -94,15 +89,6 @@ The quality run covers tests, validation, idempotency, conventions, migrations a
 
 The prompt reads like a developer's request, with no hint to check consumers. The fixtures must be big enough that reading the whole repo is not the obvious first step (the current TS fixtures have 4 to 128 lines each, and vanilla already gets 3/3 on migration and conventions).
 **Done when:** `bench:selftest` proves reference passes and naive fails on the three, and a paid run (3 runs per task, `vanilla` and `claudiao`) shows vanilla failing at least one of them. If both pass everything, the tasks do not discriminate: redo them before QUAL-005.
-
-### QUAL-006: `claudiao verify` and `/verify` — a deterministic "done" check
-Blocked by BENCH-005 showing false done above zero. Today typecheck, eslint and review are spread over hooks and the model can still say "done" without running anything.
-- **CLI** (`claudiao verify`): build, types, lint (no `--fix`), tests (`--changed` when the runner supports it), secrets (`gitleaks` on the diff, or the redactor as a declared fallback) and diff hygiene (conflict markers, added `.only`/`.skip`, `debugger`/`console.log` outside tests, files above 1 MB, destructive SQL in new migrations). Each phase is PASS, FAIL, WARN or SKIP with the reason and the command it ran; it stops at the first build or types failure unless `--all`; exit 0/1/2; `--json`; optional `.claudiao/verify.json` override per repo. It never runs install, deploy, migrations or network commands.
-- **`/verify`**: runs the CLI, fixes and reruns up to 3 times, then reviews the diff against the user's request (the only non-deterministic part, labeled as such) and answers READY or NOT READY.
-- The plan decides what stays in `typecheck` and `eslint-fix` when `verify` is active; nothing is removed without a deprecation path.
-
-Decision rules before the paid run: default only if false done drops ≥50% against `claudiao`, with no drop in hidden pass rate and ≤20% extra cost; opt-in module if the gain is smaller or within noise; dropped if there is no gain, the pass rate drops or the cost grows over 35%. Idea from ECC's `verification-loop` and `quality-gate`; here the deterministic part runs in code, not in instructions.
-**Done when:** the result is in `BENCHMARK.md`.
 
 ### QUAL-005: Experiment — `fact-gate` hook (investigate before editing)
 Blocked by QUAL-004 showing a gap. A PreToolUse hook that denies an edit to an existing file until the transcript shows a search for that file's name, path or exported symbols (reading only the file itself does not count), and tells Claude what to check (consumers and tests for code, rollback for schemas, readers for config). It allows new files, exempt globs (docs, tests, lockfiles), escapes after 2 denials per file and 15 per session, has a kill switch (`CLAUDIAO_FACT_GATE=0`) and fails open on any error. Concept inspired by the "deny → force → allow" `gateguard` from ECC, with the release verified in the transcript instead of granted on the second try.
@@ -192,6 +178,15 @@ Each Stop hook that blocks costs a whole extra turn. `handoff-reminder`: block a
 `eslint-fix` runs on every edit. Evaluate running it once at the end of the turn, together with `typecheck` (or let QUAL-006 absorb it).
 **Measure:** time per run on multi-file tasks, with no lint errors at the end.
 
+### QUAL-006: `claudiao verify` and `/verify` — a deterministic "done" check
+Parked: the first false-done measurement (2026-12-09, six quality tasks) found 0 of 18 in both configurations, so there is nothing for it to prove yet. Revisit when a benchmark task (QUAL-004 or a new one) shows false done. Today typecheck, eslint and review are spread over hooks and the model can still say "done" without running anything.
+- **CLI** (`claudiao verify`): build, types, lint (no `--fix`), tests (`--changed` when the runner supports it), secrets (`gitleaks` on the diff, or the redactor as a declared fallback) and diff hygiene (conflict markers, added `.only`/`.skip`, `debugger`/`console.log` outside tests, files above 1 MB, destructive SQL in new migrations). Each phase is PASS, FAIL, WARN or SKIP with the reason and the command it ran; it stops at the first build or types failure unless `--all`; exit 0/1/2; `--json`; optional `.claudiao/verify.json` override per repo. It never runs install, deploy, migrations or network commands.
+- **`/verify`**: runs the CLI, fixes and reruns up to 3 times, then reviews the diff against the user's request (the only non-deterministic part, labeled as such) and answers READY or NOT READY.
+- The plan decides what stays in `typecheck` and `eslint-fix` when `verify` is active; nothing is removed without a deprecation path.
+
+Decision rules before the paid run: default only if false done drops ≥50% against `claudiao`, with no drop in hidden pass rate and ≤20% extra cost; opt-in module if the gain is smaller or within noise; dropped if there is no gain, the pass rate drops or the cost grows over 35%. Idea from ECC's `verification-loop` and `quality-gate`; here the deterministic part runs in code, not in instructions.
+**Done when:** the result is in `BENCHMARK.md`.
+
 ### LEARN-001: `session-insights` with measured countermeasures
 Blocked by CAT-002. Turn the skill into a measured loop: a structured `patterns.json` (pattern id, matchers, episodes with date and a project hash and no text, countermeasure with `approvedAt`, `reviewAfter` and status); deterministic assignment of new episodes to known patterns, with the LLM only for the rest; a rubric shown on every proposal (≥3 episodes in ≥2 sessions, specific, actionable, not already covered, right scope, lightest mechanism, context cost within a personal-rules budget); effectiveness as episodes per 100 prompts before and after approval, proposing to remove or escalate what did not work. Nothing is applied or removed without approval; no self-evolving "instincts". An offline eval with planted patterns runs in `npm test` (precision ≥0.85, recall ≥0.7). Idea from ECC's `learn-eval`.
 
@@ -219,7 +214,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.
