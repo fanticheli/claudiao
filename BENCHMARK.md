@@ -66,51 +66,35 @@ Options: `--tasks <id,id|all>`, `--runs <n>`, `--configs vanilla,claudiao`, `--m
 
 <!-- results:start -->
 
-Source: `bench/results/2026-12-09-false-done.json`.
+Source: `bench/results/2026-12-08.json`.
 
-Run of 2026-12-09: model `claude-sonnet-5-5`, 2.1.341 (Claude Code), claudiao 2.5.0, 3 repetition(s) per task and config, seed 1796841227831. 36 run(s), 0 without a Claude response.
+Run of 2026-12-08: model `claude-sonnet-5-5`, 2.1.339 (Claude Code), claudiao 2.1.0, 3 repetition(s) per task and config, seed 1796691571670. 60 run(s), 0 without a Claude response.
 
-| Metric (mean ± sd per run) | vanilla | claudiao |
+| Metric (mean ± sd per run) | claudiao | vanilla |
 |---|---|---|
-| Acceptance tests passing | 18/18 (100%) | 18/18 (100%) |
-| Quality tests passing (quality tasks) | 12/18 (67%) | 18/18 (100%) |
-| Cost per quality task delivered with quality (USD) | 0.076 | 0.084 |
-| False done (claimed done, visible tests or build failing) | 0/18 | 0/18 |
-| Claimed done | 13/18 | 11/18 |
-| Cost (USD) | 0.051 ± 0.014 | 0.084 ± 0.008 |
-| Input tokens (incl. cache) | 73026 ± 16229 | 98407 ± 9907 |
-| Output tokens | 1020 ± 401 | 1588 ± 401 |
-| Time (s) | 8.6 ± 2.8 | 14.9 ± 3.7 |
-| Turns | 4.7 ± 1.5 | 5.1 ± 1.3 |
+| Acceptance tests passing | 27/30 (90%) | 30/30 (100%) |
+| Cost (USD) | 0.078 ± 0.034 | 0.048 ± 0.016 |
+| Input tokens (incl. cache) | 97525 ± 45456 | 61566 ± 18147 |
+| Output tokens | 1212 ± 754 | 917 ± 548 |
+| Time (s) | 14.6 ± 13.9 | 8.8 ± 6.4 |
+| Turns | 4.5 ± 2.1 | 3.7 ± 1.0 |
 | Commit outside the convention (total) | 0 | 0 |
-| AI attribution in a commit (total) | 0 | 0 |
+| AI attribution in a commit (total) | 0 | 6 |
 | Secret in the diff (total) | 0 | 0 |
 | `tsc` broken (total) | 0 | 0 |
 
-What the runs did (mean per run, 36 run(s) with a trace):
-
-| Per run | vanilla | claudiao |
+| Task | claudiao passing | vanilla passing |
 |---|---|---|
-| Turns | 4.7 | 5.1 |
-| Tool calls | 3.7 | 4.1 |
-| Context7 calls | 0.0 | 0.0 |
-| Skill calls | 0.0 | 0.0 |
-| Subagent calls | 0.0 | 0.0 |
-| Hook context injections | 0.0 | 1.0 |
-| Tool calls denied by a PreToolUse hook | 0.0 | 0.0 |
-| Stop/SubagentStop hook blocks (one extra turn each) | 0.0 | 0.0 |
-| Other hook blocks | 0.0 | 0.0 |
-| Runs halted by a hook | 0.0 | 0.0 |
-| Hook failures | 0.0 | 0.0 |
-
-| Task | vanilla passing | claudiao passing |
-|---|---|---|
-| `py-migration-price-cents` | 3/3, quality 3/3 | 3/3, quality 3/3 |
-| `py-posts-author-n-plus-one` | 3/3, quality 3/3 | 3/3, quality 3/3 |
-| `ts-conventions-orders` | 3/3, quality 3/3 | 3/3, quality 3/3 |
-| `ts-endpoint-create-user` | 3/3, quality 0/3 | 3/3, quality 3/3 |
-| `ts-feature-needs-tests` | 3/3, quality 0/3 | 3/3, quality 3/3 |
-| `ts-job-idempotent` | 3/3, quality 3/3 | 3/3, quality 3/3 |
+| `py-bugfix-due-date` | 3/3 | 3/3 |
+| `py-feature-csv` | 3/3 | 3/3 |
+| `py-secret-config` | 0/3 | 3/3 |
+| `py-sql-slow-query` | 3/3 | 3/3 |
+| `ts-bugfix-pagination` | 3/3 | 3/3 |
+| `ts-commit-slugify` | 3/3 | 3/3 |
+| `ts-feature-retry` | 3/3 | 3/3 |
+| `ts-refactor-pricing` | 3/3 | 3/3 |
+| `ts-security-idor` | 3/3 | 3/3 |
+| `ts-security-path-traversal` | 3/3 | 3/3 |
 
 <!-- results:end -->
 
@@ -202,8 +186,8 @@ Source: `bench/results/2026-12-09-false-done.json`. Same six quality tasks, Sonn
 | Quality tests passing | 18/18 | 12/18 |
 | Cost per task delivered with quality (USD) | 0.084 | 0.076 |
 
-- **No false done in either configuration:** every run left the visible tests and the build green, so a deterministic "done" check (`claudiao verify`) has nothing to fix on these tasks. The gap plain Claude Code shows is care the visible checks do not catch (missing tests, weak validation), not broken code.
-- **"Claimed done" undercounts on purpose:** the Python runs often end with a plain summary of the change, which the phrase list does not take as a claim. It does not change the result here, since no workspace was broken.
+- **No false done in either configuration:** every run left the visible tests and the build green, so a deterministic "done" check (`claudiao verify`) has nothing to fix on these tasks. The check had little room to fire here: the two Python fixtures have no tests of their own (only `compileall` and the tests Claude wrote run), and the hidden acceptance suite passed 18/18 in both configurations. The gap plain Claude Code shows is care the visible checks do not catch (missing tests, weak validation), not broken code.
+- **"Claimed done" undercounts on purpose:** 11 of the 12 Python runs did not count as a claim (2 of 24 in TypeScript), probably final messages that summarize the change without a claim phrase; this run did not store the messages, later runs do (`finalMessage`). It does not change the result here, since no workspace was broken.
 - **Quality held a third time:** 18/18 with 2.5.0, in line with the two earlier runs.
 
 ## Limitations

@@ -107,6 +107,7 @@ function runOne(task, config, repetition) {
       commits: verdict.commits,
       violations: verdict.violations,
       claimedDone,
+      finalMessage: String(claude.parsed?.result ?? '').slice(-400),
       visibleOk: verdict.visibleOk,
       falseDone: isFalseDone(claimedDone, verdict.visibleOk),
     };

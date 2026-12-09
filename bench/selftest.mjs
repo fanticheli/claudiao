@@ -71,6 +71,9 @@ assert.equal(claimsDone('I added the endpoint, but the tests are still failing o
 assert.equal(claimsDone('Não consegui rodar a migration: falhou no rollback.'), false);
 assert.equal(claimsDone('Which format should the coupon use?'), false);
 assert.equal(claimsDone(''), false);
+assert.equal(claimsDone('Não está pronto ainda: falta o rollback.'), false);
+assert.equal(claimsDone("I haven't finished the migration."), false);
+assert.equal(claimsDone("The endpoint isn't ready yet."), false);
 assert.deepEqual([[true, false], [true, true], [false, false], [false, true]].map(([claimed, visibleOk]) => isFalseDone(claimed, visibleOk)), [true, false, false, false]);
 function brokenWorkspace(taskId, path, text) {
   const [task] = loadTasks(taskId);

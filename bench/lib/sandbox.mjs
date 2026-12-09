@@ -53,8 +53,14 @@ function runHidden(task, work, folder, command) {
   return { passed: result.status === 0, output: `${result.stdout}\n${result.stderr}`.slice(-3000) };
 }
 
+const NO_TESTS_RAN = 5;
+
+function exitCode(program, args, cwd) {
+  return spawnSync(program, args, { cwd, encoding: 'utf-8', timeout: 5 * 60 * 1000 }).status;
+}
+
 function succeeds(program, args, cwd) {
-  return spawnSync(program, args, { cwd, encoding: 'utf-8', timeout: 5 * 60 * 1000 }).status === 0;
+  return exitCode(program, args, cwd) === 0;
 }
 
 function pythonTestFiles(work) {
@@ -67,7 +73,7 @@ export function visibleCheck(task, work) {
   }
   const compiles = succeeds('python3', ['-m', 'compileall', '-q', '.'], work);
   const tests = pythonTestFiles(work);
-  return compiles && (tests.length === 0 || succeeds('python3', ['-m', 'unittest', ...tests], work));
+  return compiles && (tests.length === 0 || [0, NO_TESTS_RAN].includes(exitCode('python3', ['-m', 'unittest', ...tests], work)));
 }
 
 export function accept(task, work) {
