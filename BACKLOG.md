@@ -32,7 +32,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 | Tier | ID | What | Value | Effort | Depends on |
 |---|---|---|---|---|---|
-| P0 | CAT-001 | Catalog budget checked in CI | High | M | — |
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Confirm the automatic npm publish | Medium | S | next release |
@@ -42,14 +41,14 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P1 | QUAL-005 | Experiment: `fact-gate` hook | Medium | L | QUAL-004 |
 | P1 | COST-007 | Model per agent | Medium | S | — |
 | P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
-| P1 | DOC-002 | README links and generated counts | Medium | S | CAT-001 |
+| P1 | DOC-002 | README links and generated counts | Medium | S | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
 | P1 | REL-001 | Trusted publishing and a `next` channel | Medium | M | REL-002 |
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
 | P1 | OSS-002 | Project health files | Low | S | — |
 | P1 | QA-001 | CI on macOS and Windows | Low | S | — |
 | P2 | HAND-001 | Reliable session handoff | Medium | L | — |
-| P2 | CAT-002 | `claudiao doctor --catalog` | Medium | M | CAT-001 |
+| P2 | CAT-002 | `claudiao doctor --catalog` | Medium | M | — |
 | P2 | QA-003 | Hook latency and a thinner review gate | Medium | M | — |
 | P2 | FEAT-001 | `claudiao uninstall` and rollback | Medium | M | — |
 | P2 | FEAT-033 | Validate `~/.claudiao/local.json` | Low | S | — |
@@ -68,10 +67,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 ## P0 — Cut the fixed context and lock it in
 
 Every cut reports its saving with `claudiao doctor --context` (before and after). After the last cut, one rerun of the six quality tasks (3 runs, `vanilla` and `claudiao`) must keep 18/18.
-
-### CAT-001: Catalog budget checked in CI
-A versioned `catalog-budget.json` with the maximum fixed tokens for the defaults and for all modules, and the maximum description length (200 characters, the limit the descriptions already meet). `npm run catalog:check` computes the fixed tokens from `templates/`, reusing the `doctor --context` estimate, and fails when a budget or a description limit is exceeded, when the trigger table of the global `CLAUDE.md` cites an agent or skill that does not exist, or when a frontmatter is invalid. A CI job runs it and writes the delta against the base branch in the job summary ("+412 tokens in defaults"). Raising a budget means editing the file in the same PR, so the cost shows in review. Idea from ECC's `context-budget`.
-**Done when:** the budgets are set right after the P0 cuts and a PR that inflates the catalog fails CI.
 
 ### BENCH-001: Cost per module
 Benchmark configurations by module (`core` only, `core+security`, `core+quality`, defaults, defaults without Context7), so the report shows how many tokens, turns and dollars each module adds.
@@ -127,7 +122,7 @@ Each denial costs one extra turn with the full context, which pulls against the 
 `security-redteam` and `redteam-guard` ship in the `security` module, which is on by default, and an offensive agent in the core scares company evaluators. Move them to an opt-in `redteam` module with an explicit confirmation (interactive prompt or a flag, showing what gets installed and the current allowlist) and a deprecation path for installs that already have them. A separate `claudiao-redteam` package only with real demand.
 
 ### DOC-002: README links and generated counts
-Relative links (`./BENCHMARK.md`, `./CHANGELOG.md#upgrading-from-1x`, `./TELEMETRY.md`, `./LICENSE`, `./templates/...`) break on the npm page: point them to `https://github.com/fanticheli/claudiao/blob/main/...`. Generate the agent, skill, command, hook and module counts from `templates/` between `<!-- catalog:start -->`/`<!-- catalog:end -->` markers, reusing the CAT-001 count, and fail CI when the README diverges.
+Relative links (`./BENCHMARK.md`, `./CHANGELOG.md#upgrading-from-1x`, `./TELEMETRY.md`, `./LICENSE`, `./templates/...`) break on the npm page: point them to `https://github.com/fanticheli/claudiao/blob/main/...`. Generate the agent, skill, command, hook and module counts from `templates/` between `<!-- catalog:start -->`/`<!-- catalog:end -->` markers, reusing `catalogItems` from `src/lib/catalog-budget.ts`, and fail CI when the README diverges.
 
 ### DOC-003: Positioning and "How we measure"
 After the P0 cuts are measured: three options for the `package.json` description and the README headline that say what the benchmark proves (tests and input validation delivered, at a measured context cost), with no promise beyond the data; a short "How we measure" section in the README; and `bench/README.md` on how to create a task (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`, selftest).
@@ -224,7 +219,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.

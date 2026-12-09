@@ -21,6 +21,7 @@ npm test               # vitest (src) + node:test (hooks) + unittest (skill)
 npm run test:hooks     # Only the bundled hooks suite
 npm run test:skill     # Only the session-insights skill extractor
 npm run dev -- init    # Try a specific command
+npm run catalog:check  # Fixed-context budget of templates/ (catalog-budget.json), also run in CI
 ```
 
 Three suites, three runners:

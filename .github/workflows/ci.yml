@@ -39,3 +39,28 @@ jobs:
 
       - name: Test CLI version
         run: node dist/index.js --version
+
+  catalog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Base branch templates
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
+
+      - name: Catalog budget
+        run: npm run catalog:check -- --summary "$GITHUB_STEP_SUMMARY" ${{ github.event_name == 'pull_request' && '--base "$RUNNER_TEMP/base/templates"' || '' }}

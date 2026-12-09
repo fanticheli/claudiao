@@ -1,0 +1,11 @@
+{
+  "presets": {
+    "default": {
+      "maxFixedTokens": 2000
+    },
+    "all": {
+      "maxFixedTokens": 3300
+    }
+  },
+  "maxDescriptionChars": 200
+}
