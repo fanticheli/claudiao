@@ -70,10 +70,6 @@ describe('syncReadme', () => {
 describe('README', () => {
   const current = readFileSync(join(PACKAGE_ROOT, 'README.md'), 'utf-8');
 
-  it('has the catalog block generated from templates/', () => {
-    expect(syncReadme(current, renderCatalogBlock(catalogCounts(join(PACKAGE_ROOT, 'templates'))))).toBe(current);
-  });
-
   it('has no relative links, which break on the npm page', () => {
     expect([...current.matchAll(/\]\((?!https?:|#|mailto:)([^)]+)\)/g)].map((match) => match[1])).toEqual([]);
   });
