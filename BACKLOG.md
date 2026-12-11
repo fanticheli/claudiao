@@ -2,7 +2,7 @@
 
 > Living list of improvements after 2.1.0. Delivered work lives in `CHANGELOG.md`, not here.
 > Ordered by value: **P0** (next release) → **P1** (short term) → **P2** (medium term) → **P3** (only with real demand). Inside each tier, items are in the order to work on them.
-> Last triage: 2026-12-11 (effort, on-demand context and standards backlog folded into COST-007, HAND-001, CTX-001, CTX-002 and STD-001).
+> Last triage: 2026-12-11 (effort, on-demand context and standards backlog folded in; cost per module measured, Context7 out of the defaults; SEC-001, SEC-002 and DOC-002 delivered).
 
 ## How we weigh value
 
@@ -25,6 +25,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 - **Baseline:** claudião costs ~1.8× plain Claude Code per run ($0.087 vs $0.048) and passes the same tasks. Input per turn is ~21.7k tokens against ~16.6k, and runs take 4.5 turns against 3.7.
 - **Quality run** (six quality tasks, `bench/results/2026-12-08-quality.json`): claudião delivered with quality 18/18 runs against 12/18. The gap is tests for a new feature and input validation, both global `CLAUDE.md` rules. Cost per task delivered with quality: $0.090 against $0.073 (+23%); after the first cuts (2026-12-09, 200-character descriptions and rules without hook-enforced text) 18/18 again at $0.085 against $0.070 (+21%). The traces show 0 Context7 calls, 0 blocking Stop hooks and close turns (4.9 against 4.5): the extra cost is mostly fixed context (~29k input tokens per run).
 - **`claudiao doctor --context`** (unreleased) measures that fixed context on any machine.
+- **Cost per module** (2026-12-11, `BENCHMARK.md`): `core` (then with Context7) explains ~91% of the extra cost, `security` and `quality` ~0, and Context7 alone ~34% with 0 calls in the 60 runs that had it, so it moved to the opt-in `docs` module. Without it claudiao costs ~1.4× plain Claude Code per run and US$0.075 against US$0.079 per task delivered with quality.
 
 **Direction: cut the fixed context, keep the two rules that make the difference, and prove every cut with a rerun of the quality tasks. Then look for the next quality gap with tasks where checking the impact matters.**
 
@@ -32,12 +33,8 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 | Tier | ID | What | Value | Effort | Depends on |
 |---|---|---|---|---|---|
-| P0 | BENCH-001 | Cost per module | Medium | M | — |
-| P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
 | P1 | COST-007 | Model and effort per agent | Medium | M | — |
-| P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
-| P1 | DOC-002 | README links and generated counts | Medium | S | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
 | P1 | REL-001 | Release notes check and a `next` channel | Medium | M | REL-002 |
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
@@ -54,7 +51,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | QUAL-003 | Measure the review gate | Low | M | — |
 | P2 | COST-004 | Fewer agents on by default | Low | M | — |
 | P2 | COST-006 | Brevity reminder without repetition | Low | S | — |
-| P2 | COST-001 | Context7 out of `core` | Low | S | — |
 | P2 | COST-002 | Stop hooks that block only when needed | Low | S | — |
 | P2 | QUAL-001 | Credential guard that keeps the work going | Low | M | — |
 | P2 | QUAL-002 | Lint on the turn, not on every edit | Low | S | — |
@@ -68,13 +64,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 ## P0 — Cut the fixed context and lock it in
 
 Every cut reports its saving with `claudiao doctor --context` (before and after). After the last cut, one rerun of the six quality tasks (3 runs, `vanilla` and `claudiao`) must keep 18/18.
-
-### BENCH-001: Cost per module
-Benchmark configurations by module (`core` only, `core+security`, `core+quality`, defaults, defaults without Context7), so the report shows how many tokens, turns and dollars each module adds.
-**Done when:** the report has a cost-per-module table and the sum explains the gap to vanilla within ±10%.
-
-### SEC-001: Redactor covers every token the credentials hook blocks
-2.3.0 taught `redact-secrets` (and `claudiao redact`) to mask GitHub tokens, but the credentials hook also blocks AWS keys, GitLab, Vault, Slack and Anthropic tokens that the redactor still does not know. Share one list of token patterns between `claudiao-credentials.mjs` and `claudiao-redact-secrets.mjs`, so a token blocked in the prompt is also masked in the transcript.
 
 ### REL-002: Automatic npm publish with trusted publishing
 The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOTP`: the token authenticated, but the account asks for a one-time password on publish), so both were published by hand. The workflow now publishes through npm trusted publishing (OIDC, npm 11 on Node 24, no token). Remaining: configure the trusted publisher on npmjs.com (owner `fanticheli`, repository `claudiao`, workflow `publish.yml`), check on the next release that the version shows up on npm with provenance, then delete the `NPM_TOKEN` secret.
@@ -94,12 +83,6 @@ Effort follows the same split, because high effort pays off where there is somet
 A portable default (`medium`) in the settings claudião writes, overridable in `local.json`; never overwrite an `effortLevel` the user already set. One short README section: "which effort when". The spec → interview → implement → review flow extends what exists (`idea-refiner`, `implementation-planner`, `/plan`) instead of a new command: batch questions on the gaps of the spec, implement on medium, review on high.
 Before code: confirm in the installed Claude Code and its docs which effort levels exist and the exact frontmatter and settings keys; use nothing unconfirmed.
 **Measure:** cost per subagent call on a task that delegates. The main benchmark rarely calls subagents, so it needs 2–3 tasks that force a delegation to an agent whose model or effort changes, or the measurement proves nothing. Tokens, time and quality before and after; an agent whose review or security quality drops goes back to its previous setting.
-
-### SEC-002: Red team out of the defaults
-`security-redteam` and `redteam-guard` ship in the `security` module, which is on by default, and an offensive agent in the core scares company evaluators. Move them to an opt-in `redteam` module with an explicit confirmation (interactive prompt or a flag, showing what gets installed and the current allowlist) and a deprecation path for installs that already have them. A separate `claudiao-redteam` package only with real demand.
-
-### DOC-002: README links and generated counts
-Relative links (`./BENCHMARK.md`, `./CHANGELOG.md#upgrading-from-1x`, `./TELEMETRY.md`, `./LICENSE`, `./templates/...`) break on the npm page: point them to `https://github.com/fanticheli/claudiao/blob/main/...`. Generate the agent, skill, command, hook and module counts from `templates/` between `<!-- catalog:start -->`/`<!-- catalog:end -->` markers, reusing `catalogItems` from `src/lib/catalog-budget.ts`, and fail CI when the README diverges.
 
 ### DOC-003: Positioning and "How we measure"
 After the P0 cuts are measured: three options for the `package.json` description and the README headline that say what the benchmark proves (tests and input validation delivered, at a measured context cost), with no promise beyond the data; a short "How we measure" section in the README; and `bench/README.md` on how to create a task (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`, selftest).
@@ -183,9 +166,6 @@ After the 200-character descriptions, these 4 agents cost ~200 tokens per sessio
 The benchmark tasks have one prompt each, so they cannot show the effect, and the repeated text sits in the cached history (read at ~10% of the input price). It also guards the most frequent complaint about long answers. Revisit with a long-session measurement.
 **Measure:** input tokens on 10-prompt sessions; answer length must not grow.
 
-### COST-001: Context7 out of `core`
-The Context7 server tells Claude to look up docs before *any* library code, which contradicts claudião's own rule and could add turns. The quality run had 0 Context7 calls, so its cost there is only the tool and instruction text in the context (now visible in `doctor --context`). Move it to an opt-in `docs` module, or keep it while dropping the instructions that force lookups; revisit with tasks that use libraries.
-
 ### COST-002: Stop hooks that block only when needed
 Each Stop hook that blocks costs a whole extra turn. `handoff-reminder`: block at most once per session, only after commits or edits, never in headless runs. `typecheck`: block only when `.ts` files changed in the turn and `tsc` fails. The quality run had 0 blocking Stop hooks; revisit with long sessions (or fold into HAND-001).
 
@@ -233,7 +213,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`), cost per module (BENCH-001), redactor covering every blocked token (SEC-001), red team out of the defaults (SEC-002), README links and generated counts (DOC-002), Context7 out of `core` (COST-001, moved to the opt-in `docs` module after the cost-per-module run):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Explorer subagent that returns `path:line` summaries, and an audit of skill descriptions (from the 2026-12-11 effort/context backlog):** the native `Explore` agent already does the first (its effort goes in COST-007), and the 200-character descriptions plus the catalog budget in CI did the second.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
