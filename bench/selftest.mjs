@@ -118,8 +118,8 @@ const costDocument = {
   results: [fakeRun('claudiao', 0.11, 40000, 5), fakeRun('vanilla', 0.05, 10000, 4), fakeRun('core', 0.07, 25000, 4), fakeRun('core-security', 0.08, 30000, 4), fakeRun('core-quality', 0.09, 32000, 5), fakeRun('claudiao-no-context7', 0.095, 38000, 5)],
 };
 const costLines = costPerModuleSection(costDocument.results, [...new Set(costDocument.results.map((result) => result.config))]);
-assert.equal(costLines.find((line) => line.startsWith('| vanilla |')), '| vanilla | none | 10000 | 4.0 | 0.050 | -0.020 / -15000 tok / +0.0 turns | - |');
-assert.equal(costLines.find((line) => line.startsWith('| core-quality |')), '| core-quality | core,quality | 32000 | 5.0 | 0.090 | +0.020 / +7000 tok / +1.0 turns | +0.040 / +22000 tok / +1.0 turns |');
+assert.equal(costLines.find((line) => line.startsWith('| vanilla |')), '| vanilla | none | 1 | 10000 | 4.0 | 0.050 | -0.020 / -15000 tok / +0.0 turns | - |');
+assert.equal(costLines.find((line) => line.startsWith('| core-quality |')), '| core-quality | core,quality | 1 | 32000 | 5.0 | 0.090 | +0.020 / +7000 tok / +1.0 turns | +0.040 / +22000 tok / +1.0 turns |');
 assert.ok(costLines.includes('| security (core-security vs core) | +0.010 | +5000 | +0.0 |'));
 assert.ok(costLines.includes('| other defaults and interactions (claudiao - core-security - core-quality + core) | +0.010 | +3000 | +0.0 |'));
 assert.ok(costLines.includes('| Context7, inside core (claudiao vs claudiao-no-context7) | +0.015 | +2000 | +0.0 |'));

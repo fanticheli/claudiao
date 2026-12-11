@@ -101,11 +101,11 @@ export function costPerModuleSection(finished, configs) {
   const costs = new Map(configs.filter((config) => finished.some((result) => result.config === config)).map((config) => [config, costOf(finished.filter((result) => result.config === config))]));
   const known = Object.keys(CONFIGS).filter((config) => costs.has(config));
   const lines = ['Cost per module (mean per run; deltas as US$ / input tokens incl. cache / turns):', ''];
-  lines.push('| Config | Modules | Input tokens | Turns | Cost (USD) | Delta vs core | Delta vs vanilla |');
-  lines.push('|---|---|---|---|---|---|---|');
+  lines.push('| Config | Modules | Runs | Input tokens | Turns | Cost (USD) | Delta vs core | Delta vs vanilla |');
+  lines.push('|---|---|---|---|---|---|---|---|');
   for (const config of known) {
     const cost = costs.get(config);
-    lines.push(`| ${config} | ${configModules(config)} | ${cost.input.toFixed(0)} | ${cost.turns.toFixed(1)} | ${cost.usd.toFixed(3)} | ${config === 'core' ? '-' : deltaCell(costs.get('core'), cost)} | ${config === 'vanilla' ? '-' : deltaCell(costs.get('vanilla'), cost)} |`);
+    lines.push(`| ${config} | ${configModules(config)} | ${finished.filter((result) => result.config === config).length} | ${cost.input.toFixed(0)} | ${cost.turns.toFixed(1)} | ${cost.usd.toFixed(3)} | ${config === 'core' ? '-' : deltaCell(costs.get('core'), cost)} | ${config === 'vanilla' ? '-' : deltaCell(costs.get('vanilla'), cost)} |`);
   }
   const of = (config) => costs.get(config);
   const parts = [
@@ -121,7 +121,7 @@ export function costPerModuleSection(finished, configs) {
   }
   const gap = combine([[of('claudiao'), 1], [of('vanilla'), -1]]);
   const explained = combine([[of('core-security'), 1], [of('core-quality'), 1], [of('core'), -1], [of('vanilla'), -1]]);
-  if (gap && explained && gap.usd !== 0) {
+  if (gap && explained && gap.usd > 0) {
     const share = (100 * explained.usd) / gap.usd;
     lines.push('', `core + security + quality add ${signed(explained.usd, 3)} USD per run against a claudiao - vanilla gap of ${signed(gap.usd, 3)} USD: ${share.toFixed(0)}% of the gap (${Math.abs(share - 100) <= 10 ? 'within' : 'outside'} ±10%).`);
   }
