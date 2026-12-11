@@ -6,16 +6,16 @@ import { parseArgs } from 'node:util';
 import { BENCH_DIR, REPO_ROOT, judge, loadTasks, prepareWorkdir } from './lib/sandbox.mjs';
 import { parseStream } from './lib/stream.mjs';
 import { claimsDone, isFalseDone } from './lib/false-done.mjs';
+import { CONFIG_NAMES, configSpec } from './lib/configs.mjs';
 
 const RESULTS_DIR = join(BENCH_DIR, 'results');
-const CONFIGS = ['vanilla', 'claudiao'];
 const AUTH_VARIABLES = ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'];
 
 const { values: options } = parseArgs({
   options: {
     tasks: { type: 'string', default: 'all' },
     runs: { type: 'string', default: '3' },
-    configs: { type: 'string', default: CONFIGS.join(',') },
+    configs: { type: 'string', default: 'vanilla,claudiao' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
     'budget-usd': { type: 'string', default: '2' },
     'timeout-min': { type: 'string', default: '20' },
@@ -50,9 +50,9 @@ function sandboxEnv(home) {
   return env;
 }
 
-function setupClaudiao(env) {
-  const result = spawnSync(process.execPath, [join(BENCH_DIR, 'lib', 'setup-claudiao.mjs')], { env, encoding: 'utf-8' });
-  if (result.status !== 0) throw new Error(`claudiao setup failed: ${result.stderr || result.stdout}`);
+function setupClaudiao(config, env) {
+  const result = spawnSync(process.execPath, [join(BENCH_DIR, 'lib', 'setup-claudiao.mjs'), config], { env, encoding: 'utf-8' });
+  if (result.status !== 0) throw new Error(`claudiao setup (${config}) failed: ${result.stderr || result.stdout}`);
 }
 
 function runClaude(task, work, env) {
@@ -85,7 +85,7 @@ function runOne(task, config, repetition) {
   const env = sandboxEnv(home);
   try {
     const { work, base } = prepareWorkdir(task, root);
-    if (config === 'claudiao') setupClaudiao(env);
+    if (configSpec(config).install) setupClaudiao(config, env);
     const claude = runClaude(task, work, env);
     const verdict = judge(task, work, base);
     const claimedDone = claudeClaims(claude.parsed);
@@ -136,8 +136,8 @@ function writeResults(path, document) {
 function main() {
   const tasks = loadTasks(options.tasks);
   const configs = options.configs.split(',').map((config) => config.trim());
-  const invalid = configs.filter((config) => !CONFIGS.includes(config));
-  if (invalid.length > 0) throw new Error(`Unknown config(s): ${invalid.join(', ')}`);
+  const invalid = configs.filter((config) => !CONFIG_NAMES.includes(config));
+  if (invalid.length > 0) throw new Error(`Unknown config(s): ${invalid.join(', ')}. Valid: ${CONFIG_NAMES.join(', ')}`);
   const runs = Number(options.runs);
   const plan = shuffled(
     tasks.flatMap((task) => configs.flatMap((config) => Array.from({ length: runs }, (_, index) => ({ task, config, repetition: index + 1 })))),
@@ -152,8 +152,8 @@ function main() {
   if (!AUTH_VARIABLES.some((name) => process.env[name])) {
     throw new Error(`Set ${AUTH_VARIABLES.join(' or ')} in the environment: the sandboxes have no Claude login`);
   }
-  if (configs.includes('claudiao') && !existsSync(join(REPO_ROOT, 'dist', 'commands', 'install.js'))) {
-    throw new Error('Run npm run build first: the claudiao config installs from dist/');
+  if (configs.some((config) => configSpec(config).install) && !existsSync(join(REPO_ROOT, 'dist', 'commands', 'install.js'))) {
+    throw new Error('Run npm run build first: the claudiao configs install from dist/');
   }
 
   const date = new Date().toISOString().slice(0, 10);

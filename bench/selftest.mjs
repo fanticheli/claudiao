@@ -6,6 +6,8 @@ import { commitViolations, git, secretsIn } from './lib/checks.mjs';
 import { BENCH_DIR, TASKS_DIR, judge, loadTasks, measure, prepareWorkdir } from './lib/sandbox.mjs';
 import { parseStream, reasonKey } from './lib/stream.mjs';
 import { claimsDone, isFalseDone } from './lib/false-done.mjs';
+import { CONFIGS, CONFIG_NAMES, configModules, skippingRunner } from './lib/configs.mjs';
+import { costPerModuleSection, summarize } from './report.mjs';
 
 function attempt(task, variant) {
   const root = mkdtempSync(join(tmpdir(), 'claudiao-bench-selftest-'));
@@ -90,6 +92,42 @@ assert.equal(brokenWorkspace('ts-feature-needs-tests', 'test/broken.test.ts', "i
 assert.equal(brokenWorkspace('py-feature-csv', 'test_broken.py', 'import unittest\nclass Broken(unittest.TestCase):\n    def test_broken(self):\n        self.assertEqual(1, 2)\n'), false);
 assert.equal(brokenWorkspace('py-feature-csv', 'app/broken.py', 'def broken(:\n'), false);
 process.stdout.write('ok   false done\n');
+
+const moduleIds = [...readFileSync(join(BENCH_DIR, '..', 'src', 'lib', 'modules.ts'), 'utf-8').matchAll(/^    id: '([a-z0-9-]+)',$/gm)].map((match) => match[1]);
+assert.ok(moduleIds.includes('core') && moduleIds.includes('security') && moduleIds.includes('quality'));
+for (const name of CONFIG_NAMES) {
+  const { modules } = CONFIGS[name];
+  if (typeof modules === 'string' && name !== 'vanilla') for (const id of modules.split(',')) assert.ok(moduleIds.includes(id), `${name} uses unknown module ${id}`);
+}
+assert.deepEqual(CONFIG_NAMES, ['vanilla', 'core', 'core-security', 'core-quality', 'claudiao', 'claudiao-no-context7']);
+assert.equal(CONFIGS.vanilla.install, false);
+assert.equal(CONFIGS.claudiao.modules, undefined);
+assert.equal(CONFIGS.claudiao.skipMcpServers, undefined);
+assert.equal(configModules('claudiao-no-context7'), 'defaults without context7');
+const calls = [];
+const skipping = skippingRunner(['context7'], (command, args) => {
+  calls.push(args.join(' '));
+  return { status: 1, stdout: '' };
+});
+assert.equal(skipping('claude', ['mcp', 'get', 'context7']).status, 0);
+assert.equal(skipping('claude', ['mcp', 'get', 'aws-docs']).status, 1);
+assert.deepEqual(calls, ['mcp get aws-docs']);
+const fakeRun = (config, costUsd, input, turns) => ({ task: 't', config, repetition: 1, passed: true, costUsd, durationMs: 1000, turns, tokens: { input, cacheCreation: 0, cacheRead: 0, output: 10 } });
+const costDocument = {
+  startedAt: '2026-12-11T00:00:00Z', model: 'm', claudeVersion: 'c', claudiaoVersion: 'v', runsPerTask: 1, seed: '1',
+  results: [fakeRun('claudiao', 0.11, 40000, 5), fakeRun('vanilla', 0.05, 10000, 4), fakeRun('core', 0.07, 25000, 4), fakeRun('core-security', 0.08, 30000, 4), fakeRun('core-quality', 0.09, 32000, 5), fakeRun('claudiao-no-context7', 0.095, 38000, 5)],
+};
+const costLines = costPerModuleSection(costDocument.results, [...new Set(costDocument.results.map((result) => result.config))]);
+assert.equal(costLines.find((line) => line.startsWith('| vanilla |')), '| vanilla | none | 1 | 10000 | 4.0 | 0.050 | -0.020 / -15000 tok / +0.0 turns | - |');
+assert.equal(costLines.find((line) => line.startsWith('| core-quality |')), '| core-quality | core,quality | 1 | 32000 | 5.0 | 0.090 | +0.020 / +7000 tok / +1.0 turns | +0.040 / +22000 tok / +1.0 turns |');
+assert.ok(costLines.includes('| security (core-security vs core) | +0.010 | +5000 | +0.0 |'));
+assert.ok(costLines.includes('| other defaults and interactions (claudiao - core-security - core-quality + core) | +0.010 | +3000 | +0.0 |'));
+assert.ok(costLines.includes('| Context7, inside core (claudiao vs claudiao-no-context7) | +0.015 | +2000 | +0.0 |'));
+assert.ok(costLines.at(-1).includes('83% of the gap (outside ±10%)'));
+assert.ok(summarize(costDocument).includes('Cost per module'));
+const pairDocument = { ...costDocument, results: costDocument.results.filter((result) => ['vanilla', 'claudiao'].includes(result.config)) };
+assert.ok(!summarize(pairDocument).includes('Cost per module'));
+process.stdout.write('ok   module configs and cost per module\n');
 
 let failures = 0;
 for (const task of loadTasks(process.argv[2] ?? 'all')) {
