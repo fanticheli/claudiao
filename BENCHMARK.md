@@ -217,7 +217,7 @@ Source: `bench/results/2026-12-09-impact.json` (the three `ts-impact-*` tasks, c
 
 Source: `bench/results/2026-12-11-cost-per-module.json` (reduced run: six configurations, 1 repetition) and `bench/results/2026-12-11-cost-per-module-full.json` (four configurations, 3 repetitions). Same six quality tasks, Sonnet 5.5, Claude Code 2.1.345, claudiao 2.5.0 plus the unreleased changes up to the red team module; seeds 1797016765185 and 1797017841805. The decision rules were written before each run.
 
-| Metric (mean ± sd per run) | vanilla | core | claudiao | claudiao without Context7 |
+| Metric (mean ± sd per run) | vanilla | core (with Context7) | claudiao | claudiao without Context7 |
 |---|---|---|---|---|
 | Quality tests passing | 12/18 | 18/18 | 18/18 | 18/18 |
 | Cost (USD) | 0.052 ± 0.014 | 0.083 ± 0.007 | 0.086 ± 0.007 | 0.075 ± 0.007 |
@@ -225,9 +225,10 @@ Source: `bench/results/2026-12-11-cost-per-module.json` (reduced run: six config
 | Input tokens per run (incl. cache) | 76178 | 96550 | 103498 | 95940 |
 | Turns | 4.8 ± 1.7 | 5.2 ± 1.3 | 5.3 ± 1.6 | 4.9 ± 1.1 |
 
-- **`core` is the cost:** it explains ~91% of claudiao's extra cost over plain Claude Code (+US$0.030 of +US$0.033 per run). In the reduced run `security` and `quality` added ~US$0.000 each, and `core` + `security` + `quality` explained 97% of the gap.
-- **Context7 is a third of the gap and was never called:** with it, claudiao cost US$0.011 more per run (34% of the gap), with ~7.5k more input tokens and ~0.4 more turns, and the difference had the same sign in all six tasks (about 5 times its standard error). No run in any configuration called a Context7 tool (0 of 54), and quality was the same without it. By the rule written before the run (≥15% of the gap, outside the spread, no quality loss), Context7 moved to the opt-in `docs` module.
-- **Without Context7, claudiao cost less per task delivered with quality than plain Claude Code** in this run (US$0.075 against US$0.079), because plain Claude Code failed the same two quality tasks as before (no tests in `ts-feature-needs-tests`, weak email validation in `ts-endpoint-create-user`, 3 of 3 each). Per run, claudiao still costs ~1.45× plain Claude Code.
+- **`core` is the cost:** `core`, which in these runs still included Context7, explains ~91% of claudiao's extra cost over plain Claude Code (+US$0.030 of +US$0.033 per run); Context7 alone is ~34% of the gap, so the rest of `core` is ~57%. In the reduced run `security` and `quality` added ~US$0.000 each, and `core` + `security` + `quality` explained 97% of the gap.
+- **Context7 is a third of the gap and was never called:** with it, claudiao cost US$0.011 more per run (34% of the gap), with ~7.5k more input tokens and ~0.4 more turns, and the difference had the same sign in all six tasks (about 5 times its standard error). No run called a Context7 tool: 0 calls in the 60 runs that had it (108 runs in total, both runs), and quality was the same without it. By the rule written before the run (≥15% of the gap, outside the spread, no quality loss), Context7 moved to the opt-in `docs` module.
+- **Without Context7, claudiao cost less per task delivered with quality than plain Claude Code** in this run (US$0.075 against US$0.079), because plain Claude Code failed the same two quality tasks as before (no tests in `ts-feature-needs-tests`, weak email validation in `ts-endpoint-create-user`, 3 of 3 each). Per run, claudiao without Context7 still costs ~1.4× plain Claude Code.
+- **`claudiao-no-context7` is historical:** with Context7 out of the defaults it installs the same as `claudiao`, so later runs should compare `claudiao` against `--modules` with `docs` added.
 - **Model and effort per agent cannot show here:** no run delegated to a subagent, so COST-007 needs tasks that force a delegation.
 
 ## Limitations
