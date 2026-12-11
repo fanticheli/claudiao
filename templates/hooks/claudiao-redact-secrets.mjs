@@ -2,6 +2,7 @@
 import { chmodSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOKEN_PATTERNS } from './lib/token-patterns.mjs';
 
 export const REPLACEMENT = '[REDACTED]';
 const MIN_LENGTH = 10;
@@ -13,13 +14,13 @@ export const SECRET_KINDS = [
   { kind: 'env-secret', pattern: new RegExp(String.raw`(?:PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN)\w{0,40}=` + QUOTE + VALUE, 'g') },
   { kind: 'password-param', pattern: new RegExp(String.raw`password=` + QUOTE + VALUE, 'g') },
   { kind: 'connection-url', pattern: /(?:postgres(?:ql)?|redshift|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^:/\s"'@]+:([^@\s"']+)@/g },
-  { kind: 'github-token', pattern: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/g, selfEvident: true },
+  ...TOKEN_PATTERNS.map(({ kind, pattern }) => ({ kind, pattern: new RegExp(String.raw`(` + pattern.source + String.raw`)`, 'g'), selfEvident: true })),
 ];
 
 export const SECRET_PATTERNS = SECRET_KINDS.map(({ pattern }) => pattern);
 
 const PLACEHOLDER = /^\$|\$\{|<[^>]*>|\*\*\*|your|fake|example|dummy|password|changeme|placeholder|redacted|xxxx|secret_here|test|process\.env|environ|getenv|env_var|vault|arn:|ssm/i;
-const PREFILTER = /PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN|password=|:\/\/[^/\s]{1,200}@|gh[pousr]_|github_pat_/;
+const PREFILTER = new RegExp([/PASSWORD|PASSWD|SECRET_ACCESS_KEY|API_KEY|AUTH_TOKEN|password=|:\/\/[^/\s]{1,200}@/.source, ...TOKEN_PATTERNS.map(({ pattern }) => pattern.source)].join('|'));
 const CHARACTER_CLASSES = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/];
 
 export function looksLikeSecret(value) {

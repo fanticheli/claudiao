@@ -144,7 +144,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     matcher: 'Bash',
     event: 'PreToolUse',
     extraEvents: ['UserPromptSubmit'],
-    extraFiles: ['lib/shell.mjs'],
+    extraFiles: ['lib/shell.mjs', 'lib/token-patterns.mjs'],
   },
   {
     id: 'redteam-guard',
@@ -241,6 +241,7 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     script: 'claudiao-redact-secrets.mjs',
     matcher: null,
     event: 'SessionEnd',
+    extraFiles: ['lib/token-patterns.mjs'],
     timeout: 60,
   },
   {
