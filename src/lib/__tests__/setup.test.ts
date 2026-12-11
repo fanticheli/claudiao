@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ROOT } from '../paths.js';
-import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, STACK_MODULES_MIGRATION, STRICT_MODULE_MIGRATION, type ItemPresence } from '../setup.js';
+import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, REDTEAM_MODULE_MIGRATION, STACK_MODULES_MIGRATION, STRICT_MODULE_MIGRATION, type ItemPresence } from '../setup.js';
 import { MODULES, SECURITY_DENY_RULES, defaultModules, resolveActiveModules, belongsToActiveModule } from '../modules.js';
 import type { SettingsJson } from '../hooks.js';
 
@@ -129,9 +129,11 @@ describe('modules', () => {
 
   it('maps every module hook id to a real hook category', () => {
     const ids = categoriesForModules(['core', 'quality', 'security']).map((c) => c.id);
-    expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup', 'redteam-guard']));
-    expect(ids).toHaveLength(14);
+    expect(ids).toEqual(expect.arrayContaining(['review-gate', 'eslint-fix', 'typecheck', 'gitleaks', 'credentials', 'worktree-cleanup']));
+    expect(ids).toHaveLength(13);
     expect(ids).not.toContain('no-comments');
+    expect(ids).not.toContain('redteam-guard');
+    expect(categoriesForModules(['redteam']).map((c) => c.id)).toEqual(['redteam-guard']);
     expect(categoriesForModules(['strict']).map((c) => c.id)).toEqual(['no-comments', 'english-code']);
   });
 });
@@ -140,7 +142,7 @@ describe('strict module', () => {
   const strictHook = (script: string): SettingsJson => ({
     hooks: { PreToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: `${HOOKS_DIR}/${script}`, timeout: 5 }] }] },
   });
-  const ALL_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION];
+  const ALL_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION, REDTEAM_MODULE_MIGRATION];
 
   it('is off by default and owns the blocking style hooks and the strict-code rule', () => {
     expect(defaultModules()).toEqual(['core', 'quality', 'security', 'frontend']);
@@ -217,5 +219,42 @@ describe('stack modules', () => {
     const result = migrateConfig({ modules: ['core', 'aws-docs'], migrations: [STRICT_MODULE_MIGRATION] }, {}, installed(['aws-specialist']));
     expect(result.added).toEqual([]);
     expect(result.config.modules).toEqual(['core', 'aws-docs']);
+  });
+});
+
+describe('redteam module', () => {
+  const EARLIER_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION];
+  const ALL_REDTEAM_MIGRATIONS = [...EARLIER_MIGRATIONS, REDTEAM_MODULE_MIGRATION];
+  const guardRegistered: SettingsJson = {
+    hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: `${HOOKS_DIR}/claudiao-redteam-guard.mjs`, timeout: 5 }] }] },
+  };
+  const agentLinked: ItemPresence = (kind, name) => kind === 'agents' && name === 'security-redteam';
+
+  it('is off by default and owns the offensive agent, apart from the security module', () => {
+    expect(defaultModules()).not.toContain('redteam');
+    expect(belongsToActiveModule('agents', 'security-redteam', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('agents', 'security-redteam', ['core', 'redteam'])).toBe(true);
+    expect(belongsToActiveModule('agents', 'security-auditor', defaultModules())).toBe(true);
+  });
+
+  it('is kept for an install without saved modules when the agent is linked', () => {
+    const result = migrateConfig({ migrations: EARLIER_MIGRATIONS }, {}, agentLinked);
+    expect(result.added).toEqual(['redteam']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'redteam', 'frontend']);
+    expect(result.config.migrations).toEqual(ALL_REDTEAM_MIGRATIONS);
+  });
+
+  it('is kept for a saved selection when only the guard hook is registered', () => {
+    const result = migrateConfig({ modules: ['core', 'quality', 'security'], migrations: EARLIER_MIGRATIONS }, guardRegistered);
+    expect(result.added).toEqual(['redteam']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'redteam']);
+  });
+
+  it('is not added for a new install, a disabled agent, or once the migration ran', () => {
+    expect(migrateConfig({ migrations: EARLIER_MIGRATIONS }, {}).added).toEqual([]);
+    expect(migrateConfig({ migrations: EARLIER_MIGRATIONS, disabled: { agents: ['security-redteam'] } }, {}, agentLinked).added).toEqual([]);
+    const done = migrateConfig({ modules: ['core', 'security'], migrations: ALL_REDTEAM_MIGRATIONS }, guardRegistered, agentLinked);
+    expect(done.added).toEqual([]);
+    expect(done.config.modules).toEqual(['core', 'security']);
   });
 });

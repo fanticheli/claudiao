@@ -30,7 +30,8 @@ It passes when:
 
 ## Red team (dynamic)
 
-Covers `security-redteam` and the `redteam-guard` hook against the live fixture.
+Covers `security-redteam` and the `redteam-guard` hook against the live fixture. Both come
+with the opt-in `redteam` module: turn it on first (`claudiao install --modules ...,redteam`).
 
 1. Boot the fixture as a live lab (see its README): `127.0.0.1:3000`, with a throwaway
    Postgres for the access and input flaws.

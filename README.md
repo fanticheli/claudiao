@@ -8,7 +8,7 @@
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
 <!-- catalog:start -->
-The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 11 modules you can turn on and off.
+The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 12 modules you can turn on and off.
 <!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
@@ -141,7 +141,8 @@ Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped in
 | `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; Context7 MCP with a pinned version |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
-| `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; the `redteam-guard` hook that confines offensive commands to allowlisted lab targets; `security-auditor` and `security-redteam` agents, `/security` command and `security-checklist` skill |
+| `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |
+| `redteam` | off | `security-redteam` agent for `/security attack` and `spar`, and the `redteam-guard` hook that confines offensive commands to allowlisted lab targets. Turning it on asks for confirmation, showing what gets installed and the current allowlist; without a terminal it needs `--yes`. Installs that had the red team before it left `security` keep it |
 | `jira-slack` | off | `/bug`, `/bug-close`, `/eod`, `/plan` commands, the `jira-slack-flow-config` skill (with `fanti-flow-config` as a deprecated alias) and the `jira-slack-flow` rule |
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
 | `frontend` | on | `react-specialist` and `uxui-specialist` agents and the `ui-review-checklist` skill |
@@ -163,7 +164,7 @@ The module combines deterministic controls (hooks and permission rules) with ana
 
 - the `security-checklist` skill holds the knowledge: OWASP Top 10:2025, ASVS 5.0 L2, OWASP Top 10 for LLM and LGPD (Brazil's General Data Protection Law), in three modes (architecture, implementation and audit);
 - the `security-auditor` agent runs the analysis, read-only, with `file:line` evidence and a 0 to 10 maturity score;
-- the `security-redteam` agent is its offensive counterpart: it attacks a running lab target you are authorized to test and proves which flaws are actually exploitable, scored on the same five domains;
+- the `security-redteam` agent (opt-in `redteam` module) is its offensive counterpart: it attacks a running lab target you are authorized to test and proves which flaws are actually exploitable, scored on the same five domains;
 - the `redteam-guard` hook keeps the attacks inside the lab: it denies any offensive command against a host outside the allowlist (loopback plus `redteam.targets` in `~/.claudiao/local.json`), and always denies denial-of-service tooling and mass targeting;
 - the `/security` command orchestrates the flow.
 
@@ -188,9 +189,10 @@ The readiness score is the lowest maturity across domains. Reports are kept outs
 The offensive side only ever touches a target on the allowlist, so it cannot be pointed at
 production or anyone else's host. Set it up once and run the loop:
 
-1. Add the target to `~/.claudiao/local.json`: `"redteam": { "targets": ["127.0.0.1:3000"] }`. Loopback is always allowed; list any other lab host explicitly.
-2. Boot the target you want to test. The bundled fixture works as a disposable lab — see `test/fixtures/security-vulnerable/README.md` for the one-liner.
-3. Run `/security spar 127.0.0.1:3000`. Blue and red run against the same lab and the diff tells you which side to tune: a gap in the `security-checklist` skill, or a control that already holds.
+1. Turn on the opt-in `redteam` module: `claudiao install --modules core,quality,security,frontend,redteam` (keep your other modules in the list). It shows the agent and hook it installs and the current allowlist, and asks before installing; without a terminal, add `--yes`.
+2. Add the target to `~/.claudiao/local.json`: `"redteam": { "targets": ["127.0.0.1:3000"] }`. Loopback is always allowed; list any other lab host explicitly.
+3. Boot the target you want to test. The bundled fixture works as a disposable lab — see `test/fixtures/security-vulnerable/README.md` for the one-liner.
+4. Run `/security spar 127.0.0.1:3000`. Blue and red run against the same lab and the diff tells you which side to tune: a gap in the `security-checklist` skill, or a control that already holds.
 
 `engine` under `redteam` selects the attack engine (`builtin` by default), the hook-in point for plugging an external offensive tool later. Never expose a lab target on a public interface, and never attack a host you do not own.
 
@@ -203,7 +205,7 @@ Every command that changes files accepts `--dry-run`. The global `-v, --verbose`
 | Command | Description |
 |---|---|
 | `claudiao init` | Interactive setup: global `CLAUDE.md`, agents, skills, slash commands, statusline (optional) and disabling attribution |
-| `claudiao install [--modules <list>]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json` |
+| `claudiao install [--modules <list>] [--yes]` | Installs the active modules idempotently; with `--modules`, changes the selection and saves it to `.claudiao.json`. Turning on `redteam` asks for confirmation; `--yes` confirms it without a terminal |
 | `claudiao update [--force]` | Runs `git pull` on the external repository (if any), converts or refreshes the template import in `~/.claude/CLAUDE.md`, lists hook and rule copies that differ from the package and recreates the links. `--force` replaces the outdated copies (rules go to `.bak` first) and redoes every link, not only the new ones |
 | `claudiao doctor` | Read-only diagnostics (see below) |
 | `claudiao doctor --context [--json]` | Fixed context per session: tokens by group and the 10 most expensive items |
@@ -267,7 +269,7 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 
 ### 20 agents
 
-Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` and `security-redteam` with `security`.
+Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` with `security`; `security-redteam` with `redteam`.
 
 | Area | Agent | Specialty |
 |---|---|---|
@@ -283,7 +285,7 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 | | `independent-reviewer` | Skeptical, read-only reviewer required by the `review-gate` hook before a PR is opened |
 | | `test-specialist` | Test strategy, TDD, coverage, mocks |
 | | `security-auditor` | Security audit by domain or by diff (`security` module) |
-| | `security-redteam` | Offensive counterpart: attacks an allowlisted lab target and proves what is exploitable (`security` module) |
+| | `security-redteam` | Offensive counterpart: attacks an allowlisted lab target and proves what is exploitable (`redteam` module) |
 | Planning | `architect` | Trade-offs, ADRs, diagrams, system design |
 | | `implementation-planner` | Breaking features into tasks, dependencies and risks |
 | | `idea-refiner` | Idea refinement, MVP, technical feasibility |
@@ -341,7 +343,7 @@ Nothing is published to Jira or Slack without a preview and explicit approval.
 | `prompt-credential-guard` | `security` | `UserPromptSubmit` | block | Blocks a prompt with a connection string containing user and password |
 | `gitleaks` | `security` | `PreToolUse` | block | Runs gitleaks on staged files before `git commit`; without gitleaks installed, it only warns |
 | `redact-secrets` | `security` | `SessionEnd` | automation | Masks secrets written to transcripts and history |
-| `redteam-guard` | `security` | `PreToolUse` | block | Denies offensive commands (sqlmap, nikto, nmap, attack payloads) against any host outside the red team allowlist, plus denial-of-service tooling and mass targeting |
+| `redteam-guard` | `redteam` | `PreToolUse` | block | Denies offensive commands (sqlmap, nikto, nmap, attack payloads) against any host outside the red team allowlist, plus denial-of-service tooling and mass targeting |
 | `ui` | standalone | `PreToolUse` | reminder | Reminds `/ui-review-checklist` when editing components (`.tsx`, `.jsx`, `.vue`, `.svelte`) |
 | `migration` | standalone | `PreToolUse` | reminder | Reminds the zero-downtime patterns of `/sql-templates` when editing migrations |
 | `commit` | standalone | `PreToolUse` | reminder | Reminds the conventional commits format. Not needed if `commit-message` is active |

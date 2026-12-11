@@ -3,6 +3,7 @@ export type ModuleId =
   | 'strict'
   | 'quality'
   | 'security'
+  | 'redteam'
   | 'frontend'
   | 'product'
   | 'cloud-aws'
@@ -93,12 +94,25 @@ export const MODULES: ModuleDefinition[] = [
     id: 'security',
     description: 'Deny rules for sensitive files, gitleaks before commit, credential guards, secret redaction and /security audits',
     enabledByDefault: true,
-    hooks: ['security', 'credentials', 'prompt-credential-guard', 'redact-secrets', 'gitleaks', 'redteam-guard'],
-    agents: ['security-auditor', 'security-redteam'],
+    hooks: ['security', 'credentials', 'prompt-credential-guard', 'redact-secrets', 'gitleaks'],
+    agents: ['security-auditor'],
     commands: ['security'],
     skills: ['security-checklist'],
     rules: [],
     denyRules: SECURITY_DENY_RULES,
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'redteam',
+    description: 'Red team: the security-redteam agent for /security attack and spar, and the redteam-guard hook that confines it to allowlisted lab targets',
+    enabledByDefault: false,
+    hooks: ['redteam-guard'],
+    agents: ['security-redteam'],
+    commands: [],
+    skills: [],
+    rules: [],
+    denyRules: [],
     mcpServers: [],
     bins: [],
   },

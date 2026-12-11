@@ -18,6 +18,13 @@ import { banner, success, warn, error, heading, info, dim, raw, debug } from '..
 import { dryRunnable } from '../lib/dry-run.js';
 import { disabledNames, readConfig } from '../lib/disabled.js';
 import { belongsToActiveModule, resolveActiveModules } from '../lib/modules.js';
+import { readSettings } from '../lib/hooks.js';
+import { migrateConfig, type SetupConfig } from '../lib/setup.js';
+
+function redteamMigrationPending(): boolean {
+  const linked = (kind: string, name: string): boolean => kind === 'agents' && existsSync(join(CLAUDE_AGENTS_DIR, `${name}.md`));
+  return migrateConfig(readConfig() as SetupConfig, readSettings(), linked).added.includes('redteam');
+}
 
 export async function update(options?: { force?: boolean; dryRun?: boolean }): Promise<void> {
   const force = options?.force ?? false;
@@ -59,6 +66,9 @@ export async function update(options?: { force?: boolean; dryRun?: boolean }): P
 
   heading('Copied hooks and rules');
   reportStaleCopies({ force, dryRun });
+  if (redteamMigrationPending()) {
+    info(`The red team (security-redteam, redteam-guard) left the default security module for the opt-in redteam module. It keeps working: run ${chalk.yellow('claudiao install')} to keep it as the redteam module, or ${chalk.yellow('claudiao install --modules')} without redteam to remove it.`);
+  }
 
   // Re-link new agents
   const agentsSource = getAgentsSource();

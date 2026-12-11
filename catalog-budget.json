@@ -1,7 +1,7 @@
 {
   "presets": {
     "default": {
-      "maxFixedTokens": 2050
+      "maxFixedTokens": 2000
     },
     "all": {
       "maxFixedTokens": 3350

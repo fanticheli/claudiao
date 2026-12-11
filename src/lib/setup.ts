@@ -14,8 +14,10 @@ export interface SetupConfig extends ClaudiaoConfig {
 
 export const STRICT_MODULE_MIGRATION = 'strict-module';
 export const STACK_MODULES_MIGRATION = 'stack-modules';
+export const REDTEAM_MODULE_MIGRATION = 'redteam-module';
 export const STACK_MODULES: ModuleId[] = ['frontend', 'product', 'cloud-aws', 'cloud-azure', 'cloud-gcp'];
 const STRICT_SCRIPTS = /claudiao-(no-comments|english-code)\.(mjs|sh)$/;
+const REDTEAM_SCRIPT = /claudiao-redteam-guard\.mjs$/;
 
 export type ItemPresence = (kind: DisabledKind, name: string) => boolean;
 
@@ -24,10 +26,14 @@ export interface ConfigMigration {
   added: ModuleId[];
 }
 
-export function strictHooksRegistered(settings: SettingsJson): boolean {
+function scriptRegistered(settings: SettingsJson, script: RegExp): boolean {
   return Object.values(settings.hooks ?? {}).some((list) =>
-    (list ?? []).some((matcher) => matcher.hooks.some((hook) => hook.type === 'command' && STRICT_SCRIPTS.test(hook.command))),
+    (list ?? []).some((matcher) => matcher.hooks.some((hook) => hook.type === 'command' && script.test(hook.command))),
   );
+}
+
+export function strictHooksRegistered(settings: SettingsJson): boolean {
+  return scriptRegistered(settings, STRICT_SCRIPTS);
 }
 
 function savedModules(config: SetupConfig): ModuleId[] | null {
@@ -53,11 +59,18 @@ function stackModulesInUse(config: SetupConfig, isInstalled: ItemPresence): Modu
   });
 }
 
+function redteamInUse(config: SetupConfig, settings: SettingsJson, isInstalled: ItemPresence): ModuleId[] {
+  const disabled = new Set(config.disabled?.agents ?? []);
+  const agentLinked = !disabled.has('security-redteam') && isInstalled('agents', 'security-redteam');
+  return agentLinked || scriptRegistered(settings, REDTEAM_SCRIPT) ? ['redteam'] : [];
+}
+
 export function migrateConfig(config: SetupConfig, settings: SettingsJson, isInstalled: ItemPresence = () => false): ConfigMigration {
   const done = config.migrations ?? [];
   const pending: Array<[string, () => ModuleId[]]> = [
     [STRICT_MODULE_MIGRATION, () => (strictWasInUse(config, settings) ? ['strict'] : [])],
     [STACK_MODULES_MIGRATION, () => stackModulesInUse(config, isInstalled)],
+    [REDTEAM_MODULE_MIGRATION, () => redteamInUse(config, settings, isInstalled)],
   ];
   const toRun = pending.filter(([name]) => !done.includes(name));
   if (toRun.length === 0) return { config, added: [] };
