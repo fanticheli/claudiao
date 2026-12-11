@@ -132,7 +132,8 @@ program
   .argument('[legacyName]', 'Removed in v1.4.0')
   .option('--modules <list>', 'Sets the active modules (CSV) and saves them to .claudiao.json')
   .option('--dry-run', 'Shows what would be done without doing it')
-  .action(async (legacyType: string | undefined, _legacyName: string | undefined, options: { modules?: string; dryRun?: boolean }) => {
+  .option('-y, --yes', 'Confirms turning on the redteam module without a prompt (required when not interactive)')
+  .action(async (legacyType: string | undefined, _legacyName: string | undefined, options: { modules?: string; dryRun?: boolean; yes?: boolean }) => {
     if (legacyType) {
       installPlugin();
       return;

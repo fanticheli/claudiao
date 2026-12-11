@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
@@ -211,5 +211,102 @@ describe('claudiao install', () => {
     const { install } = await import('../install.js');
     await install({ runner: fakeRunner(new Set(), []) });
     expect(printSetupReport(tmpRoot)).toBe(0);
+  });
+  describe('redteam module', () => {
+    const DEFAULTS_WITH_REDTEAM = 'core,quality,security,frontend,redteam';
+    const settingsFile = () => join(claudeDir(), 'settings.json');
+    const agentLink = () => join(claudeDir(), 'agents', 'security-redteam.md');
+
+    async function captured(run: () => Promise<void>): Promise<string> {
+      const lines: string[] = [];
+      const log = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { lines.push(args.map(String).join(' ')); });
+      try {
+        await run();
+      } finally {
+        log.mockRestore();
+      }
+      return lines.join('\n');
+    }
+
+    afterEach(() => {
+      process.exitCode = undefined;
+    });
+
+    it('is left out of a new install', async () => {
+      const { install } = await import('../install.js');
+      await install({ interactive: false, runner: fakeRunner(new Set(['context7']), []) });
+      expect(readFileSync(settingsFile(), 'utf-8')).not.toContain('claudiao-redteam-guard.mjs');
+      expect(readdirSync(join(claudeDir(), 'agents'))).not.toContain('security-redteam.md');
+      expect(readdirSync(join(claudeDir(), 'agents'))).toContain('security-auditor.md');
+    });
+
+    it('is kept, once and with a notice, for an install that already had the red team', async () => {
+      mkdirSync(join(claudeDir(), 'agents'), { recursive: true });
+      symlinkSync(join(TEMPLATES, 'agents', 'security-redteam.md'), agentLink());
+      writeFileSync(settingsFile(), JSON.stringify({
+        hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: join(claudeDir(), 'hooks', 'claudiao-redteam-guard.mjs'), timeout: 5 }] }] },
+      }));
+      writeFileSync(join(claudeDir(), '.claudiao.json'), JSON.stringify({ modules: ['core', 'quality', 'security', 'frontend'], migrations: ['strict-module', 'stack-modules'] }));
+      const { install } = await import('../install.js');
+      const output = await captured(() => install({ interactive: false, runner: fakeRunner(new Set(['context7']), []) }));
+      expect(output).toContain('Kept the red team');
+      expect(output).toContain('claudiao install --modules core,quality,security,frontend');
+      expect(process.exitCode).toBeUndefined();
+      expect(JSON.parse(readFileSync(join(claudeDir(), '.claudiao.json'), 'utf-8')).modules).toEqual(['core', 'quality', 'security', 'redteam', 'frontend']);
+      expect(readFileSync(settingsFile(), 'utf-8')).toContain('claudiao-redteam-guard.mjs');
+      expect(lstatSync(agentLink()).isSymbolicLink()).toBe(true);
+
+      vi.resetModules();
+      const again = await import('../install.js');
+      expect(await captured(() => again.install({ interactive: false, runner: fakeRunner(new Set(['context7']), []) }))).not.toContain('red team');
+    });
+
+    it('changes nothing without --yes when not interactive, and shows what it would install and the allowlist', async () => {
+      mkdirSync(join(tmpRoot, 'claudiao'), { recursive: true });
+      writeFileSync(join(tmpRoot, 'claudiao', 'local.json'), JSON.stringify({ redteam: { targets: ['lab.internal:8080'] } }));
+      const before = snapshot(tmpRoot);
+      const { install } = await import('../install.js');
+      const output = await captured(() => install({ modules: DEFAULTS_WITH_REDTEAM, interactive: false, runner: fakeRunner(new Set(['context7']), []) }));
+      expect(snapshot(tmpRoot)).toEqual(before);
+      expect(process.exitCode).toBe(1);
+      expect(output).toContain('security-redteam');
+      expect(output).toContain('redteam-guard');
+      expect(output).toContain('lab.internal:8080');
+      expect(output).toContain('--yes');
+    });
+
+    it('installs with --yes when not interactive', async () => {
+      const { install } = await import('../install.js');
+      await install({ modules: DEFAULTS_WITH_REDTEAM, yes: true, interactive: false, runner: fakeRunner(new Set(['context7']), []) });
+      expect(process.exitCode).toBeUndefined();
+      expect(readFileSync(settingsFile(), 'utf-8')).toContain('claudiao-redteam-guard.mjs');
+      expect(lstatSync(agentLink()).isSymbolicLink()).toBe(true);
+    });
+
+    it('asks once in a terminal and respects the answer', async () => {
+      const before = snapshot(tmpRoot);
+      const questions: string[] = [];
+      const { install } = await import('../install.js');
+      await install({ modules: DEFAULTS_WITH_REDTEAM, interactive: true, confirm: async (message) => { questions.push(message); return false; }, runner: fakeRunner(new Set(['context7']), []) });
+      expect(snapshot(tmpRoot)).toEqual(before);
+      expect(questions).toHaveLength(1);
+
+      vi.resetModules();
+      const again = await import('../install.js');
+      await again.install({ modules: DEFAULTS_WITH_REDTEAM, interactive: true, confirm: async () => true, runner: fakeRunner(new Set(['context7']), []) });
+      expect(lstatSync(agentLink()).isSymbolicLink()).toBe(true);
+
+      vi.resetModules();
+      const third = await import('../install.js');
+      await third.install({ interactive: true, confirm: async () => { throw new Error('asked again'); }, runner: fakeRunner(new Set(['context7']), []) });
+      expect(lstatSync(agentLink()).isSymbolicLink()).toBe(true);
+    });
+
+    it('shows the plan in dry-run without asking', async () => {
+      const { install } = await import('../install.js');
+      const output = await captured(() => install({ modules: DEFAULTS_WITH_REDTEAM, dryRun: true, interactive: true, confirm: async () => { throw new Error('asked in dry-run'); }, runner: fakeRunner(new Set(['context7']), []) }));
+      expect(output).toContain('Current allowlist: loopback');
+      expect(output).toMatch(/Would change: link agents\/security-redteam \[redteam\]/);
+    });
   });
 });

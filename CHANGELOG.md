@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The red team left the defaults.** `security-redteam` and the `redteam-guard` hook moved from `security` (on by default) to a new opt-in `redteam` module, so a new install no longer ships an offensive agent. Turning `redteam` on with `claudiao install --modules ...,redteam` shows the agent and hook it installs and the current allowlist (loopback plus `redteam.targets`) and asks for confirmation; without a terminal it needs `--yes`, and without it nothing changes and the command exits with 1. `/security attack` and `spar` now say to turn the module on when the agent is missing. The default catalog budget goes from 2050 to 2000 fixed tokens.
+- Upgrading: an install that already has the red team keeps it. `claudiao install` adds `redteam` to its modules once when the `security-redteam` link or the `redteam-guard` hook is present, and says how to remove it; `claudiao update` changes nothing and points to `claudiao install` until then.
 - The scope rule in `code-standards.md` now says that what the requested change breaks (callers, other readers of the same config, tests) is part of the request. With 2.5.0, claudiao left a second config reader broken in 2 of 3 runs while plain Claude Code fixed it 3 of 3; with the sentence, claudiao fixed it 3 of 3 and kept the six earlier quality tasks at 18 of 18. The catalog budget goes from 2000/3300 to 2050/3350 fixed tokens for it.
 
 ## [2.5.0] — 2026-12-09

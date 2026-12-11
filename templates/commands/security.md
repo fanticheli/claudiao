@@ -86,6 +86,9 @@ whatever does not prevent any real attack in this context. Do not write code.
 
 ## attack [target]
 Dynamic red team run against a RUNNING target you are authorized to test.
+Needs the opt-in `redteam` module (the `security-redteam` agent and the `redteam-guard` hook).
+If the agent is not available, stop and tell the user to turn it on with
+`claudiao install --modules <current modules>,redteam`; do not attack without the guard.
 1. Resolve the target: the argument, else the first entry in `redteam.targets` in
    `~/.claudiao/local.json`, else ask. The target must be loopback or allowlisted; the
    `redteam-guard` hook blocks anything else.
@@ -98,7 +101,8 @@ Never point this at production, a shared environment or a host you do not own. T
 target you run yourself (a local container or your own VM).
 
 ## spar [target]
-The red ↔ blue tuning loop: each side sharpens the other against the same lab.
+The red ↔ blue tuning loop: each side sharpens the other against the same lab. Needs the
+`redteam` module, like `attack`.
 1. **Blue (static):** one `security-auditor` run with `domain=` omitted or `repo`, to get the
    flaws found by reading the code, per domain.
 2. **Red (dynamic):** one `security-redteam` run with `target=<target>` against the running

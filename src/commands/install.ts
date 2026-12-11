@@ -1,6 +1,7 @@
 import { chmodSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import inquirer from 'inquirer';
 import {
   CLAUDE_AGENTS_DIR, CLAUDE_BIN_DIR, CLAUDE_COMMANDS_DIR, CLAUDE_SKILLS_DIR, USER_BIN_DIR,
   getAgentsSource, getCommandsSource, getSkillsSource, getTemplatesPath,
@@ -9,7 +10,8 @@ import { HOOKS_DIR, OBSOLETE_HOOK_FILES, readSettingsForWrite, writeSettings, ty
 import { createSymlink, ensureDir, isSymlink, resolveSymlinkTarget } from '../lib/symlinks.js';
 import { disabledNames, readConfig, writeConfig } from '../lib/disabled.js';
 import { deprecationMessage, deprecationsInUse } from '../lib/deprecations.js';
-import { MODULES, belongsToActiveModule, canonicalModuleId, claimedBy, resolveActiveModules, type ModuleId } from '../lib/modules.js';
+import { MODULES, belongsToActiveModule, canonicalModuleId, claimedBy, findModule, resolveActiveModules, type ModuleId } from '../lib/modules.js';
+import { readLocalConfig, type LocalConfig } from '../lib/local-config.js';
 import { categoriesForModules, migrateConfig, planSetup, sameJson, type SetupConfig } from '../lib/setup.js';
 import { syncModuleRules } from '../lib/rules.js';
 import { heading, info, success, warn, dim, raw } from '../lib/format.js';
@@ -17,6 +19,9 @@ import { heading, info, success, warn, dim, raw } from '../lib/format.js';
 export interface InstallOptions {
   modules?: string;
   dryRun?: boolean;
+  yes?: boolean;
+  interactive?: boolean;
+  confirm?: (message: string) => Promise<boolean>;
   runner?: CommandRunner;
 }
 
@@ -187,6 +192,45 @@ export function syncMcpServers(active: ModuleId[], dryRun: boolean, run: Command
   return { added, failed };
 }
 
+const REDTEAM_LOOPBACK = ['localhost', '127.0.0.1', '0.0.0.0', '::1'];
+
+function redteamTargets(local: LocalConfig): string[] {
+  const section = local.redteam;
+  if (!section || typeof section !== 'object' || Array.isArray(section)) return [];
+  const targets: unknown = (section as Record<string, unknown>).targets;
+  if (!Array.isArray(targets)) return [];
+  return targets.filter((target): target is string => typeof target === 'string' && target.length > 0);
+}
+
+async function askConfirmation(message: string): Promise<boolean> {
+  const { proceed } = await inquirer.prompt<{ proceed: boolean }>([{ type: 'confirm', name: 'proceed', message, default: false }]);
+  return proceed;
+}
+
+function showRedteamSummary(): void {
+  const redteam = findModule('redteam');
+  warn('The redteam module installs an offensive agent. Use it only against lab targets you own or are authorized to test.');
+  info(`Agent: ${redteam.agents.join(', ')} (attacks a running target for /security attack and spar)`);
+  info(`Hook: ${redteam.hooks.join(', ')} (denies offensive commands against hosts outside the allowlist)`);
+  const targets = redteamTargets(readLocalConfig());
+  info(`Current allowlist: loopback (${REDTEAM_LOOPBACK.join(', ')})${targets.length > 0 ? ` + ${targets.join(', ')}` : ''}`);
+  if (targets.length === 0) dim('No redteam.targets in ~/.claudiao/local.json: only loopback can be attacked.');
+}
+
+async function confirmRedteam(options: InstallOptions): Promise<boolean> {
+  showRedteamSummary();
+  if (options.yes) return true;
+  const interactive = options.interactive ?? process.stdin.isTTY === true;
+  if (!interactive) {
+    warn('Not installed: turning on redteam needs confirmation. Run again with --yes, or leave redteam out of --modules.');
+    process.exitCode = 1;
+    return false;
+  }
+  const confirmed = await (options.confirm ?? askConfirmation)('Install the redteam module?');
+  if (!confirmed) info('Cancelled: nothing changed.');
+  return confirmed;
+}
+
 export async function install(options: InstallOptions = {}): Promise<void> {
   const dryRun = options.dryRun ?? false;
   const savedConfig = readConfig() as SetupConfig;
@@ -211,9 +255,19 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   const requestedIds = options.modules === undefined ? [] : options.modules.split(',').map((value) => value.trim());
   const deprecations = deprecationsInUse({ modules: [...savedIds, ...requestedIds], skills: [] });
   for (const deprecation of deprecations) warn(deprecationMessage(deprecation));
-  if (migration.added.length > 0 && options.modules === undefined) {
-    info(`${dryRun ? 'Would add' : 'Added'} module(s) ${migration.added.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);
+  const stackAdded = migration.added.filter((id) => id !== 'redteam');
+  if (stackAdded.length > 0 && options.modules === undefined) {
+    info(`${dryRun ? 'Would add' : 'Added'} module(s) ${stackAdded.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);
   }
+  if (migration.added.includes('redteam') && options.modules === undefined) {
+    info(`${dryRun ? 'Would keep' : 'Kept'} the red team: security-redteam and redteam-guard left the default security module for the opt-in redteam module, which is now on because you had them. To remove them: claudiao install --modules ${active.filter((id) => id !== 'redteam').join(',')}`);
+  }
+  const redteamTurningOn = active.includes('redteam') && !resolveActiveModules(config.modules).includes('redteam');
+  if (redteamTurningOn) {
+    if (dryRun) showRedteamSummary();
+    else if (!(await confirmRedteam(options))) return;
+  }
+
   const changes = moduleChanges(savedConfig.modules, active);
   const turn = dryRun ? 'Would turn' : 'Turned';
   if (changes.on.length > 0) info(`${turn} on: ${changes.on.join(', ')}`);
