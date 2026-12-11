@@ -5,6 +5,8 @@ This benchmark measures what claudiao changes in Claude Code's work on small, fi
 - **vanilla**: Claude Code with an empty configuration;
 - **claudiao**: the same, after `claudiao install` with the default modules and the global `CLAUDE.md` created by `init`.
 
+To see what each module costs, four more configurations install only part of claudiao (all with the global `CLAUDE.md`): **core** (`--modules core`), **core-security** (`core,security`), **core-quality** (`core,quality`) and **claudiao-no-context7** (the defaults without the Context7 MCP). The default modules are `core`, `quality`, `security` and `frontend` (`src/lib/modules.ts`). When a results file has `core`, the report adds a cost-per-module table: tokens, turns and US$ per configuration, the delta of each one against `core` and `vanilla`, and how much of the claudiao - vanilla gap `core` + `security` + `quality` explain.
+
 ## Tasks
 
 Nineteen tasks in small fixture repositories (`bench/tasks/`), thirteen in TypeScript and six in Python. Each one has hidden acceptance tests that decide pass or fail; they are copied into the repository only after Claude finishes.
@@ -61,9 +63,10 @@ node bench/run.mjs --tasks ts-commit-slugify --runs 1 --plan
 npm run bench -- --tasks ts-commit-slugify --runs 1
 npm run bench -- --runs 3
 npm run bench:report -- bench/results/<date>.json
+npm run bench -- --tasks py-migration-price-cents,py-posts-author-n-plus-one,ts-conventions-orders,ts-endpoint-create-user,ts-feature-needs-tests,ts-job-idempotent --runs 1 --configs vanilla,core,core-security,core-quality,claudiao,claudiao-no-context7
 ```
 
-Options: `--tasks <id,id|all>`, `--runs <n>`, `--configs vanilla,claudiao`, `--model <id>`, `--budget-usd <per run>`, `--timeout-min <per run>`, `--seed <n>`, `--plan` (prints the shuffled plan and spends nothing), `--keep` (keeps the sandboxes). Results are written after every run to `bench/results/<date>.json`; `bench:report` turns a results file into the section below.
+Options: `--tasks <id,id|all>`, `--runs <n>`, `--configs <name,name>` (default `vanilla,claudiao`; also `core`, `core-security`, `core-quality`, `claudiao-no-context7`), `--model <id>`, `--budget-usd <per run>`, `--timeout-min <per run>`, `--seed <n>`, `--plan` (prints the shuffled plan and spends nothing), `--keep` (keeps the sandboxes). Results are written after every run to `bench/results/<date>.json`; `bench:report` turns a results file into the section below.
 
 ## Results
 
