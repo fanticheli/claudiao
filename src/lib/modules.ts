@@ -1,5 +1,6 @@
 export type ModuleId =
   | 'core'
+  | 'docs'
   | 'strict'
   | 'quality'
   | 'security'
@@ -53,13 +54,26 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Commit and credential standards, review gate, brevity, handoff, worktree cleanup and Context7',
+    description: 'Commit and credential standards, review gate, brevity, handoff and worktree cleanup',
     enabledByDefault: true,
     hooks: ['commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
     agents: [],
     commands: [],
     skills: [],
     rules: ['code-standards.md'],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'docs',
+    description: 'Context7 MCP with a pinned version, for up-to-date library docs on demand',
+    enabledByDefault: false,
+    hooks: [],
+    agents: [],
+    commands: [],
+    skills: [],
+    rules: [],
     denyRules: [],
     mcpServers: [{ name: 'context7', command: ['npx', '-y', CONTEXT7_PACKAGE] }],
     bins: [],
@@ -211,7 +225,7 @@ export const MODULES: ModuleDefinition[] = [
 
 export const MODULE_IDS = MODULES.map((module) => module.id);
 
-export const MODULE_ALIASES: Record<string, ModuleId> = { 'aws-docs': 'cloud-aws' };
+export const MODULE_ALIASES: Record<string, ModuleId> = { 'aws-docs': 'cloud-aws', context7: 'docs' };
 
 export function isModuleId(value: string): value is ModuleId {
   return (MODULE_IDS as string[]).includes(value);

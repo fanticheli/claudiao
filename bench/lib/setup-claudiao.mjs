@@ -24,7 +24,9 @@ const spawnRunner = (command, args) => {
 await install({ modules: spec.modules, runner: spec.skipMcpServers ? skippingRunner(spec.skipMcpServers, spawnRunner) : undefined });
 if (process.exitCode) process.exit(process.exitCode);
 const context7Registered = spawnRunner('claude', ['mcp', 'get', 'context7']).status === 0;
-const context7Expected = !(spec.skipMcpServers ?? []).includes('context7');
+const { MODULES, resolveActiveModules } = await import('../../dist/lib/modules.js');
+const activeModules = resolveActiveModules(spec.modules?.split(','));
+const context7Expected = !(spec.skipMcpServers ?? []).includes('context7') && MODULES.some((module) => activeModules.includes(module.id) && module.mcpServers.some((server) => server.name === 'context7'));
 if (context7Registered !== context7Expected) {
   process.stderr.write(`config ${process.argv[2] ?? 'claudiao'} expects context7 ${context7Expected ? 'registered' : 'absent'}, but it is ${context7Registered ? 'registered' : 'absent'}\n`);
   process.exit(1);

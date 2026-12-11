@@ -8,7 +8,7 @@
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
 <!-- catalog:start -->
-The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 12 modules you can turn on and off.
+The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 13 modules you can turn on and off.
 <!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
@@ -138,7 +138,8 @@ Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped in
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup`; Context7 MCP with a pinned version |
+| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup` |
+| `docs` | off | Context7 MCP with a pinned version, for up-to-date library docs. Off since the cost-per-module benchmark: its tool definitions and instructions added ~7.5k input tokens and ~US$0.011 per run with no Context7 call in 54 runs. `context7` works as an alias. Turning it off does not unregister a server already added; `claude mcp remove context7 --scope user` does |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
 | `security` | on | `permissions.deny` rules for `.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `env` and `printenv`; gitleaks before commit; credential guards in prompts and commands; secret redaction at session end; `security-auditor` agent, `/security` command and `security-checklist` skill |

@@ -75,7 +75,7 @@ describe('claudiao install', () => {
     const { install } = await import('../install.js');
     const installed = new Set<string>();
     const calls: RunnerCall[] = [];
-    await install({ modules: 'core,quality,security,jira-slack,db-wrapper,aws-docs', runner: fakeRunner(installed, calls) });
+    await install({ modules: 'core,docs,quality,security,jira-slack,db-wrapper,aws-docs', runner: fakeRunner(installed, calls) });
     const afterFirst = snapshot(tmpRoot);
     expect(Object.keys(afterFirst)).toEqual(expect.arrayContaining([
       'claude/hooks/claudiao-eslint-fix.mjs',
