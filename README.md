@@ -7,7 +7,9 @@
 
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
-The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into modules you can turn on and off.
+<!-- catalog:start -->
+The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 11 modules you can turn on and off.
+<!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
 
@@ -44,7 +46,7 @@ claudião is a setup tool. You run it once (and whenever you want to update), an
 
 It works with any stack. The agents cover Node.js, Python, React, databases, AWS, Azure and GCP, plus review, testing, architecture and product.
 
-Does it help? [BENCHMARK.md](./BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao (Sonnet 5.5, 3 runs each). On the first run both solved every task they were allowed to attempt; claudiao kept AI attribution out of every commit (plain Claude Code added it to 6 of 6) and blocked the one prompt that carried a password, at about 1.8× the cost per run.
+Does it help? [BENCHMARK.md](https://github.com/fanticheli/claudiao/blob/main/BENCHMARK.md) runs ten fixed coding tasks with plain Claude Code and with claudiao (Sonnet 5.5, 3 runs each). On the first run both solved every task they were allowed to attempt; claudiao kept AI attribution out of every commit (plain Claude Code added it to 6 of 6) and blocked the one prompt that carried a password, at about 1.8× the cost per run.
 
 ## Requirements
 
@@ -68,7 +70,7 @@ Optional dependencies. The ones marked ✓ are checked by `claudiao doctor`:
 npm install -g claudiao
 ```
 
-The change history is in [CHANGELOG.md](./CHANGELOG.md). Coming from 1.x? Follow [Upgrading from 1.x](./CHANGELOG.md#upgrading-from-1x): 2.0 changes the default modules and turns `~/.claude/CLAUDE.md` into your own file.
+The change history is in [CHANGELOG.md](https://github.com/fanticheli/claudiao/blob/main/CHANGELOG.md). Coming from 1.x? Follow [Upgrading from 1.x](https://github.com/fanticheli/claudiao/blob/main/CHANGELOG.md#upgrading-from-1x): 2.0 changes the default modules and turns `~/.claude/CLAUDE.md` into your own file.
 
 ## Getting started
 
@@ -366,8 +368,8 @@ The `review-gate` makes sure large PRs go through an independent review before t
 
 ### Guides
 
-- [Cloud CLI integration](./templates/CLOUD-CLI-GUIDE.md): authentication (SSO, OAuth), recommended permissions, diagnosis scenarios with AWS, GCP and Azure, MCPs and a security checklist.
-- [Claude Code best practices](./templates/CLAUDE-CODE-BEST-PRACTICES.md): feature, bug, code review, onboarding and deploy flows; combining agents, skills and hooks; reasoning levels; when to use subagents.
+- [Cloud CLI integration](https://github.com/fanticheli/claudiao/blob/main/templates/CLOUD-CLI-GUIDE.md): authentication (SSO, OAuth), recommended permissions, diagnosis scenarios with AWS, GCP and Azure, MCPs and a security checklist.
+- [Claude Code best practices](https://github.com/fanticheli/claudiao/blob/main/templates/CLAUDE-CODE-BEST-PRACTICES.md): feature, bug, code review, onboarding and deploy flows; combining agents, skills and hooks; reasoning levels; when to use subagents.
 
 ### Typical workflow
 
@@ -394,7 +396,7 @@ claudião state and preferences, maintained by the commands:
 
 ### `~/.claudiao/local.json`
 
-Values specific to your machine or company, which are never part of the package: `repoRoots` (where `doctor` looks for orphan worktrees), the Jira and Slack configuration (site, projects, transitions, channels, approvers) and the database configuration (Vault address, roles, hosts). The template is in [`templates/local.example.json`](./templates/local.example.json).
+Values specific to your machine or company, which are never part of the package: `repoRoots` (where `doctor` looks for orphan worktrees), the Jira and Slack configuration (site, projects, transitions, channels, approvers) and the database configuration (Vault address, roles, hosts). The template is in [`templates/local.example.json`](https://github.com/fanticheli/claudiao/blob/main/templates/local.example.json).
 
 ### External repository
 
@@ -469,7 +471,7 @@ CLAUDIAO_DEBUG=1 claudiao list agents
 
 ## Telemetry
 
-Off by default. `claudiao init` asks once (default **No**); after that, `claudiao telemetry on|off` changes it. When on, each CLI command sends one small anonymous event: a random install id, claudião version, command name (no arguments), ok/error, active modules, Node major, OS platform and the day. No paths, arguments, prompts, hostnames or git data, and hooks never send anything. `DO_NOT_TRACK=1`, `CLAUDIAO_TELEMETRY=0` and `CI` always turn it off. The totals are public. Full list of fields, retention and server: [TELEMETRY.md](./TELEMETRY.md).
+Off by default. `claudiao init` asks once (default **No**); after that, `claudiao telemetry on|off` changes it. When on, each CLI command sends one small anonymous event: a random install id, claudião version, command name (no arguments), ok/error, active modules, Node major, OS platform and the day. No paths, arguments, prompts, hostnames or git data, and hooks never send anything. `DO_NOT_TRACK=1`, `CLAUDIAO_TELEMETRY=0` and `CI` always turn it off. The totals are public. Full list of fields, retention and server: [TELEMETRY.md](https://github.com/fanticheli/claudiao/blob/main/TELEMETRY.md).
 
 ## Uninstalling
 
@@ -495,8 +497,8 @@ npm run typecheck
 npm test                   # vitest (src), node:test (hooks) and unittest (session-insights skill)
 ```
 
-CI runs `npm test` on Node 18, 20 and 22. The benchmark lives in `bench/` and is not part of the published package; see [BENCHMARK.md](./BENCHMARK.md). Conventions and architecture decisions are in [CLAUDE.md](./CLAUDE.md).
+CI runs `npm test` on Node 18, 20 and 22. The benchmark lives in `bench/` and is not part of the published package; see [BENCHMARK.md](https://github.com/fanticheli/claudiao/blob/main/BENCHMARK.md). Conventions and architecture decisions are in [CLAUDE.md](https://github.com/fanticheli/claudiao/blob/main/CLAUDE.md).
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/fanticheli/claudiao/blob/main/LICENSE)
