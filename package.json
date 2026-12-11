@@ -19,7 +19,9 @@
     "bench": "npm run build && node bench/run.mjs",
     "bench:selftest": "node bench/selftest.mjs",
     "bench:report": "node bench/report.mjs",
-    "catalog:check": "tsx src/scripts/catalog-check.ts"
+    "catalog:check": "tsx src/scripts/catalog-check.ts",
+    "readme:catalog": "tsx src/scripts/readme-catalog.ts --write",
+    "readme:check": "tsx src/scripts/readme-catalog.ts"
   },
   "keywords": [
     "claude",
