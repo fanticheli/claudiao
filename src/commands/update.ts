@@ -67,7 +67,7 @@ export async function update(options?: { force?: boolean; dryRun?: boolean }): P
   heading('Copied hooks and rules');
   reportStaleCopies({ force, dryRun });
   if (redteamMigrationPending()) {
-    warn(`The red team (security-redteam, redteam-guard) left the default security module for the opt-in redteam module. It keeps working: run ${chalk.yellow('claudiao install')} to keep it as the redteam module, or ${chalk.yellow('claudiao install --modules')} without redteam to remove it.`);
+    info(`The red team (security-redteam, redteam-guard) left the default security module for the opt-in redteam module. It keeps working: run ${chalk.yellow('claudiao install')} to keep it as the redteam module, or ${chalk.yellow('claudiao install --modules')} without redteam to remove it.`);
   }
 
   // Re-link new agents

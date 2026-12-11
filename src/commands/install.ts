@@ -215,6 +215,7 @@ function showRedteamSummary(): void {
   const targets = redteamTargets(readLocalConfig());
   info(`Current allowlist: loopback (${REDTEAM_LOOPBACK.join(', ')})${targets.length > 0 ? ` + ${targets.join(', ')}` : ''}`);
   if (targets.length === 0) dim('No redteam.targets in ~/.claudiao/local.json: only loopback can be attacked.');
+  else dim('The hook keeps only the host of each target: scheme, port and path are ignored, so every port on that host is allowed.');
 }
 
 async function confirmRedteam(options: InstallOptions): Promise<boolean> {
