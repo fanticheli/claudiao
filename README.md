@@ -8,7 +8,7 @@
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
 <!-- catalog:start -->
-The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 11 modules you can turn on and off.
+The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 12 modules you can turn on and off.
 <!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
