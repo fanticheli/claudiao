@@ -64,3 +64,6 @@ jobs:
 
       - name: Catalog budget
         run: npm run catalog:check -- --summary "$GITHUB_STEP_SUMMARY" ${{ github.event_name == 'pull_request' && '--base "$RUNNER_TEMP/base/templates"' || '' }}
+
+      - name: README catalog counts
+        run: npm run readme:check

@@ -2,6 +2,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { unquotedSegments } from './lib/shell.mjs';
+import { TOKEN_PATTERNS } from './lib/token-patterns.mjs';
 
 const MIN_REAL_SECRET_LENGTH = 6;
 const PLACEHOLDER_VALUE = /^(<[^>]*>|\{\{[^}]*\}\}|\w*_here|changeme|change_me|redacted|\[redacted\]|sample|example|x{3,}|\*{3,})$/i;
@@ -19,15 +20,6 @@ const SED_SEGMENT = /^\s*sed\b/;
 const SED_SUBSTITUTION = /\bs([\/|#,:@!])(?:\\.|(?!\1)[^\n])*\1((?:\\.|(?!\1)[^\n])*)\1[gIip0-9]*/g;
 const INJECTED_PROMPT = /^\s*<(task-notification|system-reminder|local-command|bash-input|bash-stdout|bash-stderr|command-name|command-message)/;
 const VALUE = `(?:'([^']*)'|"((?:[^"\\\\]|\\\\.)*)"|([^\\s'"\`;|&()]+))`;
-
-const TOKEN_PATTERNS = [
-  { name: 'AWS key', pattern: /\bAKIA[0-9A-Z]{16}\b/ },
-  { name: 'GitHub token', pattern: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/ },
-  { name: 'GitLab token', pattern: /\bglpat-[A-Za-z0-9_-]{20,}/ },
-  { name: 'Vault token', pattern: /\bhvs\.[A-Za-z0-9]{20,}\b/ },
-  { name: 'Slack token', pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
-  { name: 'Anthropic key', pattern: /\bsk-ant-[A-Za-z0-9-]{20,}\b/ },
-];
 
 const VALUE_PATTERNS = [
   {

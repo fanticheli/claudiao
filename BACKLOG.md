@@ -2,7 +2,7 @@
 
 > Living list of improvements after 2.1.0. Delivered work lives in `CHANGELOG.md`, not here.
 > Ordered by value: **P0** (next release) → **P1** (short term) → **P2** (medium term) → **P3** (only with real demand). Inside each tier, items are in the order to work on them.
-> Last triage: 2026-12-08 (after the first quality run, `doctor --context` and the ECC prompt pack).
+> Last triage: 2026-12-11 (effort, on-demand context and standards backlog folded into COST-007, HAND-001, CTX-001, CTX-002 and STD-001).
 
 ## How we weigh value
 
@@ -35,7 +35,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P0 | BENCH-001 | Cost per module | Medium | M | — |
 | P0 | SEC-001 | Redactor covers every token the credentials hook blocks | Medium | S | — |
 | P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
-| P1 | COST-007 | Model per agent | Medium | S | — |
+| P1 | COST-007 | Model and effort per agent | Medium | M | — |
 | P1 | SEC-002 | Red team out of the defaults | Medium | M | — |
 | P1 | DOC-002 | README links and generated counts | Medium | S | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
@@ -43,8 +43,11 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
 | P1 | OSS-002 | Project health files | Low | S | — |
 | P1 | QA-001 | CI on macOS and Windows | Low | S | — |
+| P2 | STD-001 | Standards library, first domain: observability | Medium | L | — |
 | P2 | HAND-001 | Reliable session handoff | Medium | L | — |
 | P2 | CAT-002 | `claudiao doctor --catalog` | Medium | M | — |
+| P2 | CTX-001 | `doctor --context` with MCP tools and limits | Low | S | — |
+| P2 | CTX-002 | `CLAUDE.md` lint that proposes splits | Low | M | CTX-001 |
 | P2 | QA-003 | Hook latency and a thinner review gate | Medium | M | — |
 | P2 | FEAT-001 | `claudiao uninstall` and rollback | Medium | M | — |
 | P2 | FEAT-033 | Validate `~/.claudiao/local.json` | Low | S | — |
@@ -80,9 +83,17 @@ The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOT
 
 ## P1 — Find the next quality gap, then trust and adoption
 
-### COST-007: Model per agent
+### COST-007: Model and effort per agent
 13 of the 20 agents pin `model: opus`, stack specialists included. Keep `opus` only on `architect`, `security-auditor`, `security-redteam` and `independent-reviewer`; the others use `sonnet`. Allow an override in `local.json` (`agents.<name>.model`).
-**Measure:** cost per subagent call on a task that delegates. The main benchmark rarely calls subagents, so it needs 2–3 tasks that force a delegation to an agent whose model changes, or the measurement proves nothing.
+Effort follows the same split, because high effort pays off where there is something to verify (review, security, hard debugging) and medium is enough for routine work. Every agent gets an explicit `effort` (or a written reason for not having one):
+- `low`: exploration, search, code summaries (locates, does not decide);
+- `medium`: routine implementation and stack specialists;
+- `high` (`xhigh` where the model supports it): `independent-reviewer`, `security-auditor`, `architect`;
+- `max`: never a default, only on explicit request for long autonomous work.
+
+A portable default (`medium`) in the settings claudião writes, overridable in `local.json`; never overwrite an `effortLevel` the user already set. One short README section: "which effort when". The spec → interview → implement → review flow extends what exists (`idea-refiner`, `implementation-planner`, `/plan`) instead of a new command: batch questions on the gaps of the spec, implement on medium, review on high.
+Before code: confirm in the installed Claude Code and its docs which effort levels exist and the exact frontmatter and settings keys; use nothing unconfirmed.
+**Measure:** cost per subagent call on a task that delegates. The main benchmark rarely calls subagents, so it needs 2–3 tasks that force a delegation to an agent whose model or effort changes, or the measurement proves nothing. Tokens, time and quality before and after; an agent whose review or security quality drops goes back to its previous setting.
 
 ### SEC-002: Red team out of the defaults
 `security-redteam` and `redteam-guard` ship in the `security` module, which is on by default, and an offensive agent in the core scares company evaluators. Move them to an opt-in `redteam` module with an explicit confirmation (interactive prompt or a flag, showing what gets installed and the current allowlist) and a deprecation path for installs that already have them. A separate `claudiao-redteam` package only with real demand.
@@ -122,7 +133,7 @@ Each denial costs one extra turn with the full context, which pulls against the 
 ### HAND-001: Reliable session handoff
 Evolve `claudiao-handoff-reminder`, which today writes a handoff only on Stop of long sessions and lets the model write everything:
 - a **facts block** written by the hook, never by the model (repo, worktree, branch, HEAD, uncommitted files, files edited this session, written at), passed through the redactor; the model's narrative stays in fixed short sections capped at ~1,500 characters, replaced instead of appended;
-- new triggers: `PreCompact` (if the event allows it; otherwise write only the facts and mark the narrative stale) and a `/handoff` command;
+- new triggers: `PreCompact` (if the event allows it; otherwise write only the facts and mark the narrative stale) and a `/handoff` command, paired with a `/resume-handoff` that loads it. Before a `/clear` or a change of problem, `/handoff` saves goal, decisions, what was done, next steps and key files as `path:line` in about 400 words, per branch, under the project's `.claudiao/` (warn when that folder is not in `.gitignore`);
 - a `SessionStart` check that compares branch, HEAD ancestry and age (72 h default) and injects one line: "current, read it" or "from another branch or old, background only";
 - a compact suggestion at a phase boundary (after a commit or green tests) only when context is above 60%, at most once per phase, never blocking.
 
@@ -130,6 +141,24 @@ Confirm first in the current docs how project memory loads and what `PreCompact`
 
 ### CAT-002: `claudiao doctor --catalog`
 Audits each installed agent, skill and command with no LLM and changes nothing: its fixed tokens (from `doctor --context`), its use in the last 30 days read from local transcripts ("no data" is not "zero use"; only item names and counts are shown, nothing leaves the machine), the most similar item (TF-IDF cosine over descriptions, threshold validated on known pairs), and frontmatter quality (description says when to trigger, required fields, least privilege for advisory agents with `Write`/`Bash`). Recommends keep, trim, merge, make optional, deprecate or fix by documented rules. Absorbs FEAT-020 (local usage stats). Idea from ECC's `skill-stocktake` and `skill-health`.
+
+### CTX-001: `doctor --context` with MCP tools and limits
+`doctor --context` leaves out MCP tool definitions and the text hooks inject, and its only thresholds are the catalog budget of `templates/`. Count MCP tool definitions per server (from the configured servers, with no API call), and add configurable limits in `local.json` with defaults: global `CLAUDE.md` ≤ 2k tokens, project `CLAUDE.md` ≤ 4k, skill description ≤ 60 words. Runs in under 5 s, WSL2 included. Shows over-limit items as warnings, never fails.
+
+### CTX-002: `CLAUDE.md` lint that proposes splits
+Real case: a project `CLAUDE.md` of ~15k tokens per turn, in a versioned file owned by someone else. Reads any `CLAUDE.md` (global, project, imported rules) and points out long prose, duplicated instructions, long rarely used procedures that should become a skill, and passages that repeat the code or the README. Output is a **proposal** of what to move where, never an edit; third-party files are only read. Reuses the `doctor --context` estimate.
+
+### STD-001: Standards library, first domain: observability
+When asked to design or review a solution, Claude falls back to generic web practices and forgets what should be mandatory. A curated, opinionated base read **on demand**: the only fixed cost is one skill description (≤ 60 words).
+- **Layout:** `templates/standards/INDEX.md` (one line per card: id, triggers, file; the only file read first), one folder per domain and a `_template.md`. Each card ≤ 1,200 tokens: when it applies and when not, maturity (`mvp`, `production`, `scale`, to avoid over-engineering an MVP), MUST/SHOULD/AVOID rules with a one-line why, defaults for TS/NestJS and Python, production pitfalls, a "how to verify" checklist an agent can check in code, sources and `reviewed_at` (stale after 6 months).
+- **Precedence**, written in the skill: project decisions (ADR, project `CLAUDE.md`, `.claudiao/local-standards/`) beat the library, the library beats generic knowledge, and the web is only for what it does not cover or what changes fast (versions, prices), always cited. Company or client standards never ship: they live in the project's `.claudiao/local-standards/` with the same card format.
+- **Use:** a `standards` skill triggered by solution design, architecture, PR review or "what is missing for production"; it picks the cards whose triggers and maturity match and loads only those. Every answer that uses it lists **applied**, **discarded** (with why, e.g. "burn-rate SLO discarded: MVP with no traffic") and **gaps**. `architect` and `independent-reviewer` use the "how to verify" checklist of the selected cards; security stays in `security-checklist`, and the index only points to it.
+- **Observability cards:** logs (structured JSON, levels with meaning, standard fields with `traceId`/`requestId`, no PII or secrets, retention cost), metrics and cardinality (RED/USE, latency histograms, no unbounded ids as labels), tracing and correlation (OpenTelemetry auto-instrumentation, W3C `traceparent` across services and queues, `AsyncLocalStorage`, head-based then tail-based sampling), alerts and SLOs (symptom over cause, error budget, multi-window burn rate, runbook per alert, delete alerts nobody follows), LLM observability (model, prompt version, tokens, cost, latency with TTFT, tool calls, retries, eval score, OpenTelemetry GenAI conventions at their current version, full prompts only sampled and masked), IoT (heartbeat and last contact, uplink gaps, aggregated signal quality, fleet-level alerts, device id in logs and traces, never as a metric label).
+- **`/observability`:** audits a repo on a 7-level ladder (logs → metrics → traces → correlation → alerts → SLOs → cardinality and cost), with evidence as `path:line` and the highest-return next step, in the same maturity format as the security audit.
+- **Upkeep:** `claudiao standards --review` lists stale cards, cards with no source and cards over the token limit. Future domains (resilience, PostgreSQL, API design, AWS cost, applied AI, queues) get only an index stub, and a domain ships only when a real case justifies it.
+
+Cards are written from scratch and cite their sources, with no new dependency. Ships as an opt-in module until a measurement says otherwise.
+**Done when:** "design the IoT telemetry ingestion pipeline for an MVP" loads only logs, IoT and metrics at `mvp` and answers with applied, discarded and gaps; the same at `production` adds alerts and SLOs; `/observability` on a sample repo returns the level with `path:line` evidence.
 
 ### QA-003: Hook latency and a thinner review gate
 `claudiao doctor --hooks` runs each installed hook with a fixture payload of its event in a temporary `HOME` and reports p50/p95 and the exit code, sorted by p95, warning above 300 ms and erroring above 1 s. Move the `review-gate` logic (~700 lines) to `templates/hooks/lib/` with its own unit tests and keep the hook as a thin shell, with no behavior change (existing tests pass unchanged; p95 before and after). No slowness reported today, hence P2.
@@ -206,6 +235,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
 - **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
+- **Explorer subagent that returns `path:line` summaries, and an audit of skill descriptions (from the 2026-12-11 effort/context backlog):** the native `Explore` agent already does the first (its effort goes in COST-007), and the 200-character descriptions plus the catalog budget in CI did the second.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.
 

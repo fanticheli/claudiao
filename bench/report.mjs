@@ -2,6 +2,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reasonKey } from './lib/stream.mjs';
+import { CONFIGS, configModules } from './lib/configs.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BENCHMARK = join(REPO_ROOT, 'BENCHMARK.md');
@@ -78,6 +79,55 @@ export function traceSection(traced, configs) {
   return lines;
 }
 
+function costOf(runs) {
+  return { input: mean(runs.map(inputTokens)), turns: mean(runs.map((result) => result.turns)), usd: mean(runs.map((result) => result.costUsd)) };
+}
+
+function signed(value, digits) {
+  return `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
+}
+
+function deltaCell(from, to) {
+  if (!from || !to) return 'n/a';
+  return `${signed(to.usd - from.usd, 3)} / ${signed(to.input - from.input, 0)} tok / ${signed(to.turns - from.turns, 1)} turns`;
+}
+
+function combine(terms) {
+  if (terms.some(([cost]) => !cost)) return null;
+  return ['usd', 'input', 'turns'].reduce((total, key) => ({ ...total, [key]: terms.reduce((sum, [cost, sign]) => sum + sign * cost[key], 0) }), {});
+}
+
+export function costPerModuleSection(finished, configs) {
+  const costs = new Map(configs.filter((config) => finished.some((result) => result.config === config)).map((config) => [config, costOf(finished.filter((result) => result.config === config))]));
+  const known = Object.keys(CONFIGS).filter((config) => costs.has(config));
+  const lines = ['Cost per module (mean per run; deltas as US$ / input tokens incl. cache / turns):', ''];
+  lines.push('| Config | Modules | Runs | Input tokens | Turns | Cost (USD) | Delta vs core | Delta vs vanilla |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const config of known) {
+    const cost = costs.get(config);
+    lines.push(`| ${config} | ${configModules(config)} | ${finished.filter((result) => result.config === config).length} | ${cost.input.toFixed(0)} | ${cost.turns.toFixed(1)} | ${cost.usd.toFixed(3)} | ${config === 'core' ? '-' : deltaCell(costs.get('core'), cost)} | ${config === 'vanilla' ? '-' : deltaCell(costs.get('vanilla'), cost)} |`);
+  }
+  const of = (config) => costs.get(config);
+  const parts = [
+    ['core (vs vanilla)', combine([[of('core'), 1], [of('vanilla'), -1]])],
+    ['security (core-security vs core)', combine([[of('core-security'), 1], [of('core'), -1]])],
+    ['quality (core-quality vs core)', combine([[of('core-quality'), 1], [of('core'), -1]])],
+    ['other defaults and interactions (claudiao - core-security - core-quality + core)', combine([[of('claudiao'), 1], [of('core-security'), -1], [of('core-quality'), -1], [of('core'), 1]])],
+    ['Context7, inside core (claudiao vs claudiao-no-context7)', combine([[of('claudiao'), 1], [of('claudiao-no-context7'), -1]])],
+  ].filter(([, delta]) => delta !== null);
+  if (parts.length > 0) {
+    lines.push('', '| Module | Cost (USD) | Input tokens | Turns |', '|---|---|---|---|');
+    for (const [label, delta] of parts) lines.push(`| ${label} | ${signed(delta.usd, 3)} | ${signed(delta.input, 0)} | ${signed(delta.turns, 1)} |`);
+  }
+  const gap = combine([[of('claudiao'), 1], [of('vanilla'), -1]]);
+  const explained = combine([[of('core-security'), 1], [of('core-quality'), 1], [of('core'), -1], [of('vanilla'), -1]]);
+  if (gap && explained && gap.usd > 0) {
+    const share = (100 * explained.usd) / gap.usd;
+    lines.push('', `core + security + quality add ${signed(explained.usd, 3)} USD per run against a claudiao - vanilla gap of ${signed(gap.usd, 3)} USD: ${share.toFixed(0)}% of the gap (${Math.abs(share - 100) <= 10 ? 'within' : 'outside'} ±10%).`);
+  }
+  return lines;
+}
+
 export function summarize(document) {
   const configs = [...new Set(document.results.map((result) => result.config))];
   const tasks = [...new Set(document.results.map((result) => result.task))].sort();
@@ -121,6 +171,7 @@ export function summarize(document) {
   }
   const traced = finished.filter((result) => result.trace !== undefined);
   if (traced.length > 0) lines.push('', ...traceSection(traced, configs));
+  if (configs.includes('core')) lines.push('', ...costPerModuleSection(finished, configs));
   lines.push('');
   lines.push(`| Task | ${configs.map((config) => `${config} passing`).join(' | ')} |`);
   lines.push(`|---|${configs.map(() => '---').join('|')}|`);
