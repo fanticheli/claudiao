@@ -13,6 +13,11 @@ const fakeTokens = [
   { name: 'Anthropic key', kind: 'anthropic-key', value: 'sk' + '-ant-' + 'api03-' + 'Hj6Ty'.repeat(5) },
 ];
 
+const realShapedTokens = [
+  { name: 'AWS key', kind: 'aws-key', label: 'temporary STS key (ASIA)', value: 'AS' + 'IA' + 'Q7ZT3W'.repeat(2) + 'K4MN' },
+  { name: 'Anthropic key', kind: 'anthropic-key', label: 'base64url body with _ and -', value: 'sk' + '-ant-' + 'api03-' + 'Hj6_Ty-'.repeat(12) + 'Qw_9AA' },
+];
+
 describe('shared token patterns', () => {
   test('the fixtures cover every pattern in the shared list', () => {
     assert.deepEqual(fakeTokens.map(({ name }) => name), TOKEN_PATTERNS.map(({ name }) => name));
@@ -28,6 +33,16 @@ describe('shared token patterns', () => {
       assert.ok(plan.count >= 1);
       assert.ok(!plan.text.includes(value));
       assert.equal(plan.kinds[kind], 1);
+    });
+  }
+
+  for (const { name, kind, label, value } of realShapedTokens) {
+    test(`${name}: ${label} is blocked without other context and fully masked`, () => {
+      assert.ok(findCredentials(`echo ${value} >> .env`).includes(name));
+      const plan = redactText(JSON.stringify({ message: { content: `key ${value} end` } }));
+      assert.equal(plan.kinds[kind], 1);
+      assert.ok(!plan.text.includes(value));
+      assert.ok(!plan.text.includes(value.slice(-10)));
     });
   }
 
