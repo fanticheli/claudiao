@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.6.1] — 2026-12-11
+
+### Fixed
+
+- Anthropic API keys in their real shape (`sk-ant-api03-...`, a base64url body with `_` and `-`) were not found: the shared token pattern left `_` out and ended in a word boundary, so `redact-secrets` and `claudiao redact` left the key in the transcript and the credentials hook let it through unless another check (a header, an assignment) caught the command. The pattern now accepts `_` and has no trailing boundary.
+- Temporary AWS STS access keys (`ASIA...`) are now blocked and masked like `AKIA...` keys.
+- Tests use real-shaped keys for both cases. Run `claudiao hooks install` again to copy the new `token-patterns.mjs`.
+
 ## [2.6.0] — 2026-12-11
 
 ### Added
