@@ -12,9 +12,11 @@ export type HookEvent =
   | 'Stop'
   | 'SubagentStop'
   | 'UserPromptSubmit'
-  | 'SessionEnd';
+  | 'SessionEnd'
+  | 'SessionStart'
+  | 'PreCompact';
 
-const MATCHER_AWARE_EVENTS: HookEvent[] = ['PreToolUse', 'PostToolUse'];
+const MATCHER_AWARE_EVENTS: HookEvent[] = ['PreToolUse', 'PostToolUse', 'SessionStart'];
 
 export interface HookCategory {
   id: string;
@@ -183,6 +185,15 @@ export const HOOK_CATEGORIES: HookCategory[] = [
     event: 'UserPromptSubmit',
   },
   {
+    id: 'compact-recovery',
+    name: 'Compaction recovery',
+    description: 'Keeps the task contract in the compaction summary and has Claude re-read it right after',
+    script: 'claudiao-compact-recovery.mjs',
+    matcher: 'compact',
+    event: 'SessionStart',
+    extraEvents: ['PreCompact'],
+  },
+  {
     id: 'pr',
     name: 'PR reminder',
     description: 'Reminds /pr-template and /security-checklist when a session with edits ends',
@@ -273,7 +284,7 @@ export interface HookMatcher {
 }
 
 export interface SettingsJson {
-  hooks?: Partial<Record<'SessionStart' | HookEvent, HookMatcher[]>>;
+  hooks?: Partial<Record<HookEvent, HookMatcher[]>>;
   [key: string]: unknown;
 }
 

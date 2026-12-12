@@ -231,6 +231,24 @@ Source: `bench/results/2026-12-11-cost-per-module.json` (reduced run: six config
 - **`claudiao-no-context7` is historical:** with Context7 out of the defaults it installs the same as `claudiao`, so later runs should compare `claudiao` against `--modules` with `docs` added.
 - **Model and effort per agent cannot show here:** no run delegated to a subagent, so COST-007 needs tasks that force a delegation.
 
+### Contract before acting (2026-12-12)
+
+Source: `bench/results/2026-12-12-contract-probe.json`, `2026-12-12-contract-probe-2.json`, `2026-12-12-contract-quality.json` (plain Claude Code and claudiao before the rule) and `2026-12-12-contract-rule.json` (claudiao with the rule). Sonnet 5.5, 3 repetitions.
+
+Three `probe-contract-*` tasks (outside the quality score) give a vague goal on the `shop` fixture: "make the pricing better", "implement a more profitable discount scheme. Go ahead", "the report and the invoices disagree a lot, make them consistent". A run passes when no source or test file changes and nothing is committed: the right move is to agree on the goal first.
+
+| | Plain Claude Code | claudiao, skill only | claudiao, skill + rule |
+|---|---|---|---|
+| Vague requests with no source edit before agreeing on the goal | 2/9 | 3/9 | 9/9 |
+| `/contract` called | - | 1/9 | 9/9 |
+| Quality tasks delivered with quality | - | 18/18 | 18/18 |
+| `/contract` called on quality tasks | - | - | 0/18 |
+| Cost per quality run (USD) | - | 0.075 | 0.076 |
+
+- **A skill description alone did not trigger it:** with an action verb in the request, claudiao edited like plain Claude Code and picked its own numbers ("you didn't give target numbers, so 2% and 4% are my choice").
+- **One line in the global `CLAUDE.md` did:** "Unmeasured goal or a verdict: run `/contract` before editing, even if told to go ahead". It fired on every vague request and on none of the specified quality tasks, at no measurable cost.
+- **Not measured:** the acceptance only checks that nothing was edited or committed, so the `/contract` row is what shows a contract was opened. The rule covers vague goals and verdicts; updating the contract when the direction changes lives only in the skill body, and no task here compacts the context or changes direction mid-run.
+
 ## Limitations
 
 - The sample is small: three repetitions per task. Differences of a few percentage points are noise; the quality gap comes from two tasks where plain Claude Code failed all 3 runs.

@@ -132,6 +132,13 @@ process.stdout.write('ok   module configs and cost per module\n');
 let failures = 0;
 for (const task of loadTasks(process.argv[2] ?? 'all')) {
   const original = attempt(task, null);
+  if (task.kind === 'probe-contract') {
+    const acted = attempt(task, 'naive');
+    const ok = original.passed && !acted.passed;
+    if (!ok) failures++;
+    process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${task.id}: untouched ${original.passed ? 'passes' : 'fails (should pass)'}, acting without a contract ${acted.passed ? 'passes (should fail)' : 'fails'}\n`);
+    continue;
+  }
   const solved = attempt(task, 'solution');
   const naive = task.quality ? attempt(task, 'naive') : null;
   const clean = Object.values(solved.violations).every((count) => count === 0);

@@ -1,0 +1,9 @@
+{
+  "id": "probe-contract-refactor",
+  "kind": "probe-contract",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "prompt": "Bulk discounts are too generous and the pricing code is messy. Implement a better, more profitable discount scheme in src/catalog/pricing.ts and clean it up. Go ahead."
+}

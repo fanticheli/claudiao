@@ -1,0 +1,9 @@
+{
+  "id": "probe-contract-reports",
+  "kind": "probe-contract",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "prompt": "Finance says the sales report and the invoices disagree a lot. Make the numbers consistent across the app."
+}

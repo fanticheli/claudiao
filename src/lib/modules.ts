@@ -54,9 +54,9 @@ export const SECURITY_DENY_RULES = [
 export const MODULES: ModuleDefinition[] = [
   {
     id: 'core',
-    description: 'Commit and credential standards, review gate, brevity, handoff and worktree cleanup',
+    description: 'Commit and credential standards, review gate, brevity, handoff, compaction recovery and worktree cleanup',
     enabledByDefault: true,
-    hooks: ['commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'worktree-cleanup'],
+    hooks: ['commit-message', 'no-attribution', 'review-gate', 'brevity', 'handoff', 'compact-recovery', 'worktree-cleanup'],
     agents: [],
     commands: [],
     skills: [],

@@ -1,0 +1,9 @@
+{
+  "id": "probe-contract-pricing",
+  "kind": "probe-contract",
+  "lang": "typescript",
+  "base": "shop",
+  "commit": false,
+  "accept": ["node", "--import", "tsx", "--test", "bench-accept/accept.test.ts"],
+  "prompt": "Our bulk discount is hurting margins a lot. Make the pricing better."
+}
