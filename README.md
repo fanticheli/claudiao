@@ -8,7 +8,7 @@
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
 <!-- catalog:start -->
-The package ships 20 agents, 13 skills, 5 slash commands and 20 hooks, organized into 13 modules you can turn on and off.
+The package ships 20 agents, 14 skills, 5 slash commands and 21 hooks, organized into 13 modules you can turn on and off.
 <!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
@@ -138,7 +138,7 @@ Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped in
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `worktree-cleanup` |
+| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `compact-recovery`, `worktree-cleanup` |
 | `docs` | off | Context7 MCP with a pinned version, for up-to-date library docs. Off since the cost-per-module benchmark: its tool definitions and instructions added ~7.5k input tokens and ~US$0.011 per run with no Context7 call in the 60 runs that had it (108 runs in total). `context7` works as an alias. Turning it off does not unregister a server already added; `claude mcp remove context7 --scope user` does |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
@@ -295,11 +295,12 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 | | `prompt-engineer` | Creating and optimizing LLM prompts |
 | | `dod-specialist` | Measurable, progressive Definition of Done |
 
-### 13 skills
+### 14 skills
 
 | Skill | Purpose |
 |---|---|
 | `/architecture-decision` | ADR with context, options, trade-offs and decision |
+| `/contract` | Claude opens it on its own before a verdict, an analysis, cross-repo work or an unmeasured goal: goal, questions, evidence with thresholds, out of scope and done criteria, kept in a file and agreed before acting |
 | `/jira-slack-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module). The card label comes from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) |
 | `/fanti-flow-config` | Deprecated alias that points to `/jira-slack-flow-config` (`jira-slack` module) |
 | `/meet-dod` | Turns a meeting summary into a Definition of Done |
@@ -325,7 +326,7 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 
 Nothing is published to Jira or Slack without a preview and explicit approval.
 
-### 20 hooks
+### 21 hooks
 
 | Hook | Module | Event | Type | Behavior |
 |---|---|---|---|---|
@@ -336,6 +337,7 @@ Nothing is published to Jira or Slack without a preview and explicit approval.
 | `review-gate` | `core` | `PreToolUse`, `SubagentStop`, `UserPromptSubmit` | block | Denies opening a PR (`gh pr create` and equivalents) when the diff against the base branch exceeds 60 lines without an `independent-reviewer` review. See details below |
 | `brevity` | `core` | `UserPromptSubmit` | reminder | Asks for answers with the conclusion first, one question at a time and no unexplained jargon |
 | `handoff` | `core` | `Stop` | reminder | In long sessions (transcript above 300 KB), asks for a handoff note and suggests `/clear` |
+| `compact-recovery` | `core` | `PreCompact`, `SessionStart` (`compact`) | reminder | Before a compaction, asks the summary to keep the task contract path, open questions and the latest change of direction; right after, has Claude re-read the contract before the next action |
 | `worktree-cleanup` | `core` | `PostToolUse`, `SessionEnd` | automation | Records the session's `git worktree add` calls and removes the clean, pushed ones at the end |
 | `eslint-fix` | `quality` | `PostToolUse` | automation | Runs `eslint --fix` on the edited TS/JS file and returns what is left to Claude |
 | `typecheck` | `quality` | `Stop` | automation | Runs `tsc --noEmit --incremental` at the end of the turn if a TS file changed |

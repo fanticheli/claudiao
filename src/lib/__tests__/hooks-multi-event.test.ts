@@ -82,6 +82,23 @@ describe('categories that handle more than one event', () => {
     expect(listInstalledHooks()).toHaveLength(0);
   });
 
+  it('registers compaction recovery with the compact matcher on SessionStart and no matcher on PreCompact', async () => {
+    const { HOOK_CATEGORIES, mergeHooksIntoSettings, writeSettings, removeClaudiaoHooks, listInstalledHooks } =
+      await withOverriddenClaudeDir();
+    const recovery = HOOK_CATEGORIES.find((c) => c.id === 'compact-recovery')!;
+
+    const settings = mergeHooksIntoSettings([recovery]);
+
+    expect(settings.hooks?.SessionStart?.[0].matcher).toBe('compact');
+    expect(settings.hooks?.PreCompact?.[0].matcher).toBeUndefined();
+    expect(settings.hooks?.PreCompact?.[0].hooks[0].command).toContain('claudiao-compact-recovery.mjs');
+
+    writeSettings(settings);
+    expect(listInstalledHooks()).toHaveLength(2);
+    expect(removeClaudiaoHooks(['compact-recovery']).removedCount).toBe(2);
+    expect(listInstalledHooks()).toHaveLength(0);
+  });
+
   it('copies the files a hook imports next to the script', async () => {
     const { HOOK_CATEGORIES, copyHookScripts } = await withOverriddenClaudeDir();
     const englishCode = HOOK_CATEGORIES.find((c) => c.id === 'english-code')!;

@@ -19,6 +19,7 @@ Respond in the language the user writes in.
 ## 3. Git and Workflow
 
 - ALWAYS read the project's CLAUDE.md before coding and follow the patterns that ALREADY exist — do not invent new ones
+- Unmeasured goal ("better") or a verdict: run `/contract` before editing, even if told to go ahead
 - Before suggesting a commit or branch, check `git log --oneline -10` and `git branch -a | head -20`
 - Branches in English: `feature/`, `fix/`, `hotfix/`, `chore/`
 - PR title in conventional commit style, in English; body in the language the user writes in, with sections: What was done, Why, How to test
@@ -37,8 +38,6 @@ Agents and skills do not self-activate — **invoke them at the right moment**:
 | Non-obvious technical decision | `/architecture-decision` |
 | Prioritizing 2+ features | `/product-templates` (RICE, `product` module) |
 | New Python module | `/python-patterns` |
-
-Before declaring a non-trivial feature "done", run it through `/security-checklist` (backend) or `/ui-review-checklist` (frontend).
 
 ## 5. Delegation
 
