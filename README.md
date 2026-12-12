@@ -300,7 +300,7 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 | Skill | Purpose |
 |---|---|
 | `/architecture-decision` | ADR with context, options, trade-offs and decision |
-| `/contract` | Claude opens it on its own before a verdict, an analysis, cross-repo work or an unmeasured goal: goal, questions, evidence with thresholds, out of scope and done criteria, kept in a file and agreed before acting |
+| `/contract` | Claude opens it on its own before a verdict or an unmeasured goal (rule in the global `CLAUDE.md`): goal, questions, evidence with thresholds, out of scope and done criteria, kept in a file and agreed before acting |
 | `/jira-slack-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module). The card label comes from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) |
 | `/fanti-flow-config` | Deprecated alias that points to `/jira-slack-flow-config` (`jira-slack` module) |
 | `/meet-dod` | Turns a meeting summary into a Definition of Done |
