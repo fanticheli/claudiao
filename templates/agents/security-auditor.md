@@ -3,6 +3,7 @@ name: security-auditor
 description: Read-only security auditor. Audits a repo, a domain or a diff against the security-checklist skill and scores maturity 0 to 10. Use when /security asks, or for a security audit or pentest prep.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 category: quality
 ---
 

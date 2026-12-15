@@ -3,6 +3,7 @@ name: independent-reviewer
 description: Skeptical reviewer the review gate calls before a PR. Edits nothing, runs no tests, checks the diff delivers what was asked without hacks or invented scope. Use when the gate asks or on "review it".
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: high
 ---
 
 # Independent Reviewer

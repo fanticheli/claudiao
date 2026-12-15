@@ -98,10 +98,10 @@ export async function createAgent(description?: string): Promise<void> {
       name: 'model',
       message: 'Modelo:',
       choices: [
-        { name: 'opus (best reasoning, recommended for agents)', value: 'opus' },
-        { name: 'sonnet (faster and cheaper)', value: 'sonnet' },
+        { name: 'sonnet (recommended for routine and specialist work)', value: 'sonnet' },
+        { name: 'opus (for review, security and architecture)', value: 'opus' },
       ],
-      default: 'opus',
+      default: 'sonnet',
     },
     {
       type: 'input',

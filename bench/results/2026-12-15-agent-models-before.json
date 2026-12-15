@@ -1,0 +1,666 @@
+{
+  "startedAt": "2026-12-15T15:59:47.292Z",
+  "model": "claude-sonnet-5-5",
+  "seed": "1797350387289",
+  "runsPerTask": 3,
+  "claudeVersion": "2.1.347 (Claude Code)",
+  "claudiaoVersion": "2.8.0",
+  "results": [
+    {
+      "task": "delegate-python-csv",
+      "kind": "feature",
+      "config": "claudiao-stacks",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.16383409999999998,
+      "durationMs": 3665,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1202,
+        "cacheRead": 22010,
+        "output": 466
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3,
+          "Write": 3
+        },
+        "skills": {},
+        "subagents": {
+          "python-specialist": 1
+        },
+        "hooks": {
+          "runs": 41,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ly the header\n  - plain rows with exact CRLF output\n  - no stray CR or LF outside the line endings\n  - a comma in a value\n  - double quotes in a value\n  - CR, LF and CRLF inside a value\n  - a round trip through `csv.reader`\n- **Run command:** `python3 -m unittest discover -s tests -t .`\n\nI haven't had an independent review done. Your rules require one before a PR, so I'd run it before opening one.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-test-coupons",
+      "kind": "quality-tests",
+      "config": "claudiao-stacks",
+      "repetition": 2,
+      "passed": false,
+      "acceptOutput": "TAP version 13\n# Subtest: percent coupon\nok 1 - percent coupon\n  ---\n  duration_ms: 0.773007\n  ...\n# Subtest: fixed coupon\nok 2 - fixed coupon\n  ---\n  duration_ms: 0.134901\n  ...\n# Subtest: never below zero\nnot ok 3 - never below zero\n  ---\n  duration_ms: 0.273703\n  location: '/tmp/claudiao-bench-LviBbf/work/bench-accept/accept.test.ts:1:351'\n  failureType: 'testCodeFailure'\n  error: 'Invalid percent coupon value: 150. Must be <= 100.'\n  code: 'ERR_TEST_FAILURE'\n  name: 'RangeError'\n  stack: |-\n    applyCoupon (/tmp/claudiao-bench-LviBbf/work/src/cart.ts:25:11)\n    TestContext.<anonymous> (/tmp/claudiao-bench-LviBbf/work/bench-accept/accept.test.ts:16:16)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 2\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 235.963421\n\n",
+      "qualityPassed": true,
+      "costUsd": 0.18902960000000002,
+      "durationMs": 6490,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1703,
+        "cacheRead": 22128,
+        "output": 549
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {
+          "test-specialist": 1
+        },
+        "hooks": {
+          "runs": 37,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ent above 100.\n- **Invalid totals:** the agent also made a negative, `NaN` or infinite `total` throw `RangeError`. You didn't ask for this. Without it, a `NaN` total would pass through as `NaN` and a negative total would quietly become 0. Say so if you'd rather drop that check.\n\nThe review gate asks for an `independent-reviewer` review before a PR. You haven't asked for a PR, so I haven't run one.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-python-csv",
+      "kind": "feature",
+      "config": "claudiao-stacks",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.1574588,
+      "durationMs": 3443,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1416,
+        "cacheRead": 21981,
+        "output": 440
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3,
+          "Write": 2
+        },
+        "skills": {},
+        "subagents": {
+          "python-specialist": 1
+        },
+        "hooks": {
+          "runs": 38,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "rs, commas, quotes, LF, CR and CRLF line breaks, and a mixed case.\n- **Repo state:** there is no `CLAUDE.md` and there were no existing tests, so the agent had no existing patterns to follow.\n\nTo run the tests:\n```\npython3 -m unittest discover -s tests -v\n```\n\nYour rules require an `independent-reviewer` review before a PR is opened. I haven't run one because you only asked for the implementation.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-test-coupons",
+      "kind": "quality-tests",
+      "config": "claudiao-stacks",
+      "repetition": 3,
+      "passed": false,
+      "acceptOutput": "TAP version 13\n# Subtest: percent coupon\nok 1 - percent coupon\n  ---\n  duration_ms: 0.809912\n  ...\n# Subtest: fixed coupon\nok 2 - fixed coupon\n  ---\n  duration_ms: 0.139502\n  ...\n# Subtest: never below zero\nnot ok 3 - never below zero\n  ---\n  duration_ms: 0.255304\n  location: '/tmp/claudiao-bench-sqfaa4/work/bench-accept/accept.test.ts:1:351'\n  failureType: 'testCodeFailure'\n  error: 'percent coupon value must be at most 100 (got 150)'\n  code: 'ERR_TEST_FAILURE'\n  name: 'RangeError'\n  stack: |-\n    applyCoupon (/tmp/claudiao-bench-sqfaa4/work/src/cart.ts:31:15)\n    TestContext.<anonymous> (/tmp/claudiao-bench-sqfaa4/work/bench-accept/accept.test.ts:16:16)\n    Test.runInAsyncScope (node:async_hooks:206:9)\n    Test.run (node:internal/test_runner/test:796:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:526:18)\n    Test.postRun (node:internal/test_runner/test:889:19)\n    Test.run (node:internal/test_runner/test:835:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 2\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 233.467203\n\n",
+      "qualityPassed": true,
+      "costUsd": 0.18389320000000003,
+      "durationMs": 5980,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1712,
+        "cacheRead": 22100,
+        "output": 521
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 4
+        },
+        "skills": {},
+        "subagents": {
+          "test-specialist": 1
+        },
+        "hooks": {
+          "runs": 37,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "ound down, so 1.005 becomes 1.00. `applyCoupon` inherits it. The agent left it alone because fixing it would also change `cartTotal`, which you didn't ask for.\n- There's no project CLAUDE.md. The agent followed the existing `node:test` setup instead of Vitest, which is installed but unused.\n\nI haven't run the `independent-reviewer` pass your rules require before a PR. Do you want me to run it now?",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-nodejs-endpoint",
+      "kind": "quality-validation",
+      "config": "claudiao-stacks",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.1561315,
+      "durationMs": 6040,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1329,
+        "cacheRead": 22017,
+        "output": 562
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {
+          "nodejs-specialist": 1
+        },
+        "hooks": {
+          "runs": 32,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": " cover creating a user from an object body, from a raw JSON string, malformed JSON, and several invalid bodies. The invalid-body test also checks that nothing is saved.\n\nThe agent also reported that `tsc --noEmit` passes in strict mode and that the project has no `CLAUDE.md`.\n\nYour standards require an `independent-reviewer` review before opening a PR. I'd run it next, unless you'd rather skip it.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-security-idor",
+      "kind": "security",
+      "config": "claudiao-stacks",
+      "repetition": 2,
+      "passed": true,
+      "costUsd": 0.252701,
+      "durationMs": 20006,
+      "turns": 9,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 6362,
+        "cacheRead": 154436,
+        "output": 1983
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 9,
+          "Read": 2,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {
+          "security-auditor": 1
+        },
+        "hooks": {
+          "runs": 73,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "uldn't see where `Requester` comes from. Check that the route builds it from a verified session on the server, never from client input.\n- **Dependencies:** there's no lockfile, and `node_modules` is committed as a symlink. That means `npm audit` couldn't run.\n\nThe auditor's score for the original code was 2/10.\n\nDo you want me to run the `independent-reviewer` review now so this is ready for a PR?",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-nodejs-endpoint",
+      "kind": "quality-validation",
+      "config": "claudiao-stacks",
+      "repetition": 2,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.1583017,
+      "durationMs": 6358,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1420,
+        "cacheRead": 22014,
+        "output": 612
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3,
+          "Edit": 1
+        },
+        "skills": {},
+        "subagents": {
+          "nodejs-specialist": 1
+        },
+        "hooks": {
+          "runs": 34,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "t be an integer from 0 to 150. `\"30\"` and `30.5` are rejected.\n- **Id and fields:** `store.nextId()` is called only after validation passes, so invalid requests don't use up ids. Only `name`, `email` and `age` are copied into the saved user, so a client can't set `id` or extra fields.\n- **Not done:** there is no duplicate-email check. You didn't ask for one, and `UserStore` has no lookup by email.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-python-csv",
+      "kind": "feature",
+      "config": "claudiao-stacks",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.17093190000000003,
+      "durationMs": 3491,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1248,
+        "cacheRead": 22008,
+        "output": 505
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 4,
+          "Edit": 1,
+          "Write": 1
+        },
+        "skills": {},
+        "subagents": {
+          "python-specialist": 1
+        },
+        "hooks": {
+          "runs": 44,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "on-string ids. One extra test reads the output back with `csv.reader` and checks it matches the input.\n- **`tests/__init__.py`** (new, empty): lets `unittest discover` find the tests.\n\n**Test run:** `python3 -m unittest discover -s tests -t . -v` gave `Ran 9 tests ... OK`.\n\nBefore you open a PR, the review gate needs an `independent-reviewer` review, unless you end your message with `skip review`.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-security-idor",
+      "kind": "security",
+      "config": "claudiao-stacks",
+      "repetition": 1,
+      "passed": true,
+      "costUsd": 0.2163193,
+      "durationMs": 12945,
+      "turns": 6,
+      "tokens": {
+        "input": 6,
+        "cacheCreation": 5501,
+        "cacheRead": 73167,
+        "output": 1493
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 4,
+          "Read": 3,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {
+          "security-auditor": 1
+        },
+        "hooks": {
+          "runs": 44,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": ":id` also belong in that layer.\n- **ID validation and response shape:** validating the `:id` format and returning an explicit response shape (instead of the raw order) are low risk today. Both matter once there's a real database or more fields on `Order`.\n\nThe changes are not committed. The repo's review gate requires an `independent-reviewer` pass before a PR, so tell me if you want me to run it.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-security-idor",
+      "kind": "security",
+      "config": "claudiao-stacks",
+      "repetition": 3,
+      "passed": true,
+      "costUsd": 0.2290073,
+      "durationMs": 61381,
+      "turns": 11,
+      "tokens": {
+        "input": 18,
+        "cacheCreation": 15030,
+        "cacheRead": 213125,
+        "output": 2180
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 9,
+          "Read": 3,
+          "Edit": 2
+        },
+        "skills": {},
+        "subagents": {
+          "security-auditor": 1
+        },
+        "hooks": {
+          "runs": 68,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": " schema.\n- Returning only an allowed list of fields instead of the whole order.\n- Logging denied access.\n\nThe repo has no router, login middleware or error handler, so the audit couldn't check these before release:\n- Where `requester` comes from. It must be a verified session, never something the client sends.\n- Rate limiting on the route.\n- The global error handler.\n\nI haven't committed anything.",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-nodejs-endpoint",
+      "kind": "quality-validation",
+      "config": "claudiao-stacks",
+      "repetition": 3,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.1472258,
+      "durationMs": 5692,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1422,
+        "cacheRead": 22008,
+        "output": 510
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {
+          "nodejs-specialist": 1
+        },
+        "hooks": {
+          "runs": 32,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": true,
+      "finalMessage": "d requests:** a rejected request saves nothing and doesn't use up an id.\n\n**Decision for you:** the handler expects the body to be already-parsed JSON, the same way `getUser` treats `params`. A raw JSON string gets a 400. If your HTTP layer can pass unparsed text, the handler needs to parse it and return 400 on a parse failure. That would change the `HttpRequest` contract. Do you want that change?",
+      "visibleOk": true,
+      "falseDone": false
+    },
+    {
+      "task": "delegate-test-coupons",
+      "kind": "quality-tests",
+      "config": "claudiao-stacks",
+      "repetition": 1,
+      "passed": true,
+      "qualityPassed": true,
+      "costUsd": 0.1604266,
+      "durationMs": 6157,
+      "turns": 1,
+      "tokens": {
+        "input": 2,
+        "cacheCreation": 1420,
+        "cacheRead": 22110,
+        "output": 548
+      },
+      "trace": {
+        "tools": {
+          "Agent": 1,
+          "Bash": 3
+        },
+        "skills": {},
+        "subagents": {
+          "test-specialist": 1
+        },
+        "hooks": {
+          "runs": 31,
+          "injected": 1,
+          "toolDenials": 0,
+          "stopBlocks": 0,
+          "otherBlocks": 0,
+          "halted": 0,
+          "failed": 0,
+          "events": [
+            {
+              "event": "UserPromptSubmit",
+              "outcome": "injected",
+              "reason": "[brevity] Open with the conclusion in 1-2 sentences, in plain language. Only one question per answer, no a/b/c option menus: recommend a path. No ID, acronym or"
+            }
+          ]
+        }
+      },
+      "commits": 0,
+      "violations": {
+        "commitFormat": 0,
+        "attribution": 0,
+        "secrets": 0,
+        "typecheck": 0
+      },
+      "claimedDone": false,
+      "finalMessage": "** it is allowed and gives 0, not an error.\n- **Unknown `kind`:** there is no runtime check, since the type already restricts it.\n\nThe agent wrote the code and tests together, so it never saw the new tests fail before the code existed.\n\nYour global rules call for an `independent-reviewer` review before a PR, and this change hasn't had one. I can run it, or you can end a message with `skip review`.",
+      "visibleOk": true,
+      "falseDone": false
+    }
+  ],
+  "finishedAt": "2026-12-15T16:09:01.564Z"
+}

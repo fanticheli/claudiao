@@ -2,7 +2,7 @@
 
 > Living list of improvements after 2.1.0. Delivered work lives in `CHANGELOG.md`, not here.
 > Ordered by value: **P0** (next release) → **P1** (short term) → **P2** (medium term) → **P3** (only with real demand). Inside each tier, items are in the order to work on them.
-> Last triage: 2026-12-11 (effort, on-demand context and standards backlog folded in; cost per module measured, Context7 out of the defaults; SEC-001, SEC-002 and DOC-002 delivered).
+> Last triage: 2026-12-15 (REL-002 and COST-007 delivered). Previous: 2026-12-11 (effort, on-demand context and standards backlog folded in; cost per module measured, Context7 out of the defaults; SEC-001, SEC-002 and DOC-002 delivered).
 
 ## How we weigh value
 
@@ -33,11 +33,9 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 | Tier | ID | What | Value | Effort | Depends on |
 |---|---|---|---|---|---|
-| P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
-| P1 | COST-007 | Model and effort per agent | Medium | M | — |
 | P1 | QUAL-007 | Business-rule hard cases in `/contract` | Medium | M | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
-| P1 | REL-001 | Release notes check and a `next` channel | Medium | M | REL-002 |
+| P1 | REL-001 | Release notes check and a `next` channel | Medium | M | — |
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
 | P1 | OSS-002 | Project health files | Low | S | — |
 | P1 | QA-001 | CI on macOS and Windows | Low | S | — |
@@ -66,24 +64,11 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 
 Every cut reports its saving with `claudiao doctor --context` (before and after). After the last cut, one rerun of the six quality tasks (3 runs, `vanilla` and `claudiao`) must keep 18/18.
 
-### REL-002: Automatic npm publish with trusted publishing
-The `Publish to npm` workflow failed on v2.3.0 (`ENEEDAUTH`) and on v2.5.0 (`EOTP`: the token authenticated, but the account asks for a one-time password on publish), so both were published by hand. The workflow now publishes through npm trusted publishing (OIDC, npm 11 on Node 24, no token). Remaining: configure the trusted publisher on npmjs.com (owner `fanticheli`, repository `claudiao`, workflow `publish.yml`), check on the next release that the version shows up on npm with provenance, then delete the `NPM_TOKEN` secret.
+Nothing open: the cuts shipped in 2.8.0 and trusted publishing in 2.7.0. Remaining manual step: delete the `NPM_TOKEN` secret.
 
 ---
 
 ## P1 — Find the next quality gap, then trust and adoption
-
-### COST-007: Model and effort per agent
-13 of the 20 agents pin `model: opus`, stack specialists included. Keep `opus` only on `architect`, `security-auditor`, `security-redteam` and `independent-reviewer`; the others use `sonnet`. Allow an override in `local.json` (`agents.<name>.model`).
-Effort follows the same split, because high effort pays off where there is something to verify (review, security, hard debugging) and medium is enough for routine work. Every agent gets an explicit `effort` (or a written reason for not having one):
-- `low`: exploration, search, code summaries (locates, does not decide);
-- `medium`: routine implementation and stack specialists;
-- `high` (`xhigh` where the model supports it): `independent-reviewer`, `security-auditor`, `architect`;
-- `max`: never a default, only on explicit request for long autonomous work.
-
-A portable default (`medium`) in the settings claudião writes, overridable in `local.json`; never overwrite an `effortLevel` the user already set. One short README section: "which effort when". The spec → interview → implement → review flow extends what exists (`idea-refiner`, `implementation-planner`, `/plan`) instead of a new command: batch questions on the gaps of the spec, implement on medium, review on high.
-Before code: confirm in the installed Claude Code and its docs which effort levels exist and the exact frontmatter and settings keys; use nothing unconfirmed.
-**Measure:** cost per subagent call on a task that delegates. The main benchmark rarely calls subagents, so it needs 2–3 tasks that force a delegation to an agent whose model or effort changes, or the measurement proves nothing. Tokens, time and quality before and after; an agent whose review or security quality drops goes back to its previous setting.
 
 ### QUAL-007: Business-rule hard cases in `/contract`
 When a request carries a business rule (booking, billing, permissions, state changes), the hard cases depend on the user remembering them; `/contract`, `idea-refiner` and the user's `grill-me` cover how to ask, but none has a list of what to ask. Add `templates/skills/contract/references/business-rules.md`, read only when the request states a business rule: concurrency and atomic reservation, idempotency and retry, time zone and DST, rounding and money precision, state machine and invalid transitions, per-object authorization, multi-tenant, audit/events, personal data (legal basis, retention), volume and performance, partial failure and compensation, external integrations (timeout, contract, fallback), migration of existing data, feature flag and rollback, business metrics, explicit out of scope. The skill asks only the items that apply, one at a time with a recommended answer, and the contract gains **Rules** (unambiguous), **Hard cases** (named) and **Acceptance criteria** (testable) that `/task` and the reviewer consume.
@@ -228,8 +213,9 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`), cost per module (BENCH-001), redactor covering every blocked token (SEC-001), red team out of the defaults (SEC-002), README links and generated counts (DOC-002), Context7 out of `core` (COST-001, moved to the opt-in `docs` module after the cost-per-module run), fewer agents and skills on by default (COST-004, 2026-12-15: 14 items moved to the opt-in `stacks` and `workflow` modules, ~1.1k fewer real tokens per turn):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`), cost per module (BENCH-001), redactor covering every blocked token (SEC-001), red team out of the defaults (SEC-002), README links and generated counts (DOC-002), Context7 out of `core` (COST-001, moved to the opt-in `docs` module after the cost-per-module run), fewer agents and skills on by default (COST-004, 2026-12-15: 14 items moved to the opt-in `stacks` and `workflow` modules, ~1.1k fewer real tokens per turn), automatic npm publish with trusted publishing (REL-002, 2.7.0), model and effort per agent (COST-007, 2026-12-15: 10 agents from `opus` to `sonnet`, explicit `effort` on all 20, −24% per delegated task):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
+- **Per-user model and effort override in `local.json` (from COST-007):** agents are symlinks to the templates, so an override would mean copying them instead; revisit only with demand. A portable `effortLevel` default in settings was dropped too: Claude Code ignores it for 5.5 models, whose default is already `medium`.
 - **Explorer subagent that returns `path:line` summaries, and an audit of skill descriptions (from the 2026-12-11 effort/context backlog):** the native `Explore` agent already does the first (its effort goes in COST-007), and the 200-character descriptions plus the catalog budget in CI did the second.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
 - **Superpowers and Matt Pocock's skills installed whole (2026-12-15):** high overlap with claudiao (contract, reviewer, planning); single ideas come in as items written from scratch (QUAL-007, SEC-003).

@@ -171,6 +171,38 @@ describe('validateAgentFrontmatter', () => {
     const result = validateAgentFrontmatter(file);
     expect(result.issues).toEqual([]);
   });
+
+  it.each(['low', 'medium', 'high', 'xhigh', 'max'])('accepts effort %s', (effort) => {
+    const dir = makeTmp();
+    const file = writeAgent(
+      dir,
+      'effort',
+      [
+        'name: effort',
+        'description: Agent with a long enough description and a trigger. Use when testing effort levels.',
+        `effort: ${effort}`,
+      ].join('\n'),
+    );
+
+    expect(validateAgentFrontmatter(file).issues).toEqual([]);
+  });
+
+  it('rejects an unknown effort level', () => {
+    const dir = makeTmp();
+    const file = writeAgent(
+      dir,
+      'effort',
+      [
+        'name: effort',
+        'description: Agent with a long enough description and a trigger. Use when testing effort levels.',
+        'effort: extreme',
+      ].join('\n'),
+    );
+
+    const result = validateAgentFrontmatter(file);
+    expect(hasErrors(result)).toBe(true);
+    expect(result.issues.some((i) => i.field === 'effort' && i.severity === 'error')).toBe(true);
+  });
 });
 
 describe('validateSkillFrontmatter', () => {

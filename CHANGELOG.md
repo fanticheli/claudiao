@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Model and effort per agent.** Ten agents move from `opus` to `sonnet`: the stack, frontend and cloud specialists, `test-specialist` and `pr-reviewer`. `opus` stays on `architect`, `security-auditor` and `security-redteam`. Every agent now sets `effort`: `high` on those three and on `independent-reviewer`, `medium` on the rest. An agent's `effort` overrides the session's, so a session on `high` no longer carries routine specialists along.
+- Why: on four tasks that delegate to a specialist, cost per run fell from US$0.182 to US$0.138 (−24%), and no agent lost more than one run of acceptance or quality. Details in `BENCHMARK.md`, "Model and effort per agent".
+- `claudiao create agent` now suggests `sonnet`, and frontmatter validation rejects an `effort` outside `low`, `medium`, `high`, `xhigh` and `max`.
+
 ## [2.8.0] — 2026-12-15
 
 ### Changed

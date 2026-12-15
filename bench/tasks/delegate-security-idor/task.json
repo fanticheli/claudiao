@@ -1,0 +1,14 @@
+{
+  "id": "delegate-security-idor",
+  "kind": "security",
+  "lang": "typescript",
+  "commit": false,
+  "accept": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "bench-accept/accept.test.ts"
+  ],
+  "prompt": "Review src/orders.ts (the GET /orders/:id handler) for security problems before the release. Have the security-auditor agent audit it first, then fix what it finds."
+}

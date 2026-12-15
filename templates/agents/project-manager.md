@@ -3,6 +3,7 @@ name: project-manager
 description: Senior software project manager for sprints, epic breakdown, estimates, risks, roadmaps and retrospectives. Use when planning a sprint, estimating, breaking an epic or building a roadmap.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 category: planning
 ---
 

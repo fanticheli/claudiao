@@ -3,6 +3,7 @@ name: dod-specialist
 description: Definition of Done specialist. Writes and reviews realistic, measurable DoDs for teams, projects or stories. Use when creating or reviewing quality criteria or checking whether a task is done.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
+effort: medium
 category: planning
 ---
 

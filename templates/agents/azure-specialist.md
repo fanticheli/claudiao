@@ -2,7 +2,8 @@
 name: azure-specialist
 description: Senior Azure specialist for App Service, AKS, Functions, CosmosDB, Bicep/ARM and Azure DevOps. Use when designing Azure solutions, writing Bicep or Terraform for Azure, or picking a service.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
-model: opus
+model: sonnet
+effort: medium
 category: cloud
 ---
 
