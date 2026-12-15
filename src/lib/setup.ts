@@ -15,7 +15,9 @@ export interface SetupConfig extends ClaudiaoConfig {
 export const STRICT_MODULE_MIGRATION = 'strict-module';
 export const STACK_MODULES_MIGRATION = 'stack-modules';
 export const REDTEAM_MODULE_MIGRATION = 'redteam-module';
+export const CATALOG_MODULES_MIGRATION = 'catalog-modules';
 export const STACK_MODULES: ModuleId[] = ['frontend', 'product', 'cloud-aws', 'cloud-azure', 'cloud-gcp'];
+export const CATALOG_MODULES: ModuleId[] = ['stacks', 'workflow'];
 const STRICT_SCRIPTS = /claudiao-(no-comments|english-code)\.(mjs|sh)$/;
 const REDTEAM_SCRIPT = /claudiao-redteam-guard\.mjs$/;
 
@@ -45,11 +47,11 @@ function strictWasInUse(config: SetupConfig, settings: SettingsJson): boolean {
   return saved ? saved.includes('core') : strictHooksRegistered(settings);
 }
 
-function stackModulesInUse(config: SetupConfig, isInstalled: ItemPresence): ModuleId[] {
+function modulesInUse(config: SetupConfig, isInstalled: ItemPresence, candidates: ModuleId[]): ModuleId[] {
   const saved = savedModules(config);
   if (saved && !saved.includes('core')) return [];
   const kinds: DisabledKind[] = ['agents', 'commands', 'skills'];
-  return STACK_MODULES.filter((id) => {
+  return candidates.filter((id) => {
     const module = findModule(id);
     if (module.mcpServers.length > 0) return false;
     return kinds.some((kind) => {
@@ -69,8 +71,9 @@ export function migrateConfig(config: SetupConfig, settings: SettingsJson, isIns
   const done = config.migrations ?? [];
   const pending: Array<[string, () => ModuleId[]]> = [
     [STRICT_MODULE_MIGRATION, () => (strictWasInUse(config, settings) ? ['strict'] : [])],
-    [STACK_MODULES_MIGRATION, () => stackModulesInUse(config, isInstalled)],
+    [STACK_MODULES_MIGRATION, () => modulesInUse(config, isInstalled, STACK_MODULES)],
     [REDTEAM_MODULE_MIGRATION, () => redteamInUse(config, settings, isInstalled)],
+    [CATALOG_MODULES_MIGRATION, () => modulesInUse(config, isInstalled, CATALOG_MODULES)],
   ];
   const toRun = pending.filter(([name]) => !done.includes(name));
   if (toRun.length === 0) return { config, added: [] };

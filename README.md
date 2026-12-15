@@ -8,7 +8,7 @@
 A CLI to install, version and maintain the global configuration of [Claude Code](https://docs.anthropic.com/en/docs/claude-code): agents, skills, slash commands, hooks, rules, statusline and `CLAUDE.md`.
 
 <!-- catalog:start -->
-The package ships 20 agents, 14 skills, 5 slash commands and 21 hooks, organized into 13 modules you can turn on and off.
+The package ships 20 agents, 14 skills, 5 slash commands and 21 hooks, organized into 15 modules you can turn on and off.
 <!-- catalog:end -->
 
 claudião is a setup tool. You run it once (and whenever you want to update), and Claude Code uses the configuration in every project. Nothing keeps running in the background.
@@ -134,11 +134,11 @@ Instructions in `~/.claude/CLAUDE.md` applied to every project: response languag
 
 ## Modules
 
-Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`. A new install gets `core`, `quality`, `security` and `frontend`; installs coming from 1.x keep the modules whose items they were using.
+Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped into modules. The active modules are stored in `modules`, in `~/.claude/.claudiao.json`. A new install gets `core`, `quality`, `security` and `frontend`; installs coming from 1.x, and installs from before 2.8 that had items now in `stacks` or `workflow`, keep the modules whose items they were using.
 
 | Module | Default | Contents |
 |---|---|---|
-| `core` | on | `code-standards` rule; agents and skills not claimed by another module (architect, implementation-planner, pr-reviewer, independent-reviewer, test-specialist, database-specialist, nodejs-specialist, python-specialist, prompt-engineer and the generic skills); commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `compact-recovery`, `worktree-cleanup` |
+| `core` | on | `code-standards` rule; `independent-reviewer` agent and the `contract` and `task` skills; commit hooks (`commit-message`, `no-attribution`), `review-gate`, `brevity`, `handoff`, `compact-recovery`, `worktree-cleanup` |
 | `docs` | off | Context7 MCP with a pinned version, for up-to-date library docs. Off since the cost-per-module benchmark: its tool definitions and instructions added ~7.5k input tokens and ~US$0.011 per run with no Context7 call in the 60 runs that had it (108 runs in total). `context7` works as an alias. Turning it off does not unregister a server already added; `claude mcp remove context7 --scope user` does |
 | `strict` | off | `no-comments` and `english-code` blocking hooks and the `strict-code` rule. Installs that saved modules with `core` before 2.0 get it added automatically |
 | `quality` | on | `eslint --fix` on the edited file and `tsc --noEmit --incremental` at the end of the turn. Without eslint or tsc in the project, the hooks do nothing |
@@ -148,6 +148,8 @@ Hooks, rules, permission rules, MCPs, agents, skills and commands are grouped in
 | `db-wrapper` | off | `claudiao-db` binary, which opens Claude Code with a temporary database credential from Vault |
 | `frontend` | on | `react-specialist` and `uxui-specialist` agents and the `ui-review-checklist` skill |
 | `product` | off | `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` agents and the `pm-templates` and `product-templates` skills |
+| `stacks` | off | `nodejs-specialist`, `python-specialist`, `database-specialist`, `test-specialist` and `prompt-engineer` agents and the `python-patterns` and `sql-templates` skills. Left the defaults in 2.8: a one-turn measurement put the default catalog at ~1.8k real tokens per turn, and these items had little or no use |
+| `workflow` | off | `architect`, `implementation-planner` and `pr-reviewer` agents and the `architecture-decision`, `pr-template`, `meet-dod` and `session-insights` skills. Left the defaults in 2.8, like `stacks`; `independent-reviewer` stays in `core` for the review gate |
 | `cloud-aws` | off | `aws-specialist` agent and the AWS documentation MCP with a pinned version (needs `uvx`). `aws-docs`, its name before 2.0, still works as an alias |
 | `cloud-azure` | off | `azure-specialist` agent |
 | `cloud-gcp` | off | `gcp-specialist` agent |
@@ -270,7 +272,7 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 
 ### 20 agents
 
-Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `security-auditor` with `security`; `security-redteam` with `redteam`.
+Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `nodejs-specialist`, `python-specialist`, `database-specialist`, `test-specialist` and `prompt-engineer` with `stacks`; `architect`, `implementation-planner` and `pr-reviewer` with `workflow`; `security-auditor` with `security`; `security-redteam` with `redteam`.
 
 | Area | Agent | Specialty |
 |---|---|---|
@@ -299,18 +301,18 @@ Agents outside `core` come with their module: `react-specialist` and `uxui-speci
 
 | Skill | Purpose |
 |---|---|
-| `/architecture-decision` | ADR with context, options, trade-offs and decision |
+| `/architecture-decision` | ADR with context, options, trade-offs and decision (`workflow` module) |
 | `/contract` | Claude opens it on its own before a verdict or an unmeasured goal (rule in the global `CLAUDE.md`): goal, questions, evidence with thresholds, out of scope and done criteria, kept in a file and agreed before acting |
 | `/jira-slack-flow-config` | Templates and patterns of the Jira and Slack flow (`jira-slack` module). The card label comes from `jiraSlack.jira.label` in `~/.claudiao/local.json` (default `auto-fanti-flow`) |
 | `/fanti-flow-config` | Deprecated alias that points to `/jira-slack-flow-config` (`jira-slack` module) |
-| `/meet-dod` | Turns a meeting summary into a Definition of Done |
+| `/meet-dod` | Turns a meeting summary into a Definition of Done (`workflow` module) |
 | `/pm-templates` | User story, sprint planning, retrospective |
-| `/pr-template` | Standardized PR with a review checklist and labels |
+| `/pr-template` | Standardized PR with a review checklist and labels (`workflow` module) |
 | `/product-templates` | PRD, RICE, product brief, go-to-market |
-| `/python-patterns` | Boilerplates: Repository Pattern, Settings, FastAPI, pytest fixtures |
+| `/python-patterns` | Boilerplates: Repository Pattern, Settings, FastAPI, pytest fixtures (`stacks` module) |
 | `/security-checklist` | Applied security in three modes (`security` module) |
-| `/session-insights` | Analyzes the session history, finds Claude's recurring mistakes and proposes countermeasures |
-| `/sql-templates` | Performance diagnosis, zero-downtime migrations, indexes (PostgreSQL) |
+| `/session-insights` | Analyzes the session history, finds Claude's recurring mistakes and proposes countermeasures (`workflow` module) |
+| `/sql-templates` | Performance diagnosis, zero-downtime migrations, indexes (PostgreSQL) (`stacks` module) |
 | `/task` | Defines goal, files, reference pattern, done criteria and out of scope before editing |
 | `/ui-review-checklist` | 30+ interface review items: hierarchy, accessibility, responsiveness |
 

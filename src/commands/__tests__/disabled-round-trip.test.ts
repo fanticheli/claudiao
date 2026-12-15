@@ -61,7 +61,7 @@ beforeEach(() => {
   mkdirSync(TEMPLATE_AGENTS, { recursive: true });
   mkdirSync(TEMPLATE_SKILLS, { recursive: true });
   writeFileSync(join(TEMPLATE_AGENTS, 'gcp-specialist.md'), agentBody);
-  writeFileSync(join(TEMPLATE_AGENTS, 'nodejs-specialist.md'), agentBody.replace('gcp-specialist', 'nodejs-specialist'));
+  writeFileSync(join(TEMPLATE_AGENTS, 'independent-reviewer.md'), agentBody.replace('gcp-specialist', 'independent-reviewer'));
 });
 
 afterEach(() => {
@@ -78,7 +78,7 @@ describe('a disabled item stays disabled across update and init', () => {
     await update();
 
     expect(existsSync(join(AGENTS_DIR, 'gcp-specialist.md'))).toBe(false);
-    expect(existsSync(join(AGENTS_DIR, 'nodejs-specialist.md'))).toBe(true);
+    expect(existsSync(join(AGENTS_DIR, 'independent-reviewer.md'))).toBe(true);
   });
 
   it('init keeps the disabled list instead of wiping the config, and update after it stays clean', async () => {
@@ -122,7 +122,7 @@ describe('an item of an inactive module stays unlinked across update and init', 
     await update({ force: true });
 
     expect(existsSync(join(AGENTS_DIR, 'security-auditor.md'))).toBe(false);
-    expect(existsSync(join(AGENTS_DIR, 'nodejs-specialist.md'))).toBe(true);
+    expect(existsSync(join(AGENTS_DIR, 'independent-reviewer.md'))).toBe(true);
   });
 
   it('init skips it too and keeps the selected modules', async () => {

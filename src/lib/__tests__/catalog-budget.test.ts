@@ -24,12 +24,12 @@ describe('catalog budget', () => {
 
   beforeEach(() => {
     templates = mkdtempSync(join(tmpdir(), 'catalog-'));
-    write(join(templates, 'global-CLAUDE.md'), '## 4. Skill Triggers\n\n| Moment | Skill/Agent |\n|---|---|\n| Migration | `/sql-templates` |\n| PR | `architect` |\n| Prioritizing | `/product-templates` (`product` module) |\n\n## 5. Delegation\n\n| A | `ghost-agent` |\n');
+    write(join(templates, 'global-CLAUDE.md'), '## 4. Skill Triggers\n\n| Moment | Skill/Agent |\n|---|---|\n| Migration | `/contract` |\n| PR | `independent-reviewer` |\n| Prioritizing | `/product-templates` (`product` module) |\n\n## 5. Delegation\n\n| A | `ghost-agent` |\n');
     write(join(templates, 'rules', 'code-standards.md'), 'x'.repeat(400));
     write(join(templates, 'rules', 'jira-slack-flow.md'), 'y'.repeat(800));
-    write(join(templates, 'agents', 'architect.md'), agent('architect'));
+    write(join(templates, 'agents', 'independent-reviewer.md'), agent('independent-reviewer'));
     write(join(templates, 'agents', 'aws-specialist.md'), agent('aws-specialist'));
-    write(join(templates, 'skills', 'sql-templates', 'SKILL.md'), `---\nname: sql-templates\ndescription: ${LONG}\n---\nbody`);
+    write(join(templates, 'skills', 'contract', 'SKILL.md'), `---\nname: contract\ndescription: ${LONG}\n---\nbody`);
     write(join(templates, 'skills', 'product-templates', 'SKILL.md'), `---\nname: product-templates\ndescription: ${LONG}\n---\nbody`);
   });
 
@@ -38,9 +38,9 @@ describe('catalog budget', () => {
   it('assigns each item to its module and sums only the modules of each preset', () => {
     const items = catalogItems(templates);
     const modules = Object.fromEntries(items.map((item) => [item.name, item.module]));
-    expect(modules).toMatchObject({ 'global-CLAUDE.md': 'core', 'code-standards.md': 'core', 'jira-slack-flow.md': 'jira-slack', architect: 'core', 'aws-specialist': 'cloud-aws', 'product-templates': 'product' });
+    expect(modules).toMatchObject({ 'global-CLAUDE.md': 'core', 'code-standards.md': 'core', 'jira-slack-flow.md': 'jira-slack', 'independent-reviewer': 'core', 'aws-specialist': 'cloud-aws', 'product-templates': 'product' });
     const sum = (names: string[]) => items.filter((item) => names.includes(item.name)).reduce((total, item) => total + item.tokens, 0);
-    expect(presetTokens(items, 'default')).toBe(sum(['global-CLAUDE.md', 'code-standards.md', 'architect', 'sql-templates']));
+    expect(presetTokens(items, 'default')).toBe(sum(['global-CLAUDE.md', 'code-standards.md', 'independent-reviewer', 'contract']));
     expect(presetTokens(items, 'all')).toBe(items.reduce((total, item) => total + item.tokens, 0));
   });
 
@@ -50,7 +50,7 @@ describe('catalog budget', () => {
   });
 
   it('reports a budget overrun, a long description, a broken reference and invalid frontmatter', () => {
-    write(join(templates, 'agents', 'architect.md'), agent('architect', `${LONG} ${'z'.repeat(150)}`));
+    write(join(templates, 'agents', 'independent-reviewer.md'), agent('independent-reviewer', `${LONG} ${'z'.repeat(150)}`));
     write(join(templates, 'global-CLAUDE.md'), '## 4. Skill Triggers\n\n| Moment | Skill/Agent |\n|---|---|\n| Review | `/missing-skill` |\n');
     write(join(templates, 'commands', 'broken.md'), '---\nname: broken\n---\nbody');
     write(join(templates, 'agents', 'malformed.md'), `---\nname: [unclosed ${templates}\n---\nbody`);
@@ -58,7 +58,7 @@ describe('catalog budget', () => {
     expect(totals.default).toBeGreaterThan(1);
     expect(problems).toEqual(expect.arrayContaining([
       expect.stringMatching(/^preset default: ~\d+ fixed tokens, budget 1$/),
-      expect.stringMatching(/^agent architect: description has \d+ characters, limit 200$/),
+      expect.stringMatching(/^agent independent-reviewer: description has \d+ characters, limit 200$/),
       expect.stringContaining('cites `/missing-skill`'),
       expect.stringContaining('broken.md'),
       expect.stringContaining('malformed.md: '),

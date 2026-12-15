@@ -7,6 +7,8 @@ export type ModuleId =
   | 'redteam'
   | 'frontend'
   | 'product'
+  | 'stacks'
+  | 'workflow'
   | 'cloud-aws'
   | 'cloud-azure'
   | 'cloud-gcp'
@@ -151,6 +153,32 @@ export const MODULES: ModuleDefinition[] = [
     agents: ['product-owner', 'project-manager', 'idea-refiner', 'dod-specialist'],
     commands: [],
     skills: ['pm-templates', 'product-templates'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'stacks',
+    description: 'Node.js, Python, database, test and prompt specialists, Python patterns and SQL templates',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['nodejs-specialist', 'python-specialist', 'database-specialist', 'test-specialist', 'prompt-engineer'],
+    commands: [],
+    skills: ['python-patterns', 'sql-templates'],
+    rules: [],
+    denyRules: [],
+    mcpServers: [],
+    bins: [],
+  },
+  {
+    id: 'workflow',
+    description: 'Architect, implementation planner and PR reviewer agents, ADR, PR, meeting-DoD and session-insights skills',
+    enabledByDefault: false,
+    hooks: [],
+    agents: ['architect', 'implementation-planner', 'pr-reviewer'],
+    commands: [],
+    skills: ['architecture-decision', 'pr-template', 'meet-dod', 'session-insights'],
     rules: [],
     denyRules: [],
     mcpServers: [],

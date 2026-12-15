@@ -32,13 +32,13 @@ Agents and skills do not self-activate — **invoke them at the right moment**:
 |---|---|
 | Finished an endpoint or handler | `/security-checklist` |
 | Finished a component/screen | `/ui-review-checklist` |
-| About to write a migration | `/sql-templates` |
-| About to review/open a PR | `/pr-template` + `pr-reviewer` |
-| Received a meeting summary | `/meet-dod` |
-| Non-obvious technical decision | `/architecture-decision` |
+| About to write a migration | `/sql-templates` (`stacks` module) |
+| About to review/open a PR | `/pr-template` + `pr-reviewer` (`workflow` module) |
+| Received a meeting summary | `/meet-dod` (`workflow` module) |
+| Non-obvious technical decision | `/architecture-decision` (`workflow` module) |
 | Prioritizing 2+ features | `/product-templates` (RICE, `product` module) |
-| New Python module | `/python-patterns` |
+| New Python module | `/python-patterns` (`stacks` module) |
 
 ## 5. Delegation
 
-Delegate to a subagent for deep expertise in one area, output that would pollute the main context, or independent areas to run in parallel. Answer directly when the question is generic or fits in 1-2 paragraphs. If 2 agents conflict, ask `architect` to mediate with explicit trade-offs.
+Delegate to a subagent for deep expertise in one area, output that would pollute the main context, or independent areas to run in parallel. Answer directly when the question is generic or fits in 1-2 paragraphs. If 2 agents conflict, ask `architect` (`workflow` module) to mediate with explicit trade-offs.
