@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] — 2026-12-15
+
+### Changed
+
+- **14 agents and skills left the defaults** for two new opt-in modules. `stacks`: `nodejs-specialist`, `python-specialist`, `database-specialist`, `test-specialist`, `prompt-engineer`, `python-patterns` and `sql-templates`. `workflow`: `architect`, `implementation-planner`, `pr-reviewer`, `architecture-decision`, `pr-template`, `meet-dod` and `session-insights`. `core` keeps `independent-reviewer` (the review gate needs it), `contract` and `task`. Turn them on with `claudiao install --modules ...,stacks,workflow`.
+- Why: a one-turn measurement put the real fixed context of the defaults at ~3.6k tokens per turn over plain Claude Code, half of it agent and skill descriptions. After the move the defaults add ~2.4k (−1,116 tokens per turn, −31%), and the six quality tasks stayed at 18 of 18 delivered with quality, at US$0.070 against US$0.076 per run. Details in `BENCHMARK.md`, "Catalog cut".
+- Upgrading: `claudiao install` keeps `stacks` and `workflow` on when you had any of their items linked, and says so once. `claudiao update` removes nothing.
+- The default catalog budget in CI goes from 2,000 to 1,400 estimated tokens to lock the cut in. The `characters / 4` estimate reads ~1.7× lower than the real token count.
+
 ## [2.7.0] — 2026-12-15
 
 ### Added
