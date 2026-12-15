@@ -1,6 +1,6 @@
 {
   "name": "claudiao",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Take your Claude Code to the next level. Agents, skills, hooks and rules in one command.",
   "type": "module",
   "bin": {
