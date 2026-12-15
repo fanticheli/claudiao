@@ -35,6 +35,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 |---|---|---|---|---|---|
 | P0 | REL-002 | Automatic npm publish with trusted publishing | Medium | S | npmjs.com setting |
 | P1 | COST-007 | Model and effort per agent | Medium | M | — |
+| P1 | QUAL-007 | Business-rule hard cases in `/contract` | Medium | M | — |
 | P1 | DOC-003 | Positioning and "How we measure" | Medium | S | P0 cuts measured |
 | P1 | REL-001 | Release notes check and a `next` channel | Medium | M | REL-002 |
 | P1 | TEL-002 | Read the first month of telemetry | Medium | S | 2027-01-05 |
@@ -49,6 +50,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | FEAT-001 | `claudiao uninstall` and rollback | Medium | M | — |
 | P2 | FEAT-033 | Validate `~/.claudiao/local.json` | Low | S | — |
 | P2 | QUAL-003 | Measure the review gate | Low | M | — |
+| P2 | SEC-003 | `/security audit` precision, recall and verification | Medium | M–L | — |
 | P2 | COST-004 | Fewer agents on by default | Low | M | — |
 | P2 | COST-006 | Brevity reminder without repetition | Low | S | — |
 | P2 | COST-002 | Stop hooks that block only when needed | Low | S | — |
@@ -56,7 +58,7 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | QUAL-002 | Lint on the turn, not on every edit | Low | S | — |
 | P2 | QUAL-006 | `claudiao verify` and `/verify` | Low | L | a task with false done |
 | P2 | LEARN-001 | `session-insights` with measured countermeasures | Low | L | CAT-002 |
-| P2 | — | QA-002, FEAT-011, FEAT-012, DOC-001 | Low | S–M | — |
+| P2 | — | QA-002, FEAT-011, FEAT-012, QUAL-008, DOC-001 | Low | S–M | — |
 | P2 | QUAL-005 | Experiment: `fact-gate` hook (parked: no investigation gap measured) | Low | L | a task where Claude misses a consumer |
 
 ---
@@ -83,6 +85,13 @@ Effort follows the same split, because high effort pays off where there is somet
 A portable default (`medium`) in the settings claudião writes, overridable in `local.json`; never overwrite an `effortLevel` the user already set. One short README section: "which effort when". The spec → interview → implement → review flow extends what exists (`idea-refiner`, `implementation-planner`, `/plan`) instead of a new command: batch questions on the gaps of the spec, implement on medium, review on high.
 Before code: confirm in the installed Claude Code and its docs which effort levels exist and the exact frontmatter and settings keys; use nothing unconfirmed.
 **Measure:** cost per subagent call on a task that delegates. The main benchmark rarely calls subagents, so it needs 2–3 tasks that force a delegation to an agent whose model or effort changes, or the measurement proves nothing. Tokens, time and quality before and after; an agent whose review or security quality drops goes back to its previous setting.
+
+### QUAL-007: Business-rule hard cases in `/contract`
+When a request carries a business rule (booking, billing, permissions, state changes), the hard cases depend on the user remembering them; `/contract`, `idea-refiner` and the user's `grill-me` cover how to ask, but none has a list of what to ask. Add `templates/skills/contract/references/business-rules.md`, read only when the request states a business rule: concurrency and atomic reservation, idempotency and retry, time zone and DST, rounding and money precision, state machine and invalid transitions, per-object authorization, multi-tenant, audit/events, personal data (legal basis, retention), volume and performance, partial failure and compensation, external integrations (timeout, contract, fallback), migration of existing data, feature flag and rollback, business metrics, explicit out of scope. The skill asks only the items that apply, one at a time with a recommended answer, and the contract gains **Rules** (unambiguous), **Hard cases** (named) and **Acceptance criteria** (testable) that `/task` and the reviewer consume.
+Out of scope: a new skill or agent; the per-repo domain glossary (`CONTEXT.md`), revisited only if the contract runs show terms drifting.
+Affected: `templates/skills/contract/SKILL.md` (one line pointing to the reference, three output sections), the new reference file. Fixed context: 0 (the reference loads on demand); the description stays as it is.
+Risks: more questions on rules that did not need them; the reference must say "skip what does not apply" and the clear-task probes must stay at 0 `/contract` calls.
+**Measure:** two `probe-contract-*` tasks with a business rule on the `shop` fixture, each with an expected list of the hard cases that apply (e.g. concurrent stock reservation; discount crossing midnight in another time zone). A run passes when the contract file or the final message names every expected case before any source edit. Decision rules before the run: default if named cases rise ≥30 points against the current `/contract`, the 18 quality tasks stay 18/18 and `/contract` stays at 0 calls on them; otherwise drop the reference. Estimate: 2 tasks × 2 configs × 3 runs ≈ US$1.
 
 ### DOC-003: Positioning and "How we measure"
 After the P0 cuts are measured: three options for the `package.json` description and the README headline that say what the benchmark proves (tests and input validation delivered, at a measured context cost), with no promise beyond the data; a short "How we measure" section in the README; and `bench/README.md` on how to create a task (`repo/`, `accept/`, `quality/`, `solution/`, `naive/`, selftest).
@@ -155,6 +164,16 @@ One schema for every key the code reads, checked on load: unknown keys warn with
 ### QUAL-003: Measure the review gate
 Benchmark task with a PR above 60 lines and a planted bug: does the `independent-reviewer` find it, and how much does the review cost?
 **Measure:** detection rate of the planted bug and cost per review.
+When a `/contract` file exists, the review-gate prompt passes its acceptance criteria and `independent-reviewer` checks them one by one before the diff analysis (one agent, no second stage). Measure with the planted-bug task: criteria missed against the current prompt.
+
+### SEC-003: `/security audit` precision, recall and verification
+The audit was accepted once, by hand (2026-12-06, 5/5 planted flaws), on a fixture with no decoys, so its false positives were never measured. The findings JSON and its validation already exist (`claudiao security export`).
+- **Phase 1, measure:** add 5 decoys to `test/fixtures/security-vulnerable/` (code that looks vulnerable and is not: a parameterized query built in pieces, a route that checks the owner in a helper, a test-only key, a `catch` that denies), an `expected.json` with planted flaws and decoys, and a dependency-free scorer (`test/acceptance/score-security.mjs`) that reads the exported findings and prints precision and recall by file and domain. Baseline: 3 runs of the current `/security audit`.
+- **Phase 2, only if precision is below 0.8:** a verification step in `/security audit`, where one `security-auditor` run per consolidated HIGH/BLOCKING finding tries to prove the input→sink path or write a failing test; what it cannot prove moves to `not_verified`. `evidence` becomes required for `failing` and `exploited` in the export validation. Idea from Cloudflare's security-audit-skill, written from scratch, not installed.
+Out of scope: an operational-readiness block in `dod-specialist` or `/meet-dod` (the checklist already covers tested restore, rate limits and alert owners; `/meet-dod` already covers rollback).
+Affected: fixture, `expected.json`, scorer, `test/acceptance/security-module.md`; in phase 2, `templates/commands/security.md` and `src/lib/security-report.ts`.
+Risks: an audit already costs ~300k tokens; phase 2 adds one run per serious finding. Decision rule before the run: adopt phase 2 if precision rises ≥20 points with no recall loss and ≤40% extra cost; otherwise keep phase 1 as the regression test. Estimate: ~US$3–5 per audit run, 6 runs.
+**Done when:** baseline precision and recall are in `test/acceptance/security-module.md`, and the phase 2 decision is recorded with its numbers.
 
 ### COST-004: Fewer agents on by default
 13 of the 20 agents load by default (`core` 9, `security` 2, `frontend` 2). Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
@@ -185,6 +204,7 @@ Parked: the first false-done measurement (2026-12-09, six quality tasks) found 0
 
 Decision rules before the paid run: default only if false done drops ≥50% against `claudiao`, with no drop in hidden pass rate and ≤20% extra cost; opt-in module if the gain is smaller or within noise; dropped if there is no gain, the pass rate drops or the cost grows over 35%. Idea from ECC's `verification-loop` and `quality-gate`; here the deterministic part runs in code, not in instructions.
 **Done when:** the result is in `BENCHMARK.md`.
+Includes the "tests not run after the last edit" check proposed as a Stop hook (2026-12-15); a separate hook would duplicate `typecheck` and add a blocking turn with no false done measured.
 
 ### LEARN-001: `session-insights` with measured countermeasures
 Blocked by CAT-002. Turn the skill into a measured loop: a structured `patterns.json` (pattern id, matchers, episodes with date and a project hash and no text, countermeasure with `approvedAt`, `reviewAfter` and status); deterministic assignment of new episodes to known patterns, with the LLM only for the rest; a rubric shown on every proposal (≥3 episodes in ≥2 sessions, specific, actionable, not already covered, right scope, lightest mechanism, context cost within a personal-rules budget); effectiveness as episodes per 100 prompts before and after approval, proposing to remove or escalate what did not work. Nothing is applied or removed without approval; no self-evolving "instincts". An offline eval with planted patterns runs in `npm test` (precision ≥0.85, recall ≥0.7). Idea from ECC's `learn-eval`.
@@ -193,6 +213,7 @@ Blocked by CAT-002. Turn the skill into a measured loop: a structured `patterns.
 - **QA-002** Lint and format: adopt Biome (`npm run lint`, `npm run format`) and run it in CI.
 - **FEAT-011** `--json` output for `list`, `doctor` and `update` (`lib/format.ts` already has `setJsonMode`).
 - **FEAT-012** `claudiao diff`: the difference between an installed hook/rule copy and the package version, before `update --force`.
+- **QUAL-008** Pre-mortem in `/architecture-decision`: the Risks section asks "six months from now this failed; why?" and turns each answer into risk → mitigation. One line in an on-demand skill, no fixed context; no benchmark (cannot be measured on the current tasks).
 - **DOC-001** README demo: short recording of `claudiao init` + `doctor`, and a 3-command quickstart at the top.
 
 ---
@@ -217,6 +238,8 @@ Revisit when telemetry (TEL-002) or issues show demand:
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Explorer subagent that returns `path:line` summaries, and an audit of skill descriptions (from the 2026-12-11 effort/context backlog):** the native `Explore` agent already does the first (its effort goes in COST-007), and the 200-character descriptions plus the catalog budget in CI did the second.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
+- **Superpowers and Matt Pocock's skills installed whole (2026-12-15):** high overlap with claudiao (contract, reviewer, planning); single ideas come in as items written from scratch (QUAL-007, SEC-003).
+- **Hallmark/Impeccable (front-end design skills):** outside the current priority; revisit if front-end becomes a focus.
 - **Third-party plugin management:** removed in 1.5.0; the native `claude /plugin` owns it.
 
 ---
