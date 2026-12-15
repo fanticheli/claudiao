@@ -279,9 +279,9 @@ Decision rules, written before the run: an agent keeps `sonnet` when acceptance 
 | `delegate-security-idor` | 3/3 / — / 0.233 | 3/3 / — / 0.245 |
 | All 12 runs | US$2.19, 0.182 per run | US$1.66, 0.138 per run (−24%) |
 
-- Every agent stayed within the rules, so the change ships as planned. On the three tasks that changed model, cost per run fell ~35%.
+- Every agent stayed within the rules, so the change ships as planned. On the three tasks that changed model, cost per run fell ~38%.
 - The one quality miss after the change validated the body but answered 422 instead of the 400 the hidden test expects.
-- `delegate-test-coupons` failed acceptance in 2 of 3 runs on both models for the same reason as the catalog-cut failure above: the specialist rejects a percent coupon over 100 instead of returning 0. The behavior comes from the agent's instructions, not the model.
+- `delegate-test-coupons` failed acceptance in 2 of 3 runs on both models, the same way as the catalog-cut failure above, which ran without the specialist: a percent coupon over 100 is rejected instead of returning 0, a validation the prompt does not ask for. With 1/3 before, the acceptance rule cannot detect a drop on this task, so the decision there rests on quality (mutants), 3/3 on both models.
 - Three runs per task detect only large drops; a one-run difference is inside the noise.
 
 ## Limitations
