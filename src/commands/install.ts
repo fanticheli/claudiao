@@ -258,7 +258,7 @@ export async function install(options: InstallOptions = {}): Promise<void> {
   for (const deprecation of deprecations) warn(deprecationMessage(deprecation));
   const stackAdded = migration.added.filter((id) => id !== 'redteam');
   if (stackAdded.length > 0 && options.modules === undefined) {
-    info(`${dryRun ? 'Would add' : 'Added'} module(s) ${stackAdded.join(', ')}: since 2.0 these items live in their own modules; you were using them, so they stay on (turn off with --modules)`);
+    info(`${dryRun ? 'Would add' : 'Added'} module(s) ${stackAdded.join(', ')}: these items left the defaults for their own modules; you were using them, so they stay on (turn off with --modules)`);
   }
   if (migration.added.includes('redteam') && options.modules === undefined) {
     info(`${dryRun ? 'Would keep' : 'Kept'} the red team: security-redteam and redteam-guard left the default security module for the opt-in redteam module, which is now on because you had them. To remove them: claudiao install --modules ${active.filter((id) => id !== 'redteam').join(',')}`);

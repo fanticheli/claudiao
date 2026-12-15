@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PACKAGE_ROOT } from '../paths.js';
-import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, REDTEAM_MODULE_MIGRATION, STACK_MODULES_MIGRATION, STRICT_MODULE_MIGRATION, type ItemPresence } from '../setup.js';
+import { planSetup, applyDenyRules, categoriesForModules, migrateConfig, CATALOG_MODULES_MIGRATION, REDTEAM_MODULE_MIGRATION, STACK_MODULES_MIGRATION, STRICT_MODULE_MIGRATION, type ItemPresence } from '../setup.js';
 import { MODULES, SECURITY_DENY_RULES, defaultModules, resolveActiveModules, belongsToActiveModule } from '../modules.js';
 import type { SettingsJson } from '../hooks.js';
 
@@ -100,7 +100,7 @@ describe('modules', () => {
   it('assigns unclaimed items to core and claimed items to their module', () => {
     expect(belongsToActiveModule('commands', 'bug', ['core'])).toBe(false);
     expect(belongsToActiveModule('commands', 'bug', ['core', 'jira-slack'])).toBe(true);
-    expect(belongsToActiveModule('agents', 'nodejs-specialist', ['core'])).toBe(true);
+    expect(belongsToActiveModule('agents', 'independent-reviewer', ['core'])).toBe(true);
   });
 
   it('installs the security auditor, command and skill only with the security module', () => {
@@ -142,7 +142,7 @@ describe('strict module', () => {
   const strictHook = (script: string): SettingsJson => ({
     hooks: { PreToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: `${HOOKS_DIR}/${script}`, timeout: 5 }] }] },
   });
-  const ALL_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION, REDTEAM_MODULE_MIGRATION];
+  const ALL_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION, REDTEAM_MODULE_MIGRATION, CATALOG_MODULES_MIGRATION];
 
   it('is off by default and owns the blocking style hooks and the strict-code rule', () => {
     expect(defaultModules()).toEqual(['core', 'quality', 'security', 'frontend']);
@@ -186,7 +186,7 @@ describe('stack modules', () => {
     expect(belongsToActiveModule('agents', 'azure-specialist', ['core', 'cloud-azure'])).toBe(true);
     expect(belongsToActiveModule('agents', 'react-specialist', defaultModules())).toBe(true);
     expect(belongsToActiveModule('skills', 'product-templates', defaultModules())).toBe(false);
-    expect(belongsToActiveModule('agents', 'architect', defaultModules())).toBe(true);
+    expect(belongsToActiveModule('agents', 'independent-reviewer', defaultModules())).toBe(true);
   });
 
   it('accepts aws-docs as an alias of cloud-aws', () => {
@@ -224,7 +224,7 @@ describe('stack modules', () => {
 
 describe('redteam module', () => {
   const EARLIER_MIGRATIONS = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION];
-  const ALL_REDTEAM_MIGRATIONS = [...EARLIER_MIGRATIONS, REDTEAM_MODULE_MIGRATION];
+  const ALL_REDTEAM_MIGRATIONS = [...EARLIER_MIGRATIONS, REDTEAM_MODULE_MIGRATION, CATALOG_MODULES_MIGRATION];
   const guardRegistered: SettingsJson = {
     hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: `${HOOKS_DIR}/claudiao-redteam-guard.mjs`, timeout: 5 }] }] },
   };
@@ -256,5 +256,44 @@ describe('redteam module', () => {
     const done = migrateConfig({ modules: ['core', 'security'], migrations: ALL_REDTEAM_MIGRATIONS }, guardRegistered, agentLinked);
     expect(done.added).toEqual([]);
     expect(done.config.modules).toEqual(['core', 'security']);
+  });
+});
+
+describe('catalog modules', () => {
+  const BEFORE_CATALOG = [STRICT_MODULE_MIGRATION, STACK_MODULES_MIGRATION, REDTEAM_MODULE_MIGRATION];
+  const installed = (names: string[]): ItemPresence => (_kind, name) => names.includes(name);
+
+  it('moves stack specialists and workflow items out of the defaults, keeping the reviewer and contract in core', () => {
+    expect(defaultModules()).not.toContain('stacks');
+    expect(defaultModules()).not.toContain('workflow');
+    expect(belongsToActiveModule('agents', 'nodejs-specialist', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('skills', 'sql-templates', ['core', 'stacks'])).toBe(true);
+    expect(belongsToActiveModule('agents', 'architect', ['core', 'workflow'])).toBe(true);
+    expect(belongsToActiveModule('skills', 'session-insights', defaultModules())).toBe(false);
+    expect(belongsToActiveModule('skills', 'contract', defaultModules())).toBe(true);
+    expect(belongsToActiveModule('skills', 'task', defaultModules())).toBe(true);
+  });
+
+  it('keeps the modules whose items an install without saved modules had linked', () => {
+    const result = migrateConfig({ migrations: BEFORE_CATALOG }, {}, installed(['nodejs-specialist', 'pr-template']));
+    expect(result.added).toEqual(['stacks', 'workflow']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'security', 'frontend', 'stacks', 'workflow']);
+    expect(result.config.migrations).toEqual([...BEFORE_CATALOG, CATALOG_MODULES_MIGRATION]);
+  });
+
+  it('keeps only the module in use for a saved selection with core, ignoring disabled items', () => {
+    const result = migrateConfig(
+      { modules: ['core', 'quality'], disabled: { agents: ['architect'] }, migrations: BEFORE_CATALOG },
+      {},
+      installed(['architect', 'python-specialist']),
+    );
+    expect(result.added).toEqual(['stacks']);
+    expect(result.config.modules).toEqual(['core', 'quality', 'stacks']);
+  });
+
+  it('is not added for a new install, a selection without core, or once the migration ran', () => {
+    expect(migrateConfig({ migrations: BEFORE_CATALOG }, {}).added).toEqual([]);
+    expect(migrateConfig({ modules: ['security'], migrations: BEFORE_CATALOG }, {}, installed(['architect'])).added).toEqual([]);
+    expect(migrateConfig({ migrations: [...BEFORE_CATALOG, CATALOG_MODULES_MIGRATION] }, {}, installed(['architect'])).added).toEqual([]);
   });
 });

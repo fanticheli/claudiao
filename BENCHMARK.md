@@ -249,6 +249,22 @@ Three `probe-contract-*` tasks (outside the quality score) give a vague goal on 
 - **One line in the global `CLAUDE.md` did:** "Unmeasured goal or a verdict: run `/contract` before editing, even if told to go ahead". It fired on every vague request and on none of the specified quality tasks, at no measurable cost.
 - **Not measured:** the acceptance only checks that nothing was edited or committed, so the `/contract` row is what shows a contract was opened. The rule covers vague goals and verdicts; updating the contract when the direction changes lives only in the skill body, and no task here compacts the context or changes direction mid-run.
 
+### Catalog cut (2026-12-15)
+
+Source: `bench/results/2026-12-15-catalog-cut-quality.json` and `2026-12-15-catalog-cut-recheck.json`. Sonnet 5.5, claudiao after moving 14 agents and skills from `core` to the opt-in `stacks` and `workflow` modules.
+
+**Fixed context, measured.** A one-turn run ("reply with OK", no tools) in a clean sandbox gives the exact input of each configuration; repetitions returned the same numbers. Before the cut: plain Claude Code 17,841 tokens, `core` 20,911, defaults 21,405, defaults without agent, skill and command descriptions 19,609. So the defaults added ~3.6k tokens per turn, half descriptions and half always-loaded text (global `CLAUDE.md`, `code-standards.md`, the brevity reminder). The `characters / 4` estimate of `catalog:check` and `doctor --context` reads ~1.7× lower than the real count. After the cut: `core` 19,801, defaults 20,289, so the defaults add ~2.4k (−1,116 tokens per turn, −31%).
+
+| Six quality tasks, 3 runs | claudiao before (2026-12-12) | claudiao after the cut |
+|---|---|---|
+| Delivered with quality | 18/18 | 18/18 |
+| Acceptance | 18/18 | 17/18, then 3/3 on a rerun of the failed task |
+| Cost per run (USD) | 0.076 | 0.070 |
+| Input tokens per run (incl. cache) | 97,426 | 94,375 |
+| Turns | 5.4 | 5.4 |
+
+- The one acceptance failure (`ts-feature-needs-tests`) rejected a percent coupon over 100 with a validation the prompt did not ask for, and said so in its final message; the hidden test expects 0. It was the first failure in 51 runs of that task across all configurations, and the three reruns passed, so it reads as noise, not as an effect of removing descriptions.
+
 ## Limitations
 
 - The sample is small: three repetitions per task. Differences of a few percentage points are noise; the quality gap comes from two tasks where plain Claude Code failed all 3 runs.

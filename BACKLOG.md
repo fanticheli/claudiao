@@ -51,7 +51,6 @@ Ideas taken from ECC (affaan-m/ECC, MIT) are written from scratch and credited i
 | P2 | FEAT-033 | Validate `~/.claudiao/local.json` | Low | S | — |
 | P2 | QUAL-003 | Measure the review gate | Low | M | — |
 | P2 | SEC-003 | `/security audit` precision, recall and verification | Medium | M–L | — |
-| P2 | COST-004 | Fewer agents on by default | Low | M | — |
 | P2 | COST-006 | Brevity reminder without repetition | Low | S | — |
 | P2 | COST-002 | Stop hooks that block only when needed | Low | S | — |
 | P2 | QUAL-001 | Credential guard that keeps the work going | Low | M | — |
@@ -175,11 +174,6 @@ Affected: fixture, `expected.json`, scorer, `test/acceptance/security-module.md`
 Risks: an audit already costs ~300k tokens; phase 2 adds one run per serious finding. Decision rule before the run: adopt phase 2 if precision rises ≥20 points with no recall loss and ≤40% extra cost; otherwise keep phase 1 as the regression test. Estimate: ~US$3–5 per audit run, 6 runs.
 **Done when:** baseline precision and recall are in `test/acceptance/security-module.md`, and the phase 2 decision is recorded with its numbers.
 
-### COST-004: Fewer agents on by default
-13 of the 20 agents load by default (`core` 9, `security` 2, `frontend` 2). Move stack specialists (`python-specialist`, `nodejs-specialist`, `database-specialist`, `prompt-engineer`) to opt-in modules, as 2.0 did for the product agents. `init` can suggest modules from the files it finds (`package.json`, `pyproject.toml`).
-After the 200-character descriptions, these 4 agents cost ~200 tokens per session, and moving them out of the defaults removes them from existing installs on the next update. Revisit with TEL-002 usage data.
-**Measure:** tokens per session with defaults.
-
 ### COST-006: Brevity reminder without repetition
 `brevity` injects ~80 tokens on every prompt, and they pile up in the history. Inject only on the first prompt and every N prompts, or move the text into the global `CLAUDE.md`, which is cached.
 The benchmark tasks have one prompt each, so they cannot show the effect, and the repeated text sits in the cached history (read at ~10% of the input price). It also guards the most frequent complaint about long answers. Revisit with a long-session measurement.
@@ -234,7 +228,7 @@ Revisit when telemetry (TEL-002) or issues show demand:
 
 - **Profiles (FEAT-016), bundles (FEAT-031) and presets (`init --preset minimal|team|full`, asked by two external reviews):** modules already cover them. Personal-taste rules that should leave the defaults move to an opt-in module instead.
 - **Self-evolving "instincts" (ECC `continuous-learning-v2`):** conflicts with approving every countermeasure; LEARN-001 keeps only the measured part.
-- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`), cost per module (BENCH-001), redactor covering every blocked token (SEC-001), red team out of the defaults (SEC-002), README links and generated counts (DOC-002), Context7 out of `core` (COST-001, moved to the opt-in `docs` module after the cost-per-module run):** delivered.
+- **Enable/disable (FEAT-005), `--verbose` (FEAT-030), command tests (FEAT-003), `doctor --context` (BENCH-004), descriptions ≤200 characters (COST-003), catalog budget in CI (CAT-001), rules without text the hooks already enforce (COST-005; global `CLAUDE.md` + default rules now ~3.7 KB against the 3 KB target, and the benchmark makes no commits, so commit and attribution rules are not exercised there), quality benchmark tasks (BENCH-002/003), false-done metric (BENCH-005), impact benchmark tasks (QUAL-004; `ts-impact-root-cause` does not separate the configurations yet, since every run declined to change the shared `roundCents`), cost per module (BENCH-001), redactor covering every blocked token (SEC-001), red team out of the defaults (SEC-002), README links and generated counts (DOC-002), Context7 out of `core` (COST-001, moved to the opt-in `docs` module after the cost-per-module run), fewer agents and skills on by default (COST-004, 2026-12-15: 14 items moved to the opt-in `stacks` and `workflow` modules, ~1.1k fewer real tokens per turn):** delivered.
 - **Granular selection in `init` (FEAT-004):** covered by modules.
 - **Explorer subagent that returns `path:line` summaries, and an audit of skill descriptions (from the 2026-12-11 effort/context backlog):** the native `Explore` agent already does the first (its effort goes in COST-007), and the 200-character descriptions plus the catalog budget in CI did the second.
 - **Template engine (FEAT-018), watch mode (FEAT-017), pre/post install hooks (FEAT-015), migrate command (FEAT-019):** no demand; `install` and `update` already migrate the config.
