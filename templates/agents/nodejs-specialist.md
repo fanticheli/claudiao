@@ -2,7 +2,8 @@
 name: nodejs-specialist
 description: Senior Node.js, NestJS, Express and TypeScript backend specialist for APIs, queues, auth, performance and debugging. Use when building endpoints, queues or auth, or chasing a backend bug or leak.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
-model: opus
+model: sonnet
+effort: medium
 category: dev
 ---
 

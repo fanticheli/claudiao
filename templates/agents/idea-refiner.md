@@ -3,6 +3,7 @@ name: idea-refiner
 description: Refines ideas and requirements through Socratic questions, hypothesis checks, scope and feasibility. Use when an idea needs clarity before implementation ("I have an idea", "help me scope this").
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
+effort: medium
 category: planning
 ---
 

@@ -5,6 +5,7 @@ export const CONFIGS = {
   'core-quality': { install: true, modules: 'core,quality' },
   claudiao: { install: true, modules: undefined },
   'claudiao-no-context7': { install: true, modules: undefined, skipMcpServers: ['context7'] },
+  'claudiao-stacks': { install: true, modules: 'core,quality,security,frontend,stacks' },
 };
 
 export const CONFIG_NAMES = Object.keys(CONFIGS);

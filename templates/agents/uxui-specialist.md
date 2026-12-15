@@ -2,7 +2,8 @@
 name: uxui-specialist
 description: Senior UX/UI specialist for layouts, design systems, accessibility, responsiveness and CSS/Tailwind. Use when reviewing a layout, auditing accessibility or implementing a Figma design.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
-model: opus
+model: sonnet
+effort: medium
 category: dev
 ---
 

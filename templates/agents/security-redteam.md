@@ -3,6 +3,7 @@ name: security-redteam
 description: Offensive counterpart to security-auditor. Attacks an authorized, allowlisted RUNNING lab target and proves which flaws are exploitable. Use when /security asks or on "red team this". Edits no code.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 category: quality
 ---
 

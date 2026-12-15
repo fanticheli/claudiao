@@ -3,6 +3,7 @@ name: implementation-planner
 description: Breaks a feature into ordered tasks with dependencies, risks and acceptance criteria. Use when planning how to implement a feature ("break this into tasks", "plan the implementation").
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
+effort: medium
 category: planning
 ---
 

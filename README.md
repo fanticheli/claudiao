@@ -274,6 +274,8 @@ It covers git and GitHub through `settings.json`. For Jira, Slack and other chan
 
 Agents outside `core` come with their module: `react-specialist` and `uxui-specialist` with `frontend`; `aws-specialist`, `azure-specialist` and `gcp-specialist` with `cloud-aws`, `cloud-azure` and `cloud-gcp`; `product-owner`, `project-manager`, `idea-refiner` and `dod-specialist` with `product`; `nodejs-specialist`, `python-specialist`, `database-specialist`, `test-specialist` and `prompt-engineer` with `stacks`; `architect`, `implementation-planner` and `pr-reviewer` with `workflow`; `security-auditor` with `security`; `security-redteam` with `redteam`.
 
+**Model and effort.** `architect`, `security-auditor` and `security-redteam` run on `opus` with `effort: high`, and `independent-reviewer` on `sonnet` with `high`: there is something to verify. All other agents run on `sonnet` with `effort: medium`. An agent's `effort` overrides the session's, but not the `CLAUDE_CODE_EFFORT_LEVEL` variable. The measurement is in `BENCHMARK.md`, "Model and effort per agent".
+
 | Area | Agent | Specialty |
 |---|---|---|
 | Development | `react-specialist` | Components, hooks, performance, Server Components, Next.js |

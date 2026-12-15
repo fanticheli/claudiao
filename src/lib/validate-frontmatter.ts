@@ -27,6 +27,8 @@ const TRIGGER_HINTS = [
 
 const MIN_DESCRIPTION_LENGTH = 50;
 
+const EFFORT_LEVELS: unknown[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
 function isStringArray(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((x) => typeof x === 'string');
 }
@@ -69,6 +71,10 @@ export function validateAgentFrontmatter(filePath: string): ValidationResult {
     // Claude Code accepts both a CSV string ("Read, Write") and a YAML array
     // (- Read\n  - Write). We only reject formats that are neither.
     issues.push({ field: 'tools', severity: 'error', message: '`tools` field must be a CSV string or an array of strings' });
+  }
+
+  if (data.effort !== undefined && !EFFORT_LEVELS.includes(data.effort)) {
+    issues.push({ field: 'effort', severity: 'error', message: `\`effort\` must be one of ${EFFORT_LEVELS.join(', ')}` });
   }
 
   return { file: filePath, name, issues };

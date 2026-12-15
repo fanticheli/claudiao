@@ -99,11 +99,12 @@ for (const name of CONFIG_NAMES) {
   const { modules } = CONFIGS[name];
   if (typeof modules === 'string' && name !== 'vanilla') for (const id of modules.split(',')) assert.ok(moduleIds.includes(id), `${name} uses unknown module ${id}`);
 }
-assert.deepEqual(CONFIG_NAMES, ['vanilla', 'core', 'core-security', 'core-quality', 'claudiao', 'claudiao-no-context7']);
+assert.deepEqual(CONFIG_NAMES, ['vanilla', 'core', 'core-security', 'core-quality', 'claudiao', 'claudiao-no-context7', 'claudiao-stacks']);
 assert.equal(CONFIGS.vanilla.install, false);
 assert.equal(CONFIGS.claudiao.modules, undefined);
 assert.equal(CONFIGS.claudiao.skipMcpServers, undefined);
 assert.equal(configModules('claudiao-no-context7'), 'defaults without context7');
+assert.equal(configModules('claudiao-stacks'), 'core,quality,security,frontend,stacks');
 const calls = [];
 const skipping = skippingRunner(['context7'], (command, args) => {
   calls.push(args.join(' '));

@@ -3,6 +3,7 @@ name: prompt-engineer
 description: Prompt engineering specialist. Writes and refines LLM prompts (system prompts, few-shot, structured output) through conversation. Use when creating a prompt or fixing one that does not work well.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
+effort: medium
 category: planning
 ---
 

@@ -3,6 +3,7 @@ name: product-owner
 description: Senior Product Owner for prioritization, MVP scope, user stories, metrics and discovery. Use when prioritizing a backlog, writing user stories or deciding what to build first.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: sonnet
+effort: medium
 category: planning
 ---
 

@@ -2,7 +2,8 @@
 name: database-specialist
 description: Senior relational and NoSQL database specialist for modeling, indexes, slow queries, zero-downtime migrations and database choice. Use when a query is slow or a schema or migration is being designed.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
-model: opus
+model: sonnet
+effort: medium
 category: dev
 ---
 

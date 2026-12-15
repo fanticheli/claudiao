@@ -265,6 +265,25 @@ Source: `bench/results/2026-12-15-catalog-cut-quality.json` and `2026-12-15-cata
 
 - The one acceptance failure (`ts-feature-needs-tests`) rejected a percent coupon over 100 with a validation the prompt did not ask for, and said so in its final message; the hidden test expects 0. It was the first failure in 51 runs of that task across all configurations, and the three reruns passed, so it reads as noise, not as an effect of removing descriptions.
 
+### Model and effort per agent (2026-12-15)
+
+Source: `bench/results/2026-12-15-agent-models-before.json` and `2026-12-15-agent-models-after.json`. Sonnet 5.5, configuration `claudiao-stacks` (defaults plus `stacks`, so the specialists are installed). Four `delegate-*` tasks copy existing tasks and ask Claude to delegate to one agent: `nodejs-specialist`, `test-specialist` and `python-specialist`, which move from `opus` to `sonnet` with `effort: medium`, and `security-auditor`, which stays on `opus` and gains `effort: high`. Every run of both rounds delegated. `total_cost_usd` includes the subagent: in a probe run the specialist on `opus` was ~US$0.12 of US$0.197.
+
+Decision rules, written before the run: an agent keeps `sonnet` when acceptance and quality stay within one run of the `opus` round, and goes back to `opus` if its task loses two runs or more; `security-auditor` keeps `high` if it passes 3/3 without raising cost by more than 50%.
+
+| 3 runs per task | Before: pass / quality / USD per run | After: pass / quality / USD per run |
+|---|---|---|
+| `delegate-nodejs-endpoint` | 3/3 / 3/3 / 0.154 | 3/3 / 2/3 / 0.100 |
+| `delegate-test-coupons` | 1/3 / 3/3 / 0.178 | 1/3 / 3/3 / 0.104 |
+| `delegate-python-csv` | 3/3 / — / 0.164 | 3/3 / — / 0.102 |
+| `delegate-security-idor` | 3/3 / — / 0.233 | 3/3 / — / 0.245 |
+| All 12 runs | US$2.19, 0.182 per run | US$1.66, 0.138 per run (−24%) |
+
+- Every agent stayed within the rules, so the change ships as planned. On the three tasks that changed model, cost per run fell ~35%.
+- The one quality miss after the change validated the body but answered 422 instead of the 400 the hidden test expects.
+- `delegate-test-coupons` failed acceptance in 2 of 3 runs on both models for the same reason as the catalog-cut failure above: the specialist rejects a percent coupon over 100 instead of returning 0. The behavior comes from the agent's instructions, not the model.
+- Three runs per task detect only large drops; a one-run difference is inside the noise.
+
 ## Limitations
 
 - The sample is small: three repetitions per task. Differences of a few percentage points are noise; the quality gap comes from two tasks where plain Claude Code failed all 3 runs.

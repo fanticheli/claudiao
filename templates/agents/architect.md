@@ -3,6 +3,7 @@ name: architect
 description: Software architecture specialist for system design, trade-offs, patterns and ADRs. Use when designing a system, choosing an architecture (monolith or microservices) or recording a decision.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
 model: opus
+effort: high
 category: planning
 ---
 

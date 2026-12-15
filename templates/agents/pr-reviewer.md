@@ -2,7 +2,8 @@
 name: pr-reviewer
 description: Code review specialist. Reviews PRs and diffs for bugs, security, performance, readability and project patterns. Use when asked to review a PR, a diff or a piece of code.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
-model: opus
+model: sonnet
+effort: medium
 context: fork
 category: quality
 ---
